@@ -2,6 +2,7 @@ package com.example.kidsenglish
 
 import com.example.kidsenglish.data.VocabularyRepository
 import com.example.kidsenglish.domain.GameAlgorithms
+import com.example.kidsenglish.domain.PingoAiTutor
 import com.example.kidsenglish.domain.VisionVocabularyMapper
 import com.example.kidsenglish.model.DifficultyLevel
 import com.example.kidsenglish.model.PetSpecies
@@ -94,5 +95,14 @@ class GameAlgorithmsTest {
     fun `pet species title reflects selected companion`() {
         val foxStats = UserStats(petLevel = 2, selectedPet = PetSpecies.FOX)
         assertEquals("Cấp 2 • Cáo nhỏ Foxy", foxStats.petTitleVi)
+    }
+
+    @Test
+    fun `tutor local smart reply handles shorthand math and science questions`() {
+        val mathReply = PingoAiTutor.localSmartReply("125 cong 375 bang may", PetSpecies.FOX)
+        assertTrue(mathReply != null && mathReply.contains("500"))
+
+        val skyReply = PingoAiTutor.localSmartReply("tai sao bau troi mau xanh", PetSpecies.OWL)
+        assertTrue(skyReply != null && skyReply.contains("BLUE SKY"))
     }
 }

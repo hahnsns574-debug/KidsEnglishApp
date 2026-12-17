@@ -449,11 +449,38 @@ function kwMountShell(activePage, showFloatMascot = true) {
       if (!moved) {
         kwPlayChirp();
         kwSetMood("excited", 1600);
-        const pet = kwGetCurrentPet();
-        if (window.kwHintFn) window.kwHintFn();
-        else kwShowBubble(`${pet.name}: Chào ${kwStats.kidName}! Vào mục "Đổi linh thú" hoặc "Quét ảnh" để khám phá nhé.`);
+        kwToggleQuickChat();
       }
     });
+
+    const drawer = document.createElement("div");
+    drawer.id = "kwQuickChatDrawer";
+    drawer.className = "quick-chat-drawer";
+    drawer.innerHTML = `
+      <div class="quick-chat-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:30px;height:30px" class="js-pingo-sprite"></div>
+          <div>
+            <div id="kwQuickChatTitle" style="font-size:13px;font-weight:800;color:var(--text)">Hỏi đáp cùng linh thú</div>
+            <div style="font-size:11px;color:var(--muted)">Hỏi gì đáp nấy: từ vựng, dịch câu, toán, khoa học...</div>
+          </div>
+        </div>
+        <button class="btn btn-outline" style="padding:3px 9px;font-size:12px" onclick="kwToggleQuickChat(false)">Đóng</button>
+      </div>
+      <div class="quick-chat-body" id="kwQuickChatBody"></div>
+      <div style="display:flex;gap:5px;overflow-x:auto;padding:6px 10px;border-top:1px solid var(--border);background:#F8FAFC">
+        <button class="filter-pill" style="padding:3px 8px;font-size:11px" onclick="kwSendQuickPreset('Gợi ý bài đang học')">Gợi ý bài</button>
+        <button class="filter-pill" style="padding:3px 8px;font-size:11px" onclick="kwSendQuickPreset('Con voi tiếng Anh là gì?')">Con voi?</button>
+        <button class="filter-pill" style="padding:3px 8px;font-size:11px" onclick="kwSendQuickPreset('Sao Hỏa là gì?')">Sao Hỏa?</button>
+        <button class="filter-pill" style="padding:3px 8px;font-size:11px" onclick="kwSendQuickPreset('Đố vui tiếng Anh')">Đố vui</button>
+      </div>
+      <div class="quick-chat-foot">
+        <input id="kwQuickChatInp" onkeydown="if(event.key==='Enter')kwSendQuickChat()" placeholder="Hỏi bất cứ điều gì..." style="flex:1;border:1.5px solid var(--border-strong);border-radius:10px;padding:7px 10px;font-size:12.5px;outline:none" />
+        <button class="btn btn-blue" style="padding:7px 12px;font-size:12.5px" onclick="kwSendQuickChat()">Gửi</button>
+      </div>
+    `;
+    document.body.appendChild(drawer);
+    kwInitQuickChat();
   }
 
   const modal = document.createElement("div");
@@ -502,4 +529,926 @@ window.kwInstallPwa = async () => {
   } else {
     alert("Cách thêm ứng dụng ra màn hình chính:\n- Android (Chrome): Mở menu (⋮) → Thêm vào Màn hình chính.\n- iPhone (Safari): Chọn Chia sẻ → Thêm vào MH chính.");
   }
+};
+
+// ============================================================================
+// UNIVERSAL "HỎI GÌ ĐÁP NẤY" COMPANION BRAIN (Zero-Key Hybrid AI + Optional Gemini)
+// Understands accented & unaccented Vietnamese, chat shorthand (bn, j, ko, dc, ntn),
+// English/Vietnamese translation, 150k-word IPA dictionary, grammar, math,
+// world knowledge (Wikipedia + science/geography), bilingual stories, and riddles.
+// ============================================================================
+
+window.kwCompanionState = {
+  lastWord: null,
+  pendingRiddle: null,
+  storyIdx: 0,
+  riddleIdx: 0,
+  jokeIdx: 0
+};
+
+function kwEscHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+window.kwFormatChatHtml = (text, speakEn) => {
+  let html = kwEscHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\n/g, "<br/>");
+  if (speakEn) {
+    const safeSpeak = String(speakEn).replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "");
+    html += `<div><button class="chat-speak-chip" onclick="kwSpeak('${safeSpeak}', 0.86)">🔊 Nghe phát âm</button></div>`;
+  }
+  return html;
+};
+
+function kwFold(s) {
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+function kwExpandShorthand(raw) {
+  let s = " " + String(raw || "").trim() + " ";
+  const rules = [
+    [/\bbn\b/gi, "bạn"],
+    [/\bb\b(?=\s+(?:la|ten|biet|co|oi|khoe))/gi, "bạn"],
+    [/\bj\b/gi, "gì"],
+    [/\bgi\b/gi, "gì"],
+    [/\b(?:ko|khong|hong|hok|k)\b/gi, "không"],
+    [/\b(?:dc|đc|duoc)\b/gi, "được"],
+    [/\b(?:mk|mik)\b/gi, "mình"],
+    [/\bvs\b/gi, "với"],
+    [/\bntn\b/gi, "như thế nào"],
+    [/\btieng\s+anh\b/gi, "tiếng Anh"],
+    [/\btieng\s+viet\b/gi, "tiếng Việt"],
+    [/\bnghia\s+la\b/gi, "nghĩa là"],
+    [/\bphat\s+am\b/gi, "phát âm"],
+    [/\bbang\s+may\b/gi, "bằng mấy"],
+    [/\bbao\s+nhieu\b/gi, "bao nhiêu"],
+    [/\btai\s+sao\b/gi, "tại sao"],
+    [/\bvi\s+sao\b/gi, "vì sao"],
+    [/\bo\s+dau\b/gi, "ở đâu"],
+    [/\bla\s+ai\b/gi, "là ai"],
+    [/\bke\s+chuyen\b/gi, "kể chuyện"],
+    [/\bdo\s+vui\b/gi, "đố vui"],
+    [/\bthu\s+do\b/gi, "thủ đô"]
+  ];
+  for (const [re, rep] of rules) s = s.replace(re, rep);
+  return s.trim();
+}
+
+async function kwFetchJsonTimeout(url, options = {}, ms = 5500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function kwTranslateGtx(text, sl = "auto", tl = "en") {
+  const q = String(text || "").trim();
+  if (!q) return null;
+  const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`;
+  const d = await kwFetchJsonTimeout(u, {}, 5000);
+  if (Array.isArray(d) && Array.isArray(d[0])) {
+    const translated = d[0].map(seg => (seg && seg[0]) || "").join("").trim();
+    const detectedLang = d[2] || sl;
+    if (translated) return { text: translated, lang: detectedLang };
+  }
+  // Backup: MyMemory
+  const pair = `${sl === "auto" ? "vi" : sl}|${tl}`;
+  const mm = await kwFetchJsonTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`, {}, 5000);
+  const mmTxt = mm?.responseData?.translatedText;
+  if (mmTxt) return { text: mmTxt.trim(), lang: sl };
+  return null;
+}
+
+async function kwFetchDictEntry(enWord) {
+  const clean = String(enWord || "").toLowerCase().replace(/^(?:a|an|the|to)\s+/i, "").replace(/[^a-z\- ]/g, "").trim();
+  if (!clean || clean.split(/\s+/).length > 2) return null;
+  const d = await kwFetchJsonTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`, {}, 4500);
+  if (!Array.isArray(d) || !d[0]) return null;
+  const entry = d[0];
+  let ipa = entry.phonetic || "";
+  if (!ipa && Array.isArray(entry.phonetics)) {
+    const p = entry.phonetics.find(x => x && x.text);
+    if (p) ipa = p.text;
+  }
+  let pos = "", defEn = "", exEn = "", syns = [], ants = [];
+  if (Array.isArray(entry.meanings)) {
+    for (const m of entry.meanings) {
+      if (!pos && m.partOfSpeech) pos = m.partOfSpeech;
+      if (Array.isArray(m.synonyms)) syns.push(...m.synonyms);
+      if (Array.isArray(m.antonyms)) ants.push(...m.antonyms);
+      if (Array.isArray(m.definitions)) {
+        for (const df of m.definitions) {
+          if (!defEn && df.definition) defEn = df.definition;
+          if (!exEn && df.example) exEn = df.example;
+        }
+      }
+    }
+  }
+  return {
+    word: (entry.word || clean).toUpperCase(),
+    ipa: ipa || `/${clean}/`,
+    pos,
+    defEn,
+    exEn,
+    synonyms: [...new Set(syns)].slice(0, 5),
+    antonyms: [...new Set(ants)].slice(0, 5)
+  };
+}
+
+async function kwSearchWikipedia(topicVi) {
+  const q = String(topicVi || "").trim();
+  if (!q) return null;
+  const viUrl = `https://vi.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&exsentences=2&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1`;
+  const viData = await kwFetchJsonTimeout(viUrl, {}, 5000);
+  const pages = viData?.query?.pages;
+  if (pages) {
+    const first = Object.values(pages)[0];
+    if (first && first.extract && first.extract.trim().length > 25) {
+      return { title: first.title, summary: first.extract.trim().replace(/\s+/g, " ") };
+    }
+  }
+  // Fallback: English Wikipedia -> Vietnamese translation
+  const enTr = await kwTranslateGtx(q, "auto", "en");
+  if (enTr && enTr.text) {
+    const enUrl = `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&exsentences=2&generator=search&gsrsearch=${encodeURIComponent(enTr.text)}&gsrlimit=1`;
+    const enData = await kwFetchJsonTimeout(enUrl, {}, 5000);
+    const enPages = enData?.query?.pages;
+    if (enPages) {
+      const firstEn = Object.values(enPages)[0];
+      if (firstEn && firstEn.extract) {
+        const viSum = await kwTranslateGtx(firstEn.extract.trim(), "en", "vi");
+        if (viSum && viSum.text) return { title: firstEn.title, summary: viSum.text, enTitle: firstEn.title };
+      }
+    }
+  }
+  return null;
+}
+
+function kwNumToEnglish(n) {
+  if (!Number.isFinite(n)) return String(n);
+  if (n === 0) return "zero";
+  if (n < 0) return "minus " + kwNumToEnglish(Math.abs(n));
+  if (!Number.isInteger(n)) {
+    const [ip, dp] = String(Number(n.toFixed(2))).split(".");
+    const decWords = (dp || "").split("").map(d => ["zero","one","two","three","four","five","six","seven","eight","nine"][Number(d)]).join(" ");
+    return kwNumToEnglish(Number(ip)) + (decWords ? " point " + decWords : "");
+  }
+  const ones = ["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  const tens = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function under1000(x) {
+    if (x < 20) return ones[x];
+    if (x < 100) return tens[Math.floor(x / 10)] + (x % 10 ? "-" + ones[x % 10] : "");
+    return ones[Math.floor(x / 100)] + " hundred" + (x % 100 ? " " + under1000(x % 100) : "");
+  }
+  if (n < 1000) return under1000(n);
+  if (n < 1000000) return under1000(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + under1000(n % 1000) : "");
+  if (n < 1000000000) return under1000(Math.floor(n / 1000000)) + " million" + (n % 1000000 ? " " + kwNumToEnglish(n % 1000000) : "");
+  return String(n);
+}
+
+function kwTrySolveMath(raw, folded) {
+  // Square root
+  const sqrtM = folded.match(/(?:can bac hai cua|can cua|sqrt)\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/);
+  if (sqrtM) {
+    const v = Number(sqrtM[1]), ans = Number(Math.sqrt(v).toFixed(4));
+    const enAns = kwNumToEnglish(ans);
+    return {
+      text: `Căn bậc hai của **${v}** là **${ans}**.\nTiếng Anh đọc kết quả là: **"${enAns}"** (The square root of ${v} is ${ans}).`,
+      speakEn: `The square root of ${v} is ${enAns}`
+    };
+  }
+  // Percentage: X% của Y
+  const pctM = folded.match(/(\d+(?:\.\d+)?)\s*%\s*(?:cua|of)\s*(\d+(?:\.\d+)?)/);
+  if (pctM) {
+    const p = Number(pctM[1]), total = Number(pctM[2]);
+    const ans = Number(((p * total) / 100).toFixed(2));
+    return {
+      text: `**${p}%** của **${total}** bằng **${ans}**.\nTiếng Anh: **"${p} percent of ${total} is ${kwNumToEnglish(ans)}."**`,
+      speakEn: `${p} percent of ${total} is ${kwNumToEnglish(ans)}`
+    };
+  }
+  // Arithmetic expression
+  let expr = folded
+    .replace(/,/g, ".")
+    .replace(/(\d)\s*(?:cong|plus)\s*(\d)/g, "$1 + $2")
+    .replace(/(\d)\s*(?:tru|minus)\s*(\d)/g, "$1 - $2")
+    .replace(/(\d)\s*(?:nhan|x|×|times)\s*(\d)/g, "$1 * $2")
+    .replace(/(\d)\s*(?:chia|÷|:|divided by)\s*(\d)/g, "$1 / $2")
+    .replace(/(\d)\s*(?:mu|\^)\s*(\d)/g, "$1 ** $2");
+
+  const mathMatch = expr.match(/(\(?\d+(?:\.\d+)?\)?(?:\s*(?:\*\*|[+\-*/])\s*\(?\d+(?:\.\d+)?\)?)+)/);
+  if (mathMatch) {
+    const candidate = mathMatch[1].trim();
+    if (/^[0-9+\-*/().\s]+$/.test(candidate)) {
+      try {
+        const val = Function('"use strict"; return (' + candidate + ')')();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          const cleanVal = Number.isInteger(val) ? val : Number(val.toFixed(3));
+          const displayExpr = candidate.replace(/\*\*/g, "^").replace(/\*/g, "×").replace(/\//g, "÷");
+          const enWords = kwNumToEnglish(cleanVal);
+          return {
+            text: `Kết quả phép tính: **${displayExpr} = ${cleanVal}**.\nTrong tiếng Anh, số **${cleanVal}** đọc là **"${enWords}"**.`,
+            speakEn: String(enWords)
+          };
+        }
+      } catch {}
+    }
+  }
+  return null;
+}
+
+const KW_STORIES = [
+  {
+    title: "The Tortoise and the Hare (Rùa và Thỏ)",
+    en: "Once upon a time, a fast hare laughed at a slow tortoise. During the race, the hare fell asleep, while the tortoise kept walking step by step and won the race!",
+    vi: "Ngày xưa, một chú thỏ chạy nhanh chê chú rùa chậm chạp. Trong cuộc đua, thỏ chủ quan ngủ quên, còn rùa kiên trì bước từng bước và giành chiến thắng. Bài học: **Slow and steady wins the race** (Chậm mà chắc sẽ thành công)."
+  },
+  {
+    title: "The Lion and the Mouse (Sư tử và Chuột nhắt)",
+    en: "A big lion spared a tiny mouse. Later, when the lion was trapped in a hunter's net, the little mouse chewed the ropes and set the lion free.",
+    vi: "Chú sư tử lớn tha mạng cho chú chuột nhỏ. Sau này khi sư tử mắc lưới thợ săn, chính chuột nhỏ đã cắn đứt dây cứu sư tử. Bài học: **No act of kindness is ever wasted** (Lòng tốt không bao giờ uổng phí)."
+  },
+  {
+    title: "The Clever Crow (Chú quạ thông minh)",
+    en: "A thirsty crow found a pitcher with very little water. It dropped small pebbles into the pitcher one by one until the water rose high enough to drink!",
+    vi: "Một chú quạ khát nước tìm thấy bình có ít nước ở đáy. Quạ gắp từng viên sỏi nhỏ thả vào bình cho nước dâng lên rồi uống. Bài học: **Where there is a will, there is a way** (Có chí thì nên)."
+  },
+  {
+    title: "The Boy Who Cried Wolf (Cậu bé chăn cừu)",
+    en: "A shepherd boy shouted 'Wolf!' twice as a joke to trick the villagers. When a real wolf came, nobody believed him anymore.",
+    vi: "Cậu bé chăn cừu hai lần hét 'Có sói!' để trêu dân làng. Đến khi sói thật xuất hiện thì không ai còn tin nữa. Bài học: **Always tell the truth** (Hãy luôn trung thực)."
+  }
+];
+
+const KW_RIDDLES = [
+  { q: "Đố bạn: Con vật nào có cái vòi rất dài và đôi tai to? (Hãy trả lời bằng tiếng Anh nhé!)", ans: ["elephant", "con voi", "voi"], word: "ELEPHANT", vi: "Con voi", ipa: "/ˈɛl.ɪ.fənt/" },
+  { q: "Đố bạn: Quả gì dài, khi chín có vỏ màu vàng và các chú khỉ rất thích ăn? (Gõ tên tiếng Anh nhé!)", ans: ["banana", "qua chuoi", "chuoi"], word: "BANANA", vi: "Quả chuối", ipa: "/bəˈnɑː.nə/" },
+  { q: "Đố bạn: What has hands and a face, but cannot clap? (Đồ vật gì có kim/tay và mặt số nhưng không vỗ tay được?)", ans: ["clock", "watch", "dong ho"], word: "CLOCK", vi: "Chiếc đồng hồ", ipa: "/klɒk/" },
+  { q: "Đố bạn: Con vật nào có cái cổ cao nhất thế giới để ăn lá trên ngọn cây? (Thử trả lời bằng tiếng Anh nào!)", ans: ["giraffe", "huou cao co"], word: "GIRAFFE", vi: "Hươu cao cổ", ipa: "/dʒɪˈrɑːf/" },
+  { q: "Đố bạn: Cái gì xuất hiện trên bầu trời với 7 sắc màu rực rỡ sau cơn mưa?", ans: ["rainbow", "cau vong"], word: "RAINBOW", vi: "Cầu vồng", ipa: "/ˈreɪn.bəʊ/" },
+  { q: "Đố bạn: Đồ vật gì dùng để che nắng và che mưa khi đi ra ngoài? (Tiếng Anh bắt đầu bằng chữ U)", ans: ["umbrella", "cai o", "cai du"], word: "UMBRELLA", vi: "Cái ô (dù)", ipa: "/ʌmˈbrel.ə/" }
+];
+
+const KW_JOKES = [
+  { text: "**Câu chuyện vui song ngữ:**\n— Why is the letter **B** always cool? (Tại sao chữ B luôn mát mẻ?)\n— Because it sits right next to **AC**! (Vì trong bảng chữ cái A-B-C, chữ B ngồi ngay cạnh máy điều hòa AC!)", speak: "Why is the letter B always cool? Because it sits right next to A C!" },
+  { text: "**Câu chuyện vui song ngữ:**\n— What kind of tree fits in your hand? (Cây gì nằm gọn trong lòng bàn tay?)\n— A **palm tree**! (**Palm** vừa có nghĩa là cây cọ, vừa có nghĩa là lòng bàn tay!)", speak: "What kind of tree fits in your hand? A palm tree!" },
+  { text: "**Câu chuyện vui song ngữ:**\n— Why was the math book sad? (Tại sao quyển sách Toán lại buồn?)\n— Because it had too many **problems**! (**Problem** vừa là bài toán, vừa là rắc rối!)", speak: "Why was the math book sad? Because it had too many problems!" }
+];
+
+const KW_GRAMMAR_KB = [
+  {
+    match: /hien tai don|present simple/,
+    text: "**Thì Hiện tại đơn (Present Simple):** diễn tả thói quen hoặc sự thật hiển nhiên.\n• Công thức: **I/You/We/They + V** | **He/She/It + V(s/es)**.\n• Phủ định / Câu hỏi: dùng **don't / doesn't** và **Do / Does**.\n• Ví dụ: **She walks to school every day.** (Cô ấy đi bộ tới trường mỗi ngày.)",
+    speak: "She walks to school every day."
+  },
+  {
+    match: /hien tai tiep dien|present continuous/,
+    text: "**Thì Hiện tại tiếp diễn (Present Continuous):** diễn tả việc đang xảy ra ngay lúc nói.\n• Công thức: **S + am / is / are + V-ing**.\n• Dấu hiệu: *now, right now, at the moment, Look!*.\n• Ví dụ: **I am learning English right now.** (Mình đang học tiếng Anh ngay bây giờ.)",
+    speak: "I am learning English right now."
+  },
+  {
+    match: /qua khu don|past simple/,
+    text: "**Thì Quá khứ đơn (Past Simple):** diễn tả hành động đã xảy ra và kết thúc trong quá khứ.\n• Công thức: **S + V-ed / V2 (bất quy tắc)**; phủ định dùng **didn't + V**.\n• Dấu hiệu: *yesterday, last week, ago*.\n• Ví dụ: **We visited the zoo yesterday.** (Hôm qua chúng mình đã đi sở thú.)",
+    speak: "We visited the zoo yesterday."
+  },
+  {
+    match: /tuong lai don|future simple|\bwill\b.*ngu phap/,
+    text: "**Thì Tương lai đơn (Future Simple):** diễn tả dự định hoặc dự đoán trong tương lai.\n• Công thức: **S + will + V (nguyên mẫu)**.\n• Ví dụ: **Tomorrow I will read a new book.** (Ngày mai mình sẽ đọc một cuốn sách mới.)",
+    speak: "Tomorrow I will read a new book."
+  },
+  {
+    match: /dung a va an|phan biet a va an|mao tu|\ba\s+an\s+the\b/,
+    text: "**Cách dùng mạo từ A / AN / THE:**\n• **AN** đứng trước từ bắt đầu bằng **âm nguyên âm** (u, e, o, a, i) — ví dụ: *an apple, an orange, an umbrella, an hour*.\n• **A** đứng trước từ bắt đầu bằng **âm phụ âm** — ví dụ: *a cat, a book, a university*.\n• **THE** dùng cho sự vật đã xác định hoặc duy nhất (*the sun, the moon*).",
+    speak: "An apple, an orange, a cat, the sun."
+  },
+  {
+    match: /\bin\s+on\s+at\b|gioi tu in on at/,
+    text: "**Mẹo nhớ giới từ IN / ON / AT (IN năm - ON ngày - AT giờ):**\n• **IN**: tháng, năm, mùa, buổi (*in May, in 2026, in the morning*) hoặc không gian bên trong (*in the box*).\n• **ON**: thứ, ngày cụ thể (*on Monday, on May 5th*) hoặc trên bề mặt (*on the table*).\n• **AT**: giờ giấc, địa điểm cụ thể (*at 7 o'clock, at school*).",
+    speak: "In the morning, on Monday, at seven o'clock."
+  },
+  {
+    match: /am is are|dong tu to be/,
+    text: "**Cách chia động từ TO BE (am / is / are):**\n• **I + am** (*I am a student.*)\n• **He / She / It / Danh từ số ít + is** (*She is happy. The cat is cute.*)\n• **You / We / They / Danh từ số nhiều + are** (*They are good friends.*)",
+    speak: "I am a student. She is happy. They are good friends."
+  },
+  {
+    match: /danh tu so nhieu|them s hay es|so it so nhieu/,
+    text: "**Quy tắc chuyển danh từ sang số nhiều:**\n• Thông thường thêm **-s**: *cat → cats, book → books*.\n• Tận cùng là *s, sh, ch, x, z, o* thêm **-es**: *box → boxes, bus → buses, watch → watches*.\n• Bất quy tắc cần nhớ: *child → children, tooth → teeth, foot → feet, mouse → mice, sheep → sheep*.",
+    speak: "One child, two children. One mouse, two mice."
+  },
+  {
+    match: /so sanh hon|so sanh nhat/,
+    text: "**So sánh hơn & So sánh nhất:**\n• Tính từ ngắn: thêm **-er** (hơn) và **the ...-est** (nhất) → *tall → taller → the tallest*.\n• Tính từ dài: dùng **more + adj** và **the most + adj** → *beautiful → more beautiful → the most beautiful*.\n• Đặc biệt: *good → better → the best*.",
+    speak: "An elephant is bigger than a cat."
+  },
+  {
+    match: /bang chu cai|alphabet|26 chu cai/,
+    text: "**Bảng chữ cái tiếng Anh (26 chữ cái):**\n**A B C D E F G — H I J K L M N O P — Q R S T U V — W X Y Z**.\nTrong đó có **5 chữ nguyên âm** là **A, E, I, O, U** và 21 chữ phụ âm.",
+    speak: "A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z"
+  },
+  {
+    match: /cac thu trong tuan|7 ngay trong tuan|days of the week/,
+    text: "**7 ngày trong tuần bằng tiếng Anh:**\n• Thứ Hai: **Monday** | Thứ Ba: **Tuesday** | Thứ Tư: **Wednesday**\n• Thứ Năm: **Thursday** | Thứ Sáu: **Friday**\n• Thứ Bảy: **Saturday** | Chủ Nhật: **Sunday**.",
+    speak: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"
+  },
+  {
+    match: /12 thang|cac thang trong nam|months of the year/,
+    text: "**12 tháng trong năm bằng tiếng Anh:**\n1. **January** • 2. **February** • 3. **March** • 4. **April** • 5. **May** • 6. **June**\n7. **July** • 8. **August** • 9. **September** • 10. **October** • 11. **November** • 12. **December**.",
+    speak: "January, February, March, April, May, June, July, August, September, October, November, December"
+  }
+];
+
+const KW_TOPIC_PACKS = {
+  space: { keys: ["vu tru", "hanh tinh", "khong gian", "space", "thien van"], title: "Vũ trụ & Hành tinh", words: "1. **EARTH** (/ɜːθ/) — Trái Đất\n2. **MOON** (/muːn/) — Mặt Trăng\n3. **SUN** (/sʌn/) — Mặt Trời\n4. **STAR** (/stɑːr/) — Ngôi sao\n5. **ASTRONAUT** (/ˈæs.trə.nɔːt/) — Phi hành gia\n6. **ROCKET** (/ˈrɒk.ɪt/) — Tên lửa", speak: "Earth, Moon, Sun, Star, Astronaut, Rocket" },
+  sea: { keys: ["bien", "dai duong", "hai duong", "ca", "duoi nuoc", "ocean"], title: "Sinh vật biển", words: "1. **DOLPHIN** (/ˈdɒl.fɪn/) — Cá heo\n2. **WHALE** (/weɪl/) — Cá voi\n3. **SHARK** (/ʃɑːk/) — Cá mập\n4. **OCTOPUS** (/ˈɒk.tə.pəs/) — Bạch tuộc\n5. **TURTLE** (/ˈtɜː.təl/) — Rùa biển\n6. **CRAB** (/kræb/) — Con cua", speak: "Dolphin, Whale, Shark, Octopus, Turtle, Crab" },
+  weather: { keys: ["thoi tiet", "mua nang", "khi hau", "weather"], title: "Thời tiết", words: "1. **SUNNY** (/ˈsʌn.i/) — Trời nắng\n2. **RAINY** (/ˈreɪ.ni/) — Trời mưa\n3. **CLOUDY** (/ˈklaʊ.di/) — Nhiều mây\n4. **WINDY** (/ˈwɪn.di/) — Nhiều gió\n5. **SNOWY** (/ˈsnəʊ.i/) — Có tuyết\n6. **RAINBOW** (/ˈreɪn.bəʊ/) — Cầu vồng", speak: "Sunny, Rainy, Cloudy, Windy, Snowy, Rainbow" },
+  jobs: { keys: ["nghe nghiep", "cong viec", "job", "bac si", "giao vien"], title: "Nghề nghiệp", words: "1. **TEACHER** (/ˈtiː.tʃər/) — Giáo viên\n2. **DOCTOR** (/ˈdɒk.tər/) — Bác sĩ\n3. **PILOT** (/ˈpaɪ.lət/) — Phi công\n4. **CHEF** (/ʃef/) — Đầu bếp\n5. **FIREFIGHTER** (/ˈfaɪəˌfaɪ.tər/) — Lính cứu hỏa\n6. **ARTIST** (/ˈɑː.tɪst/) — Họa sĩ", speak: "Teacher, Doctor, Pilot, Chef, Firefighter, Artist" },
+  sports: { keys: ["the thao", "bong da", "sport"], title: "Thể thao", words: "1. **FOOTBALL** (/ˈfʊt.bɔːl/) — Bóng đá\n2. **SWIMMING** (/ˈswɪm.ɪŋ/) — Bơi lội\n3. **BADMINTON** (/ˈbæd.mɪn.tən/) — Cầu lông\n4. **BASKETBALL** (/ˈbɑː.skɪt.bɔːl/) — Bóng rổ\n5. **CYCLING** (/ˈsaɪ.klɪŋ/) — Đạp xe", speak: "Football, Swimming, Badminton, Basketball, Cycling" },
+  food: { keys: ["do an", "mon an", "am thuc", "thuc an", "food"], title: "Đồ ăn & Thức uống", words: "1. **RICE** (/raɪs/) — Cơm\n2. **BREAD** (/bred/) — Bánh mì\n3. **NOODLES** (/ˈnuː.dəlz/) — Mì / Phở\n4. **MILK** (/mɪlk/) — Sữa\n5. **CHICKEN** (/ˈtʃɪk.ɪn/) — Thịt gà\n6. **ICE CREAM** (/ˈaɪs ˌkriːm/) — Kem", speak: "Rice, Bread, Noodles, Milk, Chicken, Ice cream" },
+  school: { keys: ["truong hoc", "lop hoc", "dung cu hoc tap", "school"], title: "Trường học", words: "1. **CLASSROOM** (/ˈklɑːs.ruːm/) — Lớp học\n2. **BOOK** (/bʊk/) — Quyển sách\n3. **NOTEBOOK** (/ˈnəʊt.bʊk/) — Quyển vở\n4. **BACKPACK** (/ˈbæk.pæk/) — Cặp sách\n5. **RULER** (/ˈruː.lər/) — Thước kẻ\n6. **ERASER** (/ɪˈreɪ.zər/) — Cục tẩy", speak: "Classroom, Book, Notebook, Backpack, Ruler, Eraser" }
+};
+
+const KW_SCIENCE_KB = [
+  { match: /tai sao bau troi.*xanh|bau troi mau xanh/, text: "Bầu trời có màu xanh vì ánh sáng Mặt Trời gồm nhiều màu sắc; khi đi qua khí quyển Trái Đất, các phân tử không khí **tán xạ ánh sáng màu xanh lam** mạnh hơn các màu khác về mọi hướng.\n• Từ vựng tiếng Anh: **BLUE SKY** (/bluː skaɪ/) — Bầu trời xanh.", speak: "The blue sky is beautiful." },
+  { match: /tai sao co mua|mua tu dau/, text: "Mưa hình thành khi nước từ sông, biển bốc hơi lên cao gặp lạnh ngưng tụ thành **đám mây (cloud)**. Khi các giọt nước trong mây tích tụ đủ nặng, chúng rơi xuống tạo thành **mưa (rain)**.", speak: "Clouds make rain." },
+  { match: /cau vong.*may mau|tai sao co cau vong/, text: "**Cầu vồng (RAINBOW /ˈreɪn.bəʊ/)** có **7 màu chính** khi ánh sáng Mặt Trời khúc xạ qua các giọt nước mưa: Đỏ (**Red**), Cam (**Orange**), Vàng (**Yellow**), Lục (**Green**), Lam (**Blue**), Chàm (**Indigo**) và Tím (**Violet**).", speak: "Red, orange, yellow, green, blue, indigo, violet." },
+  { match: /tai sao la cay.*xanh|chat diep luc/, text: "Lá cây có màu xanh lục vì bên trong lá chứa nhiều **chất diệp lục (chlorophyll)** giúp cây hấp thụ ánh sáng Mặt Trời để quang hợp tạo năng lượng.\n• Từ vựng: **GREEN LEAF** (/ɡriːn liːf/) — Chiếc lá xanh.", speak: "Green leaf" },
+  { match: /tai sao ca tho.*duoi nuoc|ca tho bang gi/, text: "Cá thở được dưới nước nhờ **mang cá (gills)**. Khi nước chảy qua mang, các mạch máu nhỏ trong mang hấp thụ khí oxy hòa tan trong nước.\n• Từ vựng: **FISH** (/fɪʃ/) — Con cá.", speak: "Fish breathe underwater with gills." },
+  { match: /tai sao co ngay va dem/, text: "Có ngày và đêm vì **Trái Đất (Earth)** tự quay quanh trục của mình một vòng mất khoảng **24 giờ**. Nửa hướng về Mặt Trời là ban ngày (**day**), nửa khuất bóng là ban đêm (**night**).", speak: "Day and night on Earth." },
+  { match: /he mat troi.*may hanh tinh|8 hanh tinh/, text: "Hệ Mặt Trời (**Solar System**) có **8 hành tinh** theo thứ tự từ gần Mặt Trời nhất: Sao Thủy (**Mercury**), Sao Kim (**Venus**), Trái Đất (**Earth**), Sao Hỏa (**Mars**), Sao Mộc (**Jupiter**), Sao Thổ (**Saturn**), Sao Thiên Vương (**Uranus**) và Sao Hải Vương (**Neptune**).", speak: "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune." },
+  { match: /dong vat.*lon nhat|con vat.*to nhat/, text: "Động vật lớn nhất trên Trái Đất hiện nay là **Cá voi xanh (BLUE WHALE /bluː weɪl/)**, có thể dài tới 30 mét và nặng hơn 150 tấn!", speak: "Blue whale" },
+  { match: /dong vat.*nhanh nhat|con vat.*chay nhanh nhat/, text: "Động vật chạy nhanh nhất trên cạn là **Báo săn (CHEETAH /ˈtʃiː.tə/)**, có thể đạt vận tốc khoảng 100–110 km/giờ!", speak: "Cheetah" },
+  { match: /dong vat.*cao nhat|con vat.*cao nhat/, text: "Động vật cao nhất trên cạn là **Hươu cao cổ (GIRAFFE /dʒɪˈrɑːf/)**, cao trung bình từ 4,5 đến gần 6 mét!", speak: "Giraffe" },
+  { match: /1 nam co bao nhieu ngay|mot nam.*may ngay/, text: "Một năm thông thường có **365 ngày** (**365 days in a year**), còn năm nhuận (4 năm một lần) có **366 ngày** (tháng 2 có 29 ngày).", speak: "There are three hundred sixty-five days in a year." },
+  { match: /nuoc soi.*bao nhieu do/, text: "Ở áp suất tiêu chuẩn, nước tinh khiết sôi ở **100°C** (**Water boils at 100 degrees Celsius**) và đóng băng ở **0°C**.", speak: "Water boils at one hundred degrees Celsius." },
+  { match: /ai phat minh.*bong den/, text: "**Thomas Edison** là nhà phát minh nổi tiếng đã hoàn thiện và thương mại hóa bóng đèn sợi đốt (**light bulb** /laɪt bʌlb/) bền bỉ vào năm 1879.", speak: "Light bulb" }
+];
+
+const KW_CAPITALS = [
+  { keys: ["viet nam", "vietnam"], country: "Việt Nam", en: "Vietnam", cap: "Hà Nội (Hanoi)" },
+  { keys: ["nhat ban", "nhat", "japan"], country: "Nhật Bản", en: "Japan", cap: "Tokyo" },
+  { keys: ["han quoc", "korea"], country: "Hàn Quốc", en: "South Korea", cap: "Seoul" },
+  { keys: ["phap", "france"], country: "Pháp", en: "France", cap: "Paris" },
+  { keys: ["anh", "united kingdom", "england"], country: "Vương quốc Anh", en: "the United Kingdom", cap: "London" },
+  { keys: ["my", "hoa ky", "usa", "america"], country: "Hoa Kỳ (Mỹ)", en: "the United States", cap: "Washington, D.C." },
+  { keys: ["trung quoc", "china"], country: "Trung Quốc", en: "China", cap: "Bắc Kinh (Beijing)" },
+  { keys: ["thai lan", "thailand"], country: "Thái Lan", en: "Thailand", cap: "Bangkok" },
+  { keys: ["singapore"], country: "Singapore", en: "Singapore", cap: "Singapore" },
+  { keys: ["uc", "australia"], country: "Úc", en: "Australia", cap: "Canberra" },
+  { keys: ["duc", "germany"], country: "Đức", en: "Germany", cap: "Berlin" },
+  { keys: ["y", "italia", "italy"], country: "Ý", en: "Italy", cap: "Rome" },
+  { keys: ["nga", "russia"], country: "Nga", en: "Russia", cap: "Moskva (Moscow)" },
+  { keys: ["canada"], country: "Canada", en: "Canada", cap: "Ottawa" },
+  { keys: ["an do", "india"], country: "Ấn Độ", en: "India", cap: "New Delhi" }
+];
+
+window.kwAskCompanion = async function(rawQuery, chatHistory = []) {
+  const pet = kwGetCurrentPet();
+  const expanded = kwExpandShorthand(rawQuery);
+  const folded = kwFold(expanded);
+
+  // 0. Optional Parent-Configured Gemini 2.0 Flash Key
+  let geminiKey = "";
+  try { geminiKey = localStorage.getItem("pingo_gemini_key") || ""; } catch {}
+  if (geminiKey) {
+    try {
+      const recentTurns = chatHistory.slice(-6).map(m => `${m.who === "kid" ? "Học sinh" : pet.name}: ${m.text}`).join("\n");
+      const prompt = `Bạn là ${pet.name} (${pet.desc}), bạn đồng hành thông minh, thân thiện của học sinh Việt Nam tên ${kwStats.kidName}. Bạn trả lời chính xác MỌI câu hỏi (tiếng Anh, dịch thuật, ngữ pháp, toán, khoa học, đời sống, kể chuyện, đố vui) bằng giọng tự nhiên, dễ hiểu trong 2-4 câu, không lạm dụng emoji.\n${recentTurns ? "Ngữ cảnh gần đây:\n" + recentTurns + "\n" : ""}Câu hỏi mới: ${rawQuery}`;
+      const res = await kwFetchJsonTimeout(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      }, 7500);
+      const txt = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt && txt.trim()) return { text: txt.trim(), speakEn: null, wordObj: null };
+    } catch {}
+  }
+
+  // 1. Page Hint Shortcut
+  if (/^(?:goi y|goi y bai|goi y bai dang hoc|hint)$/.test(folded)) {
+    if (window.kwHintFn) {
+      window.kwHintFn();
+      return { text: `${pet.name} vừa hiển thị gợi ý cho câu hỏi đang chơi rồi đó! Bạn nhìn lên màn hình bài tập nhé.`, speakEn: null, wordObj: null };
+    }
+    const sample = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
+    window.kwCompanionState.lastWord = sample;
+    return {
+      text: `Gợi ý từ vựng hôm nay: **${sample.en}** (${sample.ipa}) — nghĩa là **${sample.vi}**.\nVí dụ: "${sample.exEn}" (${sample.exVi}).`,
+      speakEn: sample.en,
+      wordObj: sample
+    };
+  }
+
+  // 2. Check Active Pending Riddle Answer
+  if (window.kwCompanionState.pendingRiddle) {
+    const rid = window.kwCompanionState.pendingRiddle;
+    if (/^(?:khong biet|bo tay|dap an|chi minh|goi y)$/.test(folded)) {
+      window.kwCompanionState.pendingRiddle = null;
+      return {
+        text: `Đáp án câu đố là **${rid.word}** (${rid.ipa}) — **${rid.vi}**! Bạn gõ "Đố vui" nếu muốn thử câu khác nhé.`,
+        speakEn: rid.word,
+        wordObj: { en: rid.word, vi: rid.vi, ipa: rid.ipa }
+      };
+    }
+    if (rid.ans.some(a => folded === a || folded.includes(a))) {
+      window.kwCompanionState.pendingRiddle = null;
+      kwStats.stars += 1;
+      kwSaveStats(kwStats);
+      kwPlayWin();
+      kwRefreshSprites();
+      return {
+        text: `Chính xác! Đáp án chính là **${rid.word}** (${rid.ipa} — ${rid.vi}). ${pet.name} tặng bạn **+1 sao**! Gõ "Đố vui" để chơi câu tiếp theo nhé.`,
+        speakEn: `Awesome! ${rid.word}!`,
+        wordObj: { en: rid.word, vi: rid.vi, ipa: rid.ipa }
+      };
+    }
+    // If user typed a short single-word guess, encourage them; otherwise clear riddle & process new question
+    if (folded.split(/\s+/).length <= 2 && !folded.includes("?")) {
+      return {
+        text: `Gần đúng rồi! Gợi ý nhỏ: từ tiếng Anh này bắt đầu bằng chữ **${rid.word[0]}** và có ${rid.word.length} chữ cái (nghĩa tiếng Việt là *${rid.vi}*). Bạn thử gõ lại tên tiếng Anh hoặc gõ "Đáp án" nhé!`,
+        speakEn: null,
+        wordObj: null
+      };
+    }
+    window.kwCompanionState.pendingRiddle = null;
+  }
+
+  // 3. Follow-up on Last Discussed Word
+  if (window.kwCompanionState.lastWord && /(?:tu do|tu vua roi|dat cau voi tu|doc lai|phat am lai)/.test(folded)) {
+    const lw = window.kwCompanionState.lastWord;
+    return {
+      text: `Từ vừa tra là **${lw.en}** (${lw.ipa || ""}) — **${lw.vi}**.\nCâu ví dụ: "${lw.exEn || `Look! This is ${lw.en.toLowerCase()}.`}"${lw.exVi ? ` (${lw.exVi})` : ""}.`,
+      speakEn: lw.exEn || lw.en,
+      wordObj: lw
+    };
+  }
+
+  // 4. Math & Calculation Engine
+  const mathAns = kwTrySolveMath(expanded, folded);
+  if (mathAns) return { ...mathAns, wordObj: null };
+
+  // 5. Greetings, Identity, Time/Date, Stories, Riddles, Jokes & Social Chat
+  if (/^(?:xin chao|chao|chao ban|hello|hi|hey|good morning|good afternoon|good evening|alo)(?:\s+\w+){0,2}[!.?]*$/.test(folded)) {
+    return {
+      text: `Chào ${kwStats.kidName}! Mình là **${pet.name}**. Bạn muốn hỏi bất kỳ điều gì cứ gõ vào đây nhé: từ vựng, dịch câu Anh – Việt, ngữ pháp, giải toán, câu hỏi khoa học – địa lý, kể chuyện hay đố vui mình đều trả lời được hết!`,
+      speakEn: pet.greet,
+      wordObj: null
+    };
+  }
+
+  if (/(?:ban ten gi|ban la ai|what is your name|who are you|gioi thieu ban than)/.test(folded)) {
+    return {
+      text: `Mình là **${pet.name}** (${pet.desc}) — người bạn học tập đồng hành của ${kwStats.kidName}! Mình thích ăn **${pet.foodName}** và có thể giải đáp từ vựng tiếng Anh, dịch câu, ngữ pháp, phép tính toán, kiến thức khoa học và kể chuyện song ngữ cho bạn.`,
+      speakEn: pet.greet,
+      wordObj: null
+    };
+  }
+
+  if (/(?:ban biet lam gi|ban lam duoc gi|chuc nang|giup minh voi|what can you do)/.test(folded)) {
+    return {
+      text: `${pet.name} có thể trả lời mọi câu hỏi của bạn:\n1. **Tra từ & phiên âm IPA**: *"Con voi tiếng Anh là gì?"*, *"Astronaut nghĩa là gì?"*\n2. **Dịch mọi câu Anh ↔ Việt**: *"Dịch: Hôm nay trời rất đẹp"*\n3. **Ngữ pháp & phân biệt từ**: *"Thì hiện tại đơn"*, *"Phân biệt IN, ON, AT"*\n4. **Giải toán & đọc số tiếng Anh**: *"125 + 375 bằng mấy?"*\n5. **Khoa học, địa lý & đố vui**: *"Sao Hỏa là gì?"*, *"Tại sao bầu trời màu xanh?"*, *"Kể chuyện"*, *"Đố vui"*`,
+      speakEn: "Ask me anything!",
+      wordObj: null
+    };
+  }
+
+  if (/(?:how are you|ban khoe khong|hom nay the nao|ban co vui khong)/.test(folded)) {
+    return {
+      text: `Mình rất khỏe và vui vì được trò chuyện cùng ${kwStats.kidName}! Tiếng Anh nói là: **"I'm doing great, thank you! How about you?"** Hôm nay bạn muốn tìm hiểu chủ đề gì nào?`,
+      speakEn: "I am doing great, thank you! How about you?",
+      wordObj: null
+    };
+  }
+
+  if (/(?:ban bao nhieu tuoi|how old are you|ban thich an gi|what do you eat)/.test(folded)) {
+    return {
+      text: `Mình đang ở **Cấp ${kwStats.petLv}** (${kwStats.petXp}/100 EXP) và món khoái khẩu của mình là **${pet.foodName}**! Mỗi khi bạn trả lời đúng bài tập, mình lại có thêm thức ăn ngon đó.`,
+      speakEn: `I love yummy treats!`,
+      wordObj: null
+    };
+  }
+
+  if (/(?:may gio|what time|hom nay thu may|hom nay ngay|ngay bao nhieu|what day is today)/.test(folded)) {
+    const now = new Date();
+    const daysVi = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    const daysEn = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const monthsEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0");
+    const dVi = `${daysVi[now.getDay()]}, ngày ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+    const enStr = `It is ${hh}:${mm} on ${daysEn[now.getDay()]}, ${monthsEn[now.getMonth()]} ${now.getDate()}.`;
+    return {
+      text: `Bây giờ là **${hh}:${mm}** — **${dVi}**.\nTrong tiếng Anh nói là: **"${enStr}"**`,
+      speakEn: enStr,
+      wordObj: null
+    };
+  }
+
+  if (/(?:ke chuyen cuoi|chuyen hai|chuyen vui|\bjoke\b|cuoi len)/.test(folded)) {
+    const jk = KW_JOKES[window.kwCompanionState.jokeIdx % KW_JOKES.length];
+    window.kwCompanionState.jokeIdx++;
+    return { text: jk.text, speakEn: jk.speak, wordObj: null };
+  }
+
+  if (/(?:ke chuyen|ke mot cau chuyen|tell me a story|nghe chuyen|chuyen khac)/.test(folded)) {
+    const st = KW_STORIES[window.kwCompanionState.storyIdx % KW_STORIES.length];
+    window.kwCompanionState.storyIdx++;
+    return {
+      text: `**${st.title}**\n• **English:** "${st.en}"\n• **Tiếng Việt:** ${st.vi}`,
+      speakEn: st.en,
+      wordObj: null
+    };
+  }
+
+  if (/(?:do vui|cau do|\briddle\b|do tiep|do minh)/.test(folded)) {
+    const rd = KW_RIDDLES[window.kwCompanionState.riddleIdx % KW_RIDDLES.length];
+    window.kwCompanionState.riddleIdx++;
+    window.kwCompanionState.pendingRiddle = rd;
+    return { text: rd.q, speakEn: null, wordObj: null };
+  }
+
+  if (/(?:tu ngau nhien|goi y tu|day minh 1 tu)/.test(folded)) {
+    const rw = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
+    window.kwCompanionState.lastWord = rw;
+    return {
+      text: `Từ gợi ý: **${rw.en}** (${rw.ipa}) — nghĩa là **${rw.vi}**.\nVí dụ: "${rw.exEn}" (${rw.exVi}).`,
+      speakEn: rw.en,
+      wordObj: rw
+    };
+  }
+
+  if (/(?:cam on|thank you|thanks)/.test(folded)) {
+    return {
+      text: `Không có gì đâu ${kwStats.kidName}! Tiếng Anh đáp lại lời cảm ơn là: **"You're welcome! Happy to help!"**`,
+      speakEn: "You're welcome! Happy to help!",
+      wordObj: null
+    };
+  }
+
+  if (/^(?:tam biet|bye|goodbye|see you|ngu ngon|good night)[!.?]*$/.test(folded)) {
+    return {
+      text: `Tạm biệt ${kwStats.kidName}! Hẹn gặp lại bạn nhé — **"See you soon! Have a wonderful day!"**`,
+      speakEn: "See you soon! Have a wonderful day!",
+      wordObj: null
+    };
+  }
+
+  if (/(?:minh buon|chan qua|met qua|kho qua|so sai)/.test(folded)) {
+    return {
+      text: `Đừng lo nhé ${kwStats.kidName}, ai học ngoại ngữ cũng đi từng bước nhỏ mà! Nghỉ ngơi hít thở một chút rồi mình cùng thử lại nhé — **"Keep going, you are doing great!"**`,
+      speakEn: "Keep going, you are doing great!",
+      wordObj: null
+    };
+  }
+
+  if (/(?:hat mot bai|hat cho minh nghe|sing a song)/.test(folded)) {
+    const song = "Twinkle, twinkle, little star, how I wonder what you are!";
+    return {
+      text: `${pet.name} hát tặng bạn một đoạn bài hát tiếng Anh quen thuộc nhé:\n🎵 **"${song}"**\n(Lấp lánh, lấp lánh ngôi sao nhỏ, mình tự hỏi bạn là gì trên cao!)`,
+      speakEn: song,
+      wordObj: null
+    };
+  }
+
+  // 6. Grammar Rules, Comparisons, Synonyms/Antonyms & Topic Packs
+  if (folded.includes("sheep") && folded.includes("ship")) {
+    return {
+      text: "**Phân biệt cặp âm dễ nhầm SHEEP và SHIP:**\n• **SHEEP** (/ʃiːp/ — con cừu): âm **/iː/** ngân dài, miệng hơi mỉm cười.\n• **SHIP** (/ʃɪp/ — con tàu thủy): âm **/ɪ/** đọc ngắn và dứt khoát.",
+      speakEn: "sheep, ship",
+      wordObj: null
+    };
+  }
+
+  for (const g of KW_GRAMMAR_KB) {
+    if (g.match.test(folded)) {
+      return { text: g.text, speakEn: g.speak, wordObj: null };
+    }
+  }
+
+  // Compare any two words: "X khác Y thế nào" / "phân biệt X và Y"
+  const cmpMatch = expanded.match(/(?:phân biệt|so sánh)\s+([a-zA-Z]+)\s+(?:và|với|vs)\s+([a-zA-Z]+)|([a-zA-Z]+)\s+khác\s+([a-zA-Z]+)/i);
+  if (cmpMatch) {
+    const w1 = (cmpMatch[1] || cmpMatch[3]).trim();
+    const w2 = (cmpMatch[2] || cmpMatch[4]).trim();
+    const [d1, d2, t1, t2] = await Promise.all([
+      kwFetchDictEntry(w1),
+      kwFetchDictEntry(w2),
+      kwTranslateGtx(w1, "en", "vi"),
+      kwTranslateGtx(w2, "en", "vi")
+    ]);
+    if (t1 || t2) {
+      return {
+        text: `**So sánh ${w1.toUpperCase()} và ${w2.toUpperCase()}:**\n• **${w1.toUpperCase()}** (${d1?.ipa || "/" + w1.toLowerCase() + "/"}): nghĩa là **${t1?.text || w1}**${d1?.exEn ? ` — Ví dụ: *"${d1.exEn}"*` : ""}.\n• **${w2.toUpperCase()}** (${d2?.ipa || "/" + w2.toLowerCase() + "/"}): nghĩa là **${t2?.text || w2}**${d2?.exEn ? ` — Ví dụ: *"${d2.exEn}"*` : ""}.`,
+        speakEn: `${w1}, ${w2}`,
+        wordObj: null
+      };
+    }
+  }
+
+  // Synonyms / Antonyms: "từ trái nghĩa của X" / "từ đồng nghĩa của X"
+  const antMatch = folded.match(/tu\s+(trai nghia|dong nghia)\s+(?:cua|voi)\s+([a-z]+)/);
+  if (antMatch) {
+    const isAnt = antMatch[1] === "trai nghia";
+    const targetW = antMatch[2];
+    const relParam = isAnt ? "rel_ant" : "rel_syn";
+    const dm = await kwFetchJsonTimeout(`https://api.datamuse.com/words?${relParam}=${encodeURIComponent(targetW)}&max=4`, {}, 4500);
+    let list = Array.isArray(dm) ? dm.map(x => x.word).filter(Boolean).slice(0, 4) : [];
+    if (!list.length) {
+      const de = await kwFetchDictEntry(targetW);
+      list = (isAnt ? de?.antonyms : de?.synonyms) || [];
+    }
+    if (list.length) {
+      const trs = await Promise.all(list.map(w => kwTranslateGtx(w, "en", "vi")));
+      const lines = list.map((w, i) => `• **${w.toUpperCase()}** — ${trs[i]?.text || ""}`).join("\n");
+      return {
+        text: `Các từ **${isAnt ? "trái nghĩa" : "đồng nghĩa"}** với **${targetW.toUpperCase()}**:\n${lines}`,
+        speakEn: list.join(", "),
+        wordObj: null
+      };
+    }
+  }
+
+  // Topic Vocabulary Packs: "từ vựng về <chủ đề>" / "5 từ chủ đề <chủ đề>"
+  if (/(?:tu vung ve|tu vung chu de|hoc tu ve|cho minh.*tu ve)/.test(folded)) {
+    for (const pack of Object.values(KW_TOPIC_PACKS)) {
+      if (pack.keys.some(k => folded.includes(k))) {
+        return {
+          text: `**Bộ từ vựng chủ đề ${pack.title}:**\n${pack.words}`,
+          speakEn: pack.speak,
+          wordObj: null
+        };
+      }
+    }
+    const topicExtract = expanded.replace(/^.*?(?:từ vựng về|từ vựng chủ đề|học từ về|từ về)\s+/i, "").replace(/[?.!]+$/, "").trim();
+    if (topicExtract) {
+      const enTopic = await kwTranslateGtx(topicExtract, "auto", "en");
+      if (enTopic?.text) {
+        const cleanTopic = enTopic.text.toLowerCase().replace(/[^a-z ]/g, "").trim();
+        const dm = await kwFetchJsonTimeout(`https://api.datamuse.com/words?ml=${encodeURIComponent(cleanTopic)}&max=5`, {}, 4500);
+        if (Array.isArray(dm) && dm.length) {
+          const words = dm.map(x => x.word).slice(0, 5);
+          const viList = await Promise.all(words.map(w => kwTranslateGtx(w, "en", "vi")));
+          const formatted = words.map((w, i) => `${i + 1}. **${w.toUpperCase()}** — ${viList[i]?.text || ""}`).join("\n");
+          return {
+            text: `**Từ vựng tiếng Anh chủ đề "${topicExtract}" (${enTopic.text}):**\n${formatted}`,
+            speakEn: words.join(", "),
+            wordObj: null
+          };
+        }
+      }
+    }
+  }
+
+  // 7. Science, Capitals & Open-Ended Wikipedia World Knowledge
+  for (const sc of KW_SCIENCE_KB) {
+    if (sc.match.test(folded)) {
+      return { text: sc.text, speakEn: sc.speak, wordObj: null };
+    }
+  }
+
+  if (/thu do/.test(folded)) {
+    for (const c of KW_CAPITALS) {
+      if (c.keys.some(k => new RegExp(`\\b${k}\\b`).test(folded))) {
+        const enSent = `The capital of ${c.en} is ${c.cap.replace(/\s*\(.*?\)/, "")}.`;
+        return {
+          text: `Thủ đô của **${c.country}** là **${c.cap}**.\n• Câu tiếng Anh: **"${enSent}"**`,
+          speakEn: enSent,
+          wordObj: null
+        };
+      }
+    }
+  }
+
+  const hasExplicitLangIntent = /(?:tieng anh|tieng viet|\bdich\b|nghia la|phat am|doc sao|viet sao|noi the nao|translate|\bmean\b|in english|in vietnamese)/.test(folded);
+
+  const isKnowledgeQuestion = !hasExplicitLangIntent && (
+    /(?:tai sao|vi sao|la ai|o dau|khi nao|nam nao|ai phat minh|ai sang tac|ke ve|gioi thieu ve|an gi|song o dau|lon bao nhieu|dai bao nhieu|nang bao nhieu|cach bao xa)/.test(folded) ||
+    (/(?:la gi|nhu the nao)\s*\??$/.test(folded) && (!/^[a-z\-]+\s+la\s+gi\s*\??$/.test(folded) || /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(expanded)))
+  );
+
+  if (isKnowledgeQuestion) {
+    let entity = expanded
+      .replace(/^(?:cho mình hỏi|cho hỏi|hãy kể về|kể về|giới thiệu về|tại sao|vì sao)\s+/i, "")
+      .replace(/\s+(?:là gì|là ai|ở đâu|như thế nào|vậy|nhỉ|hả|không)\s*[?.!]*$/i, "")
+      .replace(/[?.!]+$/, "")
+      .trim();
+
+    // Restore Vietnamese diacritics if user typed unaccented Vietnamese (e.g. "sao hoa la j" -> "Mars" -> "Sao Hỏa")
+    const enConcept = await kwTranslateGtx(entity, "vi", "en");
+    let searchTermVi = entity;
+    if (!/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(entity) && enConcept?.text) {
+      const restored = await kwTranslateGtx(enConcept.text, "en", "vi");
+      if (restored?.text) searchTermVi = restored.text;
+    }
+
+    // Check if entity is actually a single English dictionary word (e.g. "dinosaur la gi" typed without accents)
+    if (/^[a-zA-Z\-]+$/.test(entity)) {
+      const maybeDict = await kwFetchDictEntry(entity);
+      if (maybeDict) {
+        const viMean = await kwTranslateGtx(entity, "en", "vi");
+        const exVi = maybeDict.exEn ? (await kwTranslateGtx(maybeDict.exEn, "en", "vi"))?.text : "";
+        const wObj = { en: maybeDict.word, vi: viMean?.text || entity, ipa: maybeDict.ipa, exEn: maybeDict.exEn };
+        window.kwCompanionState.lastWord = wObj;
+        return {
+          text: `**${maybeDict.word}** (${maybeDict.ipa}) có nghĩa tiếng Việt là **${viMean?.text || maybeDict.defEn}**.\n${maybeDict.exEn ? `• Ví dụ: *"${maybeDict.exEn}"*${exVi ? ` (${exVi})` : ""}` : ""}`,
+          speakEn: maybeDict.word,
+          wordObj: wObj
+        };
+      }
+    }
+
+    const wiki = await kwSearchWikipedia(searchTermVi);
+    if (wiki) {
+      const enKw = (enConcept?.text || wiki.enTitle || "").replace(/^the\s+/i, "").trim();
+      return {
+        text: `**${wiki.title}:** ${wiki.summary}${enKw ? `\n• Từ tiếng Anh tương ứng: **${enKw.toUpperCase()}**` : ""}`,
+        speakEn: enKw || null,
+        wordObj: null
+      };
+    }
+  }
+
+  // 8. Exact Word Lookup, Bilingual Sentence Translation & Conversational Partner
+  // Extract target phrase from patterns like "<X> tiếng Anh là gì", "dịch <X>", "<X> nghĩa là gì"
+  let targetPhrase = expanded
+    .replace(/^(?:hãy dịch|dịch giúp mình|dịch câu này|dịch câu|dịch từ|dịch|translate|cho mình hỏi|cho hỏi|từ)\s*[:\-]?\s*/i, "")
+    .replace(/\s+(?:trong tiếng anh là gì|tiếng anh là gì|bằng tiếng anh là gì|tiếng anh đọc sao|tiếng anh nói sao|tiếng anh nói thế nào|tiếng anh viết sao|tiếng anh|sang tiếng anh|in english)\s*[?.!]*$/i, "")
+    .replace(/\s+(?:trong tiếng việt là gì|tiếng việt là gì|nghĩa tiếng việt là gì|có nghĩa là gì|nghĩa là gì|là gì|đọc sao|phát âm thế nào|phát âm sao|sang tiếng việt|mean|means what)\s*[?.!]*$/i, "")
+    .replace(/^["'“”]+|["'“”.?!]+$/g, "")
+    .trim();
+
+  if (!targetPhrase) targetPhrase = expanded.replace(/[?.!]+$/, "").trim();
+
+  const wantsViToEn = /(?:tieng anh|sang tieng anh|in english)/.test(folded);
+  const wantsEnToVi = /(?:tieng viet|nghia la|sang tieng viet|\bmean\b)/.test(folded);
+
+  // Check exact match in built-in curated KW_WORDS first (strict equality — zero substring false matches!)
+  const exactBuiltIn = KW_WORDS.find(w =>
+    w.en.toLowerCase() === targetPhrase.toLowerCase() ||
+    kwFold(w.vi) === kwFold(targetPhrase)
+  );
+  if (exactBuiltIn && expanded.split(/\s+/).length <= 7) {
+    window.kwCompanionState.lastWord = exactBuiltIn;
+    return {
+      text: `**${exactBuiltIn.en}** (${exactBuiltIn.ipa}) có nghĩa là **${exactBuiltIn.vi}**.\n• Ví dụ: *"${exactBuiltIn.exEn}"* (${exactBuiltIn.exVi}).`,
+      speakEn: exactBuiltIn.en,
+      wordObj: exactBuiltIn
+    };
+  }
+
+  // Detect whether targetPhrase is English or Vietnamese via Google GTX auto-detect
+  const autoToEn = await kwTranslateGtx(targetPhrase, wantsEnToVi ? "en" : "auto", "en");
+  const detectedIsEn = wantsEnToVi || (
+    !wantsViToEn &&
+    autoToEn?.lang === "en" &&
+    !/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(targetPhrase)
+  );
+
+  if (detectedIsEn) {
+    const [viTr, dict] = await Promise.all([
+      kwTranslateGtx(targetPhrase, "en", "vi"),
+      kwFetchDictEntry(targetPhrase)
+    ]);
+    const viMeaning = viTr?.text || "";
+    if (dict) {
+      const exEn = dict.exEn || `Let's practice the word "${dict.word.toLowerCase()}".`;
+      const exVi = (await kwTranslateGtx(exEn, "en", "vi"))?.text || "";
+      const wObj = { en: dict.word, vi: viMeaning || dict.defEn, ipa: dict.ipa, exEn, exVi };
+      window.kwCompanionState.lastWord = wObj;
+      return {
+        text: `**${dict.word}** (${dict.ipa}${dict.pos ? " • " + dict.pos : ""}) có nghĩa là **${viMeaning || dict.defEn}**.\n• Ví dụ: *"${exEn}"*${exVi ? ` (${exVi})` : ""}`,
+        speakEn: dict.word,
+        wordObj: wObj
+      };
+    }
+    if (viMeaning) {
+      // If user wrote a conversational English question/statement without asking to translate
+      if (!hasExplicitLangIntent && targetPhrase.split(/\s+/).length >= 3) {
+        return {
+          text: `Câu tiếng Anh của bạn rất hay! Nghĩa tiếng Việt là: **"${viMeaning}"**.\n• ${pet.name} đáp lại bằng tiếng Anh: **"That sounds great! Tell me more in English!"** (Nghe tuyệt lắm! Hãy kể thêm bằng tiếng Anh nhé!)`,
+          speakEn: targetPhrase,
+          wordObj: null
+        };
+      }
+      return {
+        text: `Bản dịch tiếng Việt:\n• **Tiếng Anh:** "${targetPhrase}"\n• **Tiếng Việt:** **${viMeaning}**`,
+        speakEn: targetPhrase,
+        wordObj: null
+      };
+    }
+  } else {
+    // Vietnamese -> English lookup or conversational Vietnamese statement
+    const viToEn = wantsViToEn ? await kwTranslateGtx(targetPhrase, "vi", "en") : autoToEn;
+    const enText = viToEn?.text || "";
+    if (enText) {
+      const cleanWordCount = enText.replace(/^(?:a|an|the|to)\s+/i, "").trim().split(/\s+/).length;
+      if (cleanWordCount <= 2 && targetPhrase.split(/\s+/).length <= 5) {
+        const dict = await kwFetchDictEntry(enText);
+        const enDisplay = (dict?.word || enText).toUpperCase();
+        const ipa = dict?.ipa || `/${enText.toLowerCase()}/`;
+        const exEn = dict?.exEn || `This is ${enText.toLowerCase()}.`;
+        const exVi = (await kwTranslateGtx(exEn, "en", "vi"))?.text || "";
+        const wObj = { en: enDisplay, vi: targetPhrase, ipa, exEn, exVi };
+        window.kwCompanionState.lastWord = wObj;
+        return {
+          text: `"${targetPhrase}" trong tiếng Anh là **${enDisplay}** (${ipa}).\n• Ví dụ: *"${exEn}"*${exVi ? ` (${exVi})` : ""}`,
+          speakEn: enText,
+          wordObj: wObj
+        };
+      }
+
+      if (!hasExplicitLangIntent && targetPhrase.split(/\s+/).length >= 4) {
+        return {
+          text: `${pet.name} hiểu ý bạn rồi! Câu bạn vừa chia sẻ nếu diễn đạt tự nhiên bằng tiếng Anh sẽ là:\n• **"${enText}"**\nBạn bấm nút **Nghe phát âm** bên dưới để nghe cách đọc chuẩn nhé!`,
+          speakEn: enText,
+          wordObj: null
+        };
+      }
+
+      return {
+        text: `Diễn đạt sang tiếng Anh:\n• **Tiếng Việt:** "${targetPhrase}"\n• **Tiếng Anh:** **"${enText}"**`,
+        speakEn: enText,
+        wordObj: null
+      };
+    }
+  }
+
+  return {
+    text: `Hiện thiết bị đang ngoại tuyến nên chưa tra cứu mạng được cho câu "${rawQuery}". Khi ngoại tuyến, bạn vẫn có thể hỏi phép tính toán, ngữ pháp (hiện tại đơn, in/on/at, a/an), kể chuyện, đố vui hoặc 37 từ vựng cốt lõi nhé!`,
+    speakEn: null,
+    wordObj: null
+  };
+};
+
+// Global Floating Quick-Chat Drawer Controllers
+window.kwQuickChatLog = [];
+function kwInitQuickChat() {
+  const pet = kwGetCurrentPet();
+  window.kwQuickChatLog = [
+    { who: "pingo", text: `Chào ${kwStats.kidName}! Mình là **${pet.name}**. Bạn cần tra từ, dịch câu, giải toán hay hỏi bất cứ điều gì cứ nhắn cho mình nhé!`, speakEn: null }
+  ];
+  kwRenderQuickChat();
+}
+
+function kwRenderQuickChat() {
+  const box = document.getElementById("kwQuickChatBody");
+  const title = document.getElementById("kwQuickChatTitle");
+  if (title) title.textContent = `Hỏi đáp cùng ${kwGetCurrentPet().name}`;
+  if (!box) return;
+  box.innerHTML = window.kwQuickChatLog.map(m => m.who === "pingo"
+    ? `<div style="align-self:flex-start;max-width:90%;background:#F8FAFC;border:1.5px solid var(--border);border-radius:13px;padding:8px 11px;font-size:12.5px;line-height:1.45">${kwFormatChatHtml(m.text, m.speakEn)}</div>`
+    : `<div style="align-self:flex-end;max-width:85%;background:var(--blue);color:#fff;border-radius:13px;padding:7px 11px;font-size:12.5px;font-weight:600">${kwEscHtml(m.text)}</div>`
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+window.kwToggleQuickChat = force => {
+  const drawer = document.getElementById("kwQuickChatDrawer");
+  if (!drawer) return;
+  const open = typeof force === "boolean" ? force : drawer.style.display !== "flex";
+  drawer.style.display = open ? "flex" : "none";
+  if (open) {
+    const bubble = document.getElementById("kwFloatBubble");
+    if (bubble) bubble.style.display = "none";
+    kwRenderQuickChat();
+    setTimeout(() => { const inp = document.getElementById("kwQuickChatInp"); if (inp) inp.focus(); }, 60);
+  }
+};
+
+window.kwSendQuickPreset = txt => {
+  const inp = document.getElementById("kwQuickChatInp");
+  if (inp) { inp.value = txt; kwSendQuickChat(); }
+};
+
+window.kwSendQuickChat = async () => {
+  const inp = document.getElementById("kwQuickChatInp");
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = "";
+  window.kwQuickChatLog.push({ who: "kid", text: val });
+  window.kwQuickChatLog.push({ who: "pingo", text: "Đang suy nghĩ..." });
+  kwRenderQuickChat();
+  const ans = await kwAskCompanion(val, window.kwQuickChatLog);
+  window.kwQuickChatLog.pop();
+  window.kwQuickChatLog.push({ who: "pingo", text: ans.text, speakEn: ans.speakEn });
+  kwRenderQuickChat();
+  if (ans.speakEn) kwSpeak(ans.speakEn, 0.86);
 };

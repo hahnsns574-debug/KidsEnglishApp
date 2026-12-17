@@ -131,7 +131,7 @@ fun FloatingMascotOverlay(
         mutableStateListOf(
             ChatMsg(
                 true,
-                "Xin chào! Bạn có thể hỏi nghĩa từ vựng tiếng Anh, xem câu ví dụ hoặc bấm Tập nói để luyện phát âm qua micro nhé."
+                "Xin chào! Mình là ${selectedPet.labelVi}. Bạn có thể hỏi bất cứ điều gì: tra từ, dịch câu Anh – Việt, ngữ pháp, giải toán, khoa học, kể chuyện hoặc bấm Tập nói để luyện phát âm nhé."
             )
         )
     }
@@ -346,6 +346,15 @@ fun FloatingMascotOverlay(
                             label = { Text("📖 Từ ngẫu nhiên", fontSize = 12.sp) }
                         )
                         AssistChip(
+                            onClick = {
+                                scope.launch {
+                                    val ans = PingoAiTutor.askGeminiOrOffline("Sao Hỏa là gì?", geminiKey, selectedPet)
+                                    messages.add(ChatMsg(true, ans))
+                                }
+                            },
+                            label = { Text("🌍 Khoa học", fontSize = 12.sp) }
+                        )
+                        AssistChip(
                             onClick = startVoicePractice,
                             label = { Text("🎤 Tập nói", fontSize = 12.sp) }
                         )
@@ -354,7 +363,7 @@ fun FloatingMascotOverlay(
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        placeholder = { Text("Hỏi Pingo (vd: CAT nghĩa là gì?)", fontSize = 12.sp) },
+                        placeholder = { Text("Hỏi bất cứ điều gì (từ vựng, dịch câu, toán, khoa học...)", fontSize = 12.sp) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -388,7 +397,7 @@ fun FloatingMascotOverlay(
                                 inputText = ""
                                 messages.add(ChatMsg(false, q))
                                 scope.launch {
-                                    val ans = PingoAiTutor.askGeminiOrOffline(q, geminiKey)
+                                    val ans = PingoAiTutor.askGeminiOrOffline(q, geminiKey, selectedPet)
                                     messages.add(ChatMsg(true, ans))
                                 }
                             }

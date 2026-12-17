@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.kidsenglish"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "5.0"
+        versionCode = 3
+        versionName = "5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
