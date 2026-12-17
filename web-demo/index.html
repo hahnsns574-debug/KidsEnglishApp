@@ -45,13 +45,13 @@
             <div style="font-size:12.5px;font-weight:700;color:var(--blue-dark);margin-bottom:4px">${kwGetPetStage(kwStats.petLv)}</div>
             <h1 style="margin:0 0 6px;font-size:24px;font-weight:800;color:var(--text)">Chào ${kwStats.kidName}, hôm nay mình học tiếp nhé!</h1>
             <p style="margin:0 0 16px;font-size:14px;color:#475569;line-height:1.5">
-              Luyện từ vựng, nghe phiên âm tiếng Anh qua các trò chơi ngắn từ dễ đến khó cùng chú cánh cụt Pingo.
+              Luyện từ vựng, quét hình ảnh đồ vật xung quanh để học từ mới và đồng hành cùng ${kwGetCurrentPet().name}.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px">
               <a href="./tro-choi.html" class="btn btn-green">Bắt đầu bài học</a>
-              <a href="./linh-thu.html" class="btn btn-blue">Góc của Pingo</a>
+              <a href="./quet-anh.html" class="btn btn-blue">Quét hình ảnh</a>
+              <a href="./linh-thu.html" class="btn btn-outline">Đổi linh thú</a>
               <button class="btn btn-outline" onclick="openNameModal()">Đổi tên</button>
-              <button class="btn btn-outline" onclick="kwOpenShareModal()">Dùng trên điện thoại</button>
             </div>
           </div>
         </section>
@@ -91,15 +91,15 @@
         <div>
           <h2 class="section-heading">Các mục chính trong ứng dụng</h2>
           <div class="grid-4 cards">
-            <a href="./index.html" class="card-panel" style="text-decoration:none;color:inherit">
-              <div style="width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.home}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Trang chủ</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Theo dõi mục tiêu hàng ngày, từ vựng gợi ý và cài đặt lên điện thoại.</div>
+            <a href="./quet-anh.html" class="card-panel" style="text-decoration:none;color:inherit">
+              <div style="width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.scan}</div>
+              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Quét hình ảnh</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Chụp ảnh qua camera hoặc tải ảnh đồ vật lên để nhận diện từ tiếng Anh và phiên âm.</div>
             </a>
             <a href="./linh-thu.html" class="card-panel" style="text-decoration:none;color:inherit">
               <div style="width:38px;height:38px;border-radius:10px;background:var(--amber-soft);color:var(--amber-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.pet}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Bạn nhỏ Pingo</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Chăm sóc Pingo, đổi phụ kiện, hỏi nghĩa từ và luyện phát âm qua micro.</div>
+              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Đổi linh thú</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Chọn bạn đồng hành (Cánh cụt, Cáo, Thỏ, Mèo, Cú mèo), đổi phụ kiện và luyện phát âm.</div>
             </a>
             <a href="./tro-choi.html" class="card-panel" style="text-decoration:none;color:inherit">
               <div style="width:38px;height:38px;border-radius:10px;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.games}</div>

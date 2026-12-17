@@ -10,9 +10,10 @@
 | Trang | Đường dẫn | Chức năng chính |
 | :--- | :--- | :--- |
 | **Trang chủ** | [index.html](https://hahnsns574-debug.github.io/KidsEnglishApp/) | Mục tiêu học hàng ngày, từ vựng gợi ý, mã QR cài lên điện thoại. |
-| **Bạn nhỏ Pingo** | [linh-thu.html](https://hahnsns574-debug.github.io/KidsEnglishApp/linh-thu.html) | Nhân vật đồng hành Pingo, tra nghĩa từ vựng và luyện phát âm qua micro. |
+| **Quét hình ảnh** | [quet-anh.html](https://hahnsns574-debug.github.io/KidsEnglishApp/quet-anh.html) | Chụp camera hoặc chọn ảnh đồ vật để nhận diện từ tiếng Anh, phiên âm IPA và lưu vào sổ từ. |
+| **Đổi linh thú** | [linh-thu.html](https://hahnsns574-debug.github.io/KidsEnglishApp/linh-thu.html) | Chọn 1 trong 5 bạn đồng hành (Pingo, Foxy, Mochi, Leo, Ollie), tra từ và luyện phát âm qua micro. |
 | **Bài học & Trò chơi** | [tro-choi.html](https://hahnsns574-debug.github.io/KidsEnglishApp/tro-choi.html) | Thẻ học từ (Flashcards) cùng 4 trò chơi theo 3 mức độ Dễ – Trung bình – Khó. |
-| **Tiến độ học tập** | [thanh-tich.html](https://hahnsns574-debug.github.io/KidsEnglishApp/thanh-tich.html) | Sổ tay từ đã thuộc, danh sách từ cần ôn lại và bảng xếp hạng người học. |
+| **Tiến độ học tập** | [thanh-tich.html](https://hahnsns574-debug.github.io/KidsEnglishApp/thanh-tich.html) | Sổ tay từ đã thuộc, từ đã quét qua ảnh, từ cần ôn lại và bảng xếp hạng người học. |
 
 ## Các trò chơi & Thuật toán chính
 
@@ -21,7 +22,8 @@
 3. **Lật thẻ ghép hình (Picture Matching):** Ghép cặp hình ảnh minh họa và từ tiếng Anh trên lưới `2×2`, `3×4` và `4×4`.
 4. **Xác định phiên âm (Phonetics Quiz):** Nghe phát âm kết hợp đọc ký hiệu IPA để chọn từ đúng; ưu tiên các cặp âm gần giống (*minimal pairs* như `sheep` `/ʃiːp/` và `ship` `/ʃɪp/`) ở mức Khó.
 5. **Chọn bóng từ vựng (Bubble Word Match):** Nghe từ và chọn nhanh đáp án tương ứng với nghĩa tiếng Việt.
-6. **Ôn tập thích ứng (Adaptive Review):** Ghi nhận lịch sử trả lời đúng/sai của từng từ để ưu tiên lặp lại các từ người học hay nhầm lẫn.
+6. **Quét hình ảnh đồ vật (Object Image Scanner):** Nhận diện vật thể thực tế qua camera hoặc tệp ảnh (MobileNet v2 trên Web / Google ML Kit Image Labeling trên Android) để tra từ tiếng Anh, phiên âm IPA, nghĩa tiếng Việt và nghe đọc mẫu.
+7. **Ôn tập thích ứng (Adaptive Review):** Ghi nhận lịch sử trả lời đúng/sai của từng từ để ưu tiên lặp lại các từ người học hay nhầm lẫn.
 
 ## Cấu trúc mã nguồn
 

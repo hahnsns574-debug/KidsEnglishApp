@@ -68,10 +68,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kidsenglish.R
 import com.example.kidsenglish.data.VocabularyRepository
 import com.example.kidsenglish.domain.PingoAiTutor
 import com.example.kidsenglish.model.PetHat
+import com.example.kidsenglish.model.PetSpecies
 import com.example.kidsenglish.ui.theme.DeepBlue
 import com.example.kidsenglish.ui.theme.SkyBlue
 import com.example.kidsenglish.ui.theme.WarmOrange
@@ -86,6 +86,7 @@ private data class ChatMsg(val isPingo: Boolean, val text: String)
 fun FloatingMascotOverlay(
     hintMessage: String,
     reactionTrigger: Int,
+    selectedPet: PetSpecies = PetSpecies.PENGUIN,
     selectedHat: PetHat = PetHat.BOW,
     petLevel: Int = 1,
     onTapMascot: () -> Unit,
@@ -130,7 +131,7 @@ fun FloatingMascotOverlay(
         mutableStateListOf(
             ChatMsg(
                 true,
-                "Chào bé! Mình là Pingo AI 🐧. Bé có thể hỏi nghĩa từ, nhờ Pingo đặt câu ví dụ hoặc bấm 🎤 Tập nói để luyện phát âm nhé!"
+                "Xin chào! Bạn có thể hỏi nghĩa từ vựng tiếng Anh, xem câu ví dụ hoặc bấm Tập nói để luyện phát âm qua micro nhé."
             )
         )
     }
@@ -284,6 +285,7 @@ fun FloatingMascotOverlay(
                 ChibiPingoAvatar(
                     hat = selectedHat,
                     petLevel = petLevel,
+                    petSpecies = selectedPet,
                     size = 76.dp,
                     isExcited = showBubble
                 )
@@ -296,7 +298,7 @@ fun FloatingMascotOverlay(
             onDismissRequest = { showChatDialog = false },
             title = {
                 Text(
-                    text = if (geminiKey.isNotBlank()) "🐧 Pingo AI • Gemini ✨" else "🐧 Pingo AI • Gia sư nhí",
+                    text = "${selectedPet.labelVi} • Hỏi bài & Luyện nói",
                     fontWeight = FontWeight.Bold,
                     color = DeepBlue
                 )

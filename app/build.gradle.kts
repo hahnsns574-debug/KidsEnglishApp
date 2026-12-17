@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.kidsenglish"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -54,6 +54,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.mlkit.image.labeling)
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)

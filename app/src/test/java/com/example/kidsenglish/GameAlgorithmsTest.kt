@@ -2,7 +2,9 @@ package com.example.kidsenglish
 
 import com.example.kidsenglish.data.VocabularyRepository
 import com.example.kidsenglish.domain.GameAlgorithms
+import com.example.kidsenglish.domain.VisionVocabularyMapper
 import com.example.kidsenglish.model.DifficultyLevel
+import com.example.kidsenglish.model.PetSpecies
 import com.example.kidsenglish.model.UserStats
 import com.example.kidsenglish.model.WordProgress
 import org.junit.Assert.assertEquals
@@ -76,5 +78,21 @@ class GameAlgorithmsTest {
         val mediumUnlocked = initial.copy(unlockedMedium = true)
         assertTrue(mediumUnlocked.isUnlocked(DifficultyLevel.MEDIUM))
         assertFalse(mediumUnlocked.isUnlocked(DifficultyLevel.HARD))
+    }
+
+    @Test
+    fun `vision mapper maps everyday object labels to vocabulary with ipa`() {
+        val mapped = VisionVocabularyMapper.mapDetectedLabels(
+            listOf("Tabby cat" to 0.94f, "Animal" to 0.88f)
+        )
+        assertEquals("CAT", mapped.english)
+        assertEquals("/kæt/", mapped.ipa)
+        assertEquals("Con mèo", mapped.vietnamese)
+    }
+
+    @Test
+    fun `pet species title reflects selected companion`() {
+        val foxStats = UserStats(petLevel = 2, selectedPet = PetSpecies.FOX)
+        assertEquals("Cấp 2 • Cáo nhỏ Foxy", foxStats.petTitleVi)
     }
 }

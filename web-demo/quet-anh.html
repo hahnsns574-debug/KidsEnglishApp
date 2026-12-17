@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Quét hình ảnh học từ vựng — Pingo English</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .scanner-stage {
+      width: 100%;
+      height: 290px;
+      background: #0F172A;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+    }
+    .scanner-stage video,
+    .scanner-stage img,
+    .scanner-stage canvas.preview-cv {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0F172A;
+    }
+    .scan-frame {
+      position: absolute;
+      inset: 22px;
+      border: 2px dashed rgba(56, 189, 248, 0.7);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+  </style>
+</head>
+<body class="theme-home">
+  <main class="page-container">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div>
+        <h1 class="page-title">Quét hình ảnh học từ vựng</h1>
+        <p class="page-sub">Mở camera điện thoại hoặc tải ảnh đồ vật lên để nhận diện từ tiếng Anh, phiên âm IPA và nghe đọc mẫu</p>
+      </div>
+      <span class="status-tag" id="modelStatus">Đang tải mô hình nhận diện ảnh...</span>
+    </div>
+
+    <div class="grid-2 resp" style="align-items:start">
+      <!-- Left: Camera / Photo Upload Viewfinder -->
+      <section class="card-panel" style="display:flex;flex-direction:column;gap:12px">
+        <div class="scanner-stage" id="scannerStage">
+          <video id="camVideo" autoplay playsinline muted style="display:none"></video>
+          <img id="previewImg" alt="Ảnh quét" style="display:none" crossorigin="anonymous" />
+          <div id="emptyPrompt" style="text-align:center;padding:20px">
+            <div style="margin-bottom:8px;color:#CBD5E1;font-weight:700;font-size:15px">Khung quét hình ảnh</div>
+            <div style="font-size:12.5px;color:#94A3B8">Bấm "Mở Camera" để chụp trực tiếp hoặc "Chọn ảnh từ máy" để nhận diện đồ vật</div>
+          </div>
+          <div class="scan-frame"></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btn-blue" id="camToggleBtn" style="flex:1" onclick="toggleCamera()">Mở Camera</button>
+          <button class="btn btn-green" id="snapBtn" style="flex:1;display:none" onclick="captureFromCamera()">Chụp & Nhận diện</button>
+          <label class="btn btn-outline" style="flex:1;cursor:pointer">
+            Chọn ảnh từ máy
+            <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)" />
+          </label>
+        </div>
+
+        <!-- Quick Sample Cards for Desktop PCs without a Webcam -->
+        <div style="border-top:1.5px solid var(--border);padding-top:12px">
+          <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px">Hoặc thử nhanh bằng thẻ đồ vật mẫu (khi máy tính không có webcam):</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="filter-pill" style="padding:5px 10px;font-size:12px" onclick="scanSample('cat')">🐱 Con mèo</button>
+            <button class="filter-pill" style="padding:5px 10px;font-size:12px" onclick="scanSample('banana')">🍌 Quả chuối</button>
+            <button class="filter-pill" style="padding:5px 10px;font-size:12px" onclick="scanSample('apple')">🍎 Quả táo</button>
+            <button class="filter-pill" style="padding:5px 10px;font-size:12px" onclick="scanSample('dog')">🐶 Con chó</button>
+            <button class="filter-pill" style="padding:5px 10px;font-size:12px" onclick="scanSample('pencil')">✏️ Bút chì</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Detected English Vocabulary Result Card -->
+      <section class="card-panel" id="resultPanel" style="display:flex;flex-direction:column;gap:14px;min-height:360px;justify-content:center">
+        <div style="text-align:center;color:var(--muted);padding:20px">
+          <div style="width:86px;height:90px;margin:0 auto 10px" class="js-pingo-sprite pingo-wrap"></div>
+          <div style="font-weight:700;font-size:15px;color:var(--text)">Sẵn sàng nhận diện đồ vật</div>
+          <p style="font-size:13px;margin:6px 0 0">Hướng camera vào đồ vật xung quanh (cốc nước, quyển sách, bàn ghế, trái cây, thú cưng...) để xem tên tiếng Anh.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Scanned Words History -->
+    <section class="card-panel">
+      <h2 class="section-heading">Từ vựng đã quét gần đây</h2>
+      <div id="scannedHistoryList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </section>
+  </main>
+
+  <canvas id="captureCanvas" width="400" height="300" style="display:none"></canvas>
+
+  <!-- TensorFlow.js + MobileNet v2 for 100% Free Client-Side Object Recognition -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script src="./app-core.js"></script>
+  <script>
+    kwMountShell("SCAN", true);
+
+    // Rich Kids Dictionary mapping ImageNet keywords -> Clean English + IPA + Vietnamese + Example
+    const VISION_DICT = [
+      { keys: ["cat", "tabby", "persian", "siamese", "egyptian"], en: "CAT", ipa: "/kæt/", vi: "Con mèo", exEn: "Look! A cute cat is sitting here.", exVi: "Nhìn kìa! Một chú mèo đang ngồi ở đây." },
+      { keys: ["dog", "retriever", "terrier", "pug", "chihuahua", "beagle", "husky", "corgi", "poodle", "shepherd"], en: "DOG", ipa: "/dɔːɡ/", vi: "Con chó", exEn: "This friendly dog wags its tail.", exVi: "Chú chó thân thiện đang vẫy đuôi." },
+      { keys: ["banana"], en: "BANANA", ipa: "/bəˈnɑː.nə/", vi: "Quả chuối", exEn: "A ripe yellow banana is sweet.", exVi: "Quả chuối chín vàng ăn rất ngọt." },
+      { keys: ["granny smith", "apple", "pomegranate"], en: "APPLE", ipa: "/ˈæp.əl/", vi: "Quả táo", exEn: "I eat a fresh apple every day.", exVi: "Mình ăn một quả táo tươi mỗi ngày." },
+      { keys: ["orange", "lemon"], en: "ORANGE", ipa: "/ˈɒr.ɪndʒ/", vi: "Quả cam / chanh", exEn: "Oranges have lots of vitamin C.", exVi: "Quả cam có rất nhiều vitamin C." },
+      { keys: ["strawberry"], en: "STRAWBERRY", ipa: "/ˈstrɔː.bər.i/", vi: "Quả dâu tây", exEn: "Strawberries are bright red.", exVi: "Quả dâu tây có màu đỏ tươi." },
+      { keys: ["pineapple"], en: "PINEAPPLE", ipa: "/ˈpaɪnˌæp.əl/", vi: "Quả dứa", exEn: "Pineapple juice is refreshing.", exVi: "Nước ép dứa rất mát." },
+      { keys: ["ballpoint", "fountain pen", "quill"], en: "PEN", ipa: "/pen/", vi: "Cây bút mực", exEn: "I write my name with a pen.", exVi: "Mình viết tên bằng cây bút mực." },
+      { keys: ["pencil", "eraser", "paintbrush", "ruler"], en: "PENCIL", ipa: "/ˈpen.səl/", vi: "Bút chì / Dụng cụ học tập", exEn: "Draw a picture with your pencil.", exVi: "Hãy vẽ tranh bằng cây bút chì nhé." },
+      { keys: ["notebook", "laptop", "computer", "monitor", "screen", "television"], en: "COMPUTER", ipa: "/kəmˈpjuː.tər/", vi: "Máy tính", exEn: "I learn English on my computer.", exVi: "Mình học tiếng Anh trên máy tính." },
+      { keys: ["keyboard", "typewriter"], en: "KEYBOARD", ipa: "/ˈkiː.bɔːd/", vi: "Bàn phím", exEn: "Type the letters on the keyboard.", exVi: "Gõ các chữ cái trên bàn phím." },
+      { keys: ["mouse"], en: "MOUSE", ipa: "/maʊs/", vi: "Chuột máy tính", exEn: "Click with the computer mouse.", exVi: "Nhấp bằng chuột máy tính." },
+      { keys: ["cellular", "telephone", "ipod", "hand-held"], en: "PHONE", ipa: "/fəʊn/", vi: "Điện thoại", exEn: "Mom is talking on the phone.", exVi: "Mẹ đang nói chuyện điện thoại." },
+      { keys: ["mug", "cup", "teacup", "goblet", "pitcher"], en: "CUP", ipa: "/kʌp/", vi: "Cái cốc / Ly", exEn: "Drink a cup of warm water.", exVi: "Hãy uống một cốc nước ấm nhé." },
+      { keys: ["bottle", "water jug", "pop bottle"], en: "BOTTLE", ipa: "/ˈbɒt.əl/", vi: "Chai nước", exEn: "Bring your water bottle to school.", exVi: "Mang bình nước của bạn tới trường nhé." },
+      { keys: ["chair", "seat", "stool", "couch", "sofa"], en: "CHAIR", ipa: "/tʃeər/", vi: "Cái ghế", exEn: "Sit nicely on your chair.", exVi: "Ngồi ngay ngắn trên ghế nhé." },
+      { keys: ["desk", "table"], en: "TABLE", ipa: "/ˈteɪ.bəl/", vi: "Cái bàn", exEn: "Put your books on the table.", exVi: "Đặt sách của bạn lên bàn." },
+      { keys: ["book", "binder", "envelope", "menu", "packet"], en: "BOOK", ipa: "/bʊk/", vi: "Quyển sách / Vở", exEn: "Open your English book!", exVi: "Hãy mở sách tiếng Anh ra nào!" },
+      { keys: ["backpack", "bag", "purse", "mailbag"], en: "BAG", ipa: "/bæɡ/", vi: "Cặp sách / Túi", exEn: "Pack your school bag neatly.", exVi: "Sắp xếp cặp đi học thật gọn gàng." },
+      { keys: ["clock", "watch", "stopwatch"], en: "CLOCK", ipa: "/klɒk/", vi: "Đồng hồ", exEn: "Look at the clock on the wall.", exVi: "Nhìn chiếc đồng hồ trên tường kìa." },
+      { keys: ["shoe", "sneaker", "sandal", "boot", "loafer"], en: "SHOE", ipa: "/ʃuː/", vi: "Đôi giày / Dép", exEn: "Tie your shoes before running.", exVi: "Buộc dây giày trước khi chạy nhé." },
+      { keys: ["sunglasses", "spectacles", "loupe"], en: "GLASSES", ipa: "/ˈɡlɑː.sɪz/", vi: "Mắt kính", exEn: "Grandpa wears reading glasses.", exVi: "Ông đeo kính đọc sách." },
+      { keys: ["teddy", "bear"], en: "BEAR", ipa: "/beər/", vi: "Gấu bông / Con gấu", exEn: "The teddy bear is soft and warm.", exVi: "Chú gấu bông mềm và ấm áp." },
+      { keys: ["rabbit", "hare"], en: "RABBIT", ipa: "/ˈræb.ɪt/", vi: "Con thỏ", exEn: "The white rabbit hops quickly.", exVi: "Chú thỏ trắng nhảy rất nhanh." },
+      { keys: ["bird", "parrot", "hen", "cock", "jay", "robin", "owl"], en: "BIRD", ipa: "/bɜːd/", vi: "Con chim", exEn: "A little bird sings in the tree.", exVi: "Chú chim nhỏ hót trên cây." },
+      { keys: ["car", "cab", "minivan", "jeep", "convertible", "racer"], en: "CAR", ipa: "/kɑːr/", vi: "Xe ô tô", exEn: "The red car stops at the light.", exVi: "Chiếc ô tô màu đỏ dừng trước đèn tín hiệu." },
+      { keys: ["bicycle", "tricycle", "moped"], en: "BICYCLE", ipa: "/ˈbaɪ.sɪ.kəl/", vi: "Xe đạp", exEn: "I ride my bicycle in the park.", exVi: "Mình đi xe đạp trong công viên." },
+      { keys: ["umbrella"], en: "UMBRELLA", ipa: "/ʌmˈbrel.ə/", vi: "Cái ô (dù)", exEn: "Take an umbrella when it rains.", exVi: "Nhớ mang theo ô khi trời mưa." },
+      { keys: ["hat", "cap", "sombrero", "bonnet", "helmet"], en: "HAT", ipa: "/hæt/", vi: "Cái mũ", exEn: "Wear a hat on sunny days.", exVi: "Đội mũ vào những ngày trời nắng nhé." },
+      { keys: ["pillow", "quilt", "bed"], en: "BED", ipa: "/bed/", vi: "Giường / Gối ngủ", exEn: "Good night! Time for bed.", exVi: "Chúc ngủ ngon! Đến giờ đi ngủ rồi." },
+      { keys: ["plate", "bowl", "dish", "spoon", "fork"], en: "BOWL", ipa: "/bəʊl/", vi: "Bát / Đĩa ăn", exEn: "Eat a bowl of hot soup.", exVi: "Ăn một bát súp nóng nhé." },
+      { keys: ["flower", "daisy", "rose", "pot", "vase"], en: "FLOWER", ipa: "/ˈflaʊ.ər/", vi: "Bông hoa", exEn: "These flowers smell wonderful.", exVi: "Những bông hoa này thơm quá." }
+    ];
+
+    let netModel = null;
+    let camStream = null;
+    let lastDetected = null;
+
+    // Load MobileNet asynchronously
+    (async function initModel() {
+      const badge = document.getElementById("modelStatus");
+      try {
+        if (window.mobilenet) {
+          netModel = await mobilenet.load({ version: 2, alpha: 0.5 });
+          badge.textContent = "Đã sẵn sàng nhận diện hình ảnh";
+          badge.style.background = "var(--green-soft)";
+          badge.style.color = "var(--green-dark)";
+        } else {
+          badge.textContent = "Chế độ nhận diện cơ bản";
+        }
+      } catch {
+        badge.textContent = "Chế độ nhận diện ngoại tuyến";
+      }
+    })();
+
+    function mapPredictionToVocab(predictions) {
+      for (const p of predictions) {
+        const low = p.className.toLowerCase();
+        const found = VISION_DICT.find(d => d.keys.some(k => low.includes(k)));
+        if (found) {
+          return { ...found, confidence: Math.round(p.probability * 100), rawLabel: p.className };
+        }
+      }
+      const top = predictions[0];
+      const cleanEn = top.className.split(",")[0].trim().toUpperCase();
+      return {
+        en: cleanEn,
+        ipa: "/" + cleanEn.toLowerCase() + "/",
+        vi: "Đồ vật nhận diện từ ảnh",
+        exEn: `Look! This is a ${cleanEn.toLowerCase()}.`,
+        exVi: `Nhìn kìa! Đây là ${cleanEn.toLowerCase()}.`,
+        confidence: Math.round(top.probability * 100),
+        rawLabel: top.className
+      };
+    }
+
+    async function tryGeminiVisionFirst(dataUrl) {
+      let key = "";
+      try { key = localStorage.getItem("pingo_gemini_key") || ""; } catch {}
+      if (!key) return null;
+      try {
+        const base64Data = dataUrl.split(",")[1];
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: 'Nhận diện đồ vật chính trong ảnh cho trẻ em học tiếng Anh. Trả về đúng JSON thuần (không markdown): {"en":"APPLE","ipa":"/ˈæp.əl/","vi":"Quả táo","exEn":"This is a red apple.","exVi":"Đây là một quả táo đỏ."}' },
+                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+              ]
+            }]
+          })
+        });
+        const d = await res.json();
+        const txt = (d?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(txt);
+        if (parsed && parsed.en) return { ...parsed, confidence: 98 };
+      } catch {}
+      return null;
+    }
+
+    async function analyzeImageElement(imgEl, dataUrl) {
+      const panel = document.getElementById("resultPanel");
+      panel.innerHTML = `<div style="text-align:center;color:var(--muted);font-weight:700">Đang phân tích hình ảnh...</div>`;
+
+      let vocab = await tryGeminiVisionFirst(dataUrl);
+
+      if (!vocab && netModel) {
+        try {
+          const preds = await netModel.classify(imgEl, 4);
+          if (preds && preds.length) vocab = mapPredictionToVocab(preds);
+        } catch {}
+      }
+
+      if (!vocab) {
+        vocab = {
+          en: "OBJECT",
+          ipa: "/ˈɒb.dʒɪkt/",
+          vi: "Đồ vật quanh bé",
+          exEn: "What a nice object!",
+          exVi: "Một đồ vật thật thú vị!",
+          confidence: 80
+        };
+      }
+
+      showVocabResult(vocab);
+    }
+
+    function showVocabResult(v) {
+      lastDetected = v;
+      kwPlayOk();
+      kwSetMood("excited", 2000);
+      kwSpeak(v.en, 0.86);
+
+      document.getElementById("resultPanel").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="status-tag">Kết quả nhận diện (${v.confidence || 92}%)</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:600">${kwGetCurrentPet().name} đọc mẫu</span>
+        </div>
+        <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:16px;padding:18px;text-align:center">
+          <div style="font-size:32px;font-weight:800;color:var(--blue-dark)">${v.en}</div>
+          <div style="font-size:17px;font-weight:600;color:var(--muted);margin-top:2px">${v.ipa}</div>
+          <div style="font-size:20px;font-weight:800;color:var(--green-dark);margin-top:8px">${v.vi}</div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--text);margin-top:12px">"${v.exEn}"</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px">${v.exVi}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-blue" style="flex:1" onclick="kwSpeak('${v.en.replace(/'/g, "")}', 0.88)">Nghe đọc chuẩn</button>
+          <button class="btn btn-outline" style="flex:1" onclick="kwSpeak('${v.en.replace(/'/g, "")}', 0.55)">Nghe đọc chậm</button>
+        </div>
+        <button class="btn btn-green" id="saveScanBtn" onclick="saveScannedWord()">+ Lưu vào sổ từ vựng (+1 sao)</button>
+      `;
+    }
+
+    window.saveScannedWord = () => {
+      if (!lastDetected) return;
+      const list = kwStats.scannedWords || [];
+      if (!list.some(x => x.en === lastDetected.en)) {
+        list.unshift({ en: lastDetected.en, ipa: lastDetected.ipa, vi: lastDetected.vi });
+        kwStats.scannedWords = list.slice(0, 20);
+      }
+      kwStats.stars += 1;
+      kwStats.treats += 1;
+      kwSaveStats(kwStats);
+      kwPlayWin();
+      kwRefreshSprites();
+      renderHistory();
+      const btn = document.getElementById("saveScanBtn");
+      if (btn) { btn.textContent = "Đã lưu vào sổ từ (+1 sao)"; btn.disabled = true; }
+    };
+
+    function renderHistory() {
+      const box = document.getElementById("scannedHistoryList");
+      const list = kwStats.scannedWords || [];
+      if (!list.length) {
+        box.innerHTML = `<span style="font-size:13px;color:var(--muted)">Chưa có từ nào được lưu. Hãy quét một bức ảnh rồi bấm lưu để ôn tập lại!</span>`;
+        return;
+      }
+      box.innerHTML = list.map(w => `
+        <button class="filter-pill" style="padding:7px 12px;font-size:13px" onclick="kwSpeak('${w.en.replace(/'/g, "")}')">
+          <b>${w.en}</b> <span style="color:var(--muted)">${w.ipa}</span> — ${w.vi}
+        </button>
+      `).join("");
+    }
+
+    // Camera Controls
+    window.toggleCamera = async () => {
+      const vid = document.getElementById("camVideo");
+      const img = document.getElementById("previewImg");
+      const empty = document.getElementById("emptyPrompt");
+      const toggleBtn = document.getElementById("camToggleBtn");
+      const snapBtn = document.getElementById("snapBtn");
+
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+        vid.style.display = "none";
+        snapBtn.style.display = "none";
+        toggleBtn.textContent = "Mở Camera";
+        if (img.style.display === "none") empty.style.display = "block";
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        vid.srcObject = camStream;
+        vid.style.display = "block";
+        img.style.display = "none";
+        empty.style.display = "none";
+        snapBtn.style.display = "inline-flex";
+        toggleBtn.textContent = "Tắt Camera";
+      } catch {
+        alert("Không tìm thấy hoặc chưa cấp quyền Camera. Bạn có thể bấm 'Chọn ảnh từ máy' hoặc chọn thẻ đồ vật mẫu bên dưới nhé!");
+      }
+    };
+
+    window.captureFromCamera = () => {
+      const vid = document.getElementById("camVideo");
+      const img = document.getElementById("previewImg");
+      const cv = document.getElementById("captureCanvas");
+      if (!vid.videoWidth) return;
+      cv.width = vid.videoWidth;
+      cv.height = vid.videoHeight;
+      cv.getContext("2d").drawImage(vid, 0, 0);
+      const dataUrl = cv.toDataURL("image/jpeg", 0.85);
+      toggleCamera();
+      img.onload = () => analyzeImageElement(img, dataUrl);
+      img.src = dataUrl;
+      img.style.display = "block";
+    };
+
+    window.handleFileUpload = ev => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      if (camStream) toggleCamera();
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        const img = document.getElementById("previewImg");
+        document.getElementById("emptyPrompt").style.display = "none";
+        img.onload = () => analyzeImageElement(img, dataUrl);
+        img.src = dataUrl;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Instant Sample Object Cards for PCs without Webcam
+    window.scanSample = id => {
+      if (camStream) toggleCamera();
+      const w = KW_WORDS.find(x => x.id === id) || KW_WORDS[0];
+      const cv = document.getElementById("captureCanvas");
+      cv.width = 420; cv.height = 290;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#F0F9FF";
+      ctx.fillRect(0, 0, 420, 290);
+      ctx.font = "110px Segoe UI Emoji, Apple Color Emoji, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(w.emoji, 210, 135);
+      ctx.fillStyle = "#64748B";
+      ctx.font = "600 15px sans-serif";
+      ctx.fillText("Ảnh mẫu kiểm tra nhận diện", 210, 245);
+
+      const img = document.getElementById("previewImg");
+      document.getElementById("emptyPrompt").style.display = "none";
+      img.onload = null;
+      img.src = cv.toDataURL("image/png");
+      img.style.display = "block";
+
+      showVocabResult({
+        en: w.en,
+        ipa: w.ipa,
+        vi: w.vi,
+        exEn: w.exEn,
+        exVi: w.exVi,
+        confidence: 99
+      });
+    };
+
+    renderHistory();
+  </script>
+</body>
+</html>

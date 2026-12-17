@@ -3,6 +3,7 @@ package com.example.kidsenglish.data
 import android.content.Context
 import com.example.kidsenglish.model.DifficultyLevel
 import com.example.kidsenglish.model.PetHat
+import com.example.kidsenglish.model.PetSpecies
 import com.example.kidsenglish.model.UserStats
 import com.example.kidsenglish.model.WordProgress
 
@@ -16,12 +17,16 @@ class ProgressManager(context: Context) {
         val treats = prefs.getInt(KEY_TREATS, 3)
         val petXp = prefs.getInt(KEY_PET_XP, 20)
         val petLv = prefs.getInt(KEY_PET_LV, 1)
+        val petName = prefs.getString(KEY_PET_SPECIES, PetSpecies.PENGUIN.name) ?: PetSpecies.PENGUIN.name
+        val petSpecies = runCatching { PetSpecies.valueOf(petName) }.getOrDefault(PetSpecies.PENGUIN)
         val hatName = prefs.getString(KEY_HAT, PetHat.BOW.name) ?: PetHat.BOW.name
         val hat = runCatching { PetHat.valueOf(hatName) }.getOrDefault(PetHat.BOW)
         val ownedRaw = prefs.getString(KEY_OWNED_HATS, "BOW,SNOW") ?: "BOW,SNOW"
         val owned = ownedRaw.split(",")
             .mapNotNull { runCatching { PetHat.valueOf(it) }.getOrNull() }
             .toSet() + setOf(PetHat.BOW, PetHat.SNOW)
+        val scannedRaw = prefs.getString(KEY_SCANNED_WORDS, "") ?: ""
+        val scannedList = scannedRaw.split(",").filter { it.isNotBlank() }
 
         val unlockedMedium = prefs.getBoolean(KEY_UNLOCK_MEDIUM, false)
         val unlockedHard = prefs.getBoolean(KEY_UNLOCK_HARD, false)
@@ -47,8 +52,10 @@ class ProgressManager(context: Context) {
             treats = treats,
             petXp = petXp,
             petLevel = petLv,
+            selectedPet = petSpecies,
             selectedHat = hat,
             ownedHats = owned,
+            scannedWords = scannedList,
             unlockedMedium = unlockedMedium,
             unlockedHard = unlockedHard,
             wordProgress = map
@@ -92,6 +99,31 @@ class ProgressManager(context: Context) {
             .putInt(KEY_PET_LV, newLv)
             .apply()
         return current.copy(treats = newTreats, petXp = newXp, petLevel = newLv)
+    }
+
+    fun selectPetSpecies(species: PetSpecies): UserStats {
+        val current = loadStats()
+        prefs.edit().putString(KEY_PET_SPECIES, species.name).apply()
+        return current.copy(selectedPet = species)
+    }
+
+    fun recordScannedWord(wordEn: String): UserStats {
+        val current = loadStats()
+        val updatedList = (listOf(wordEn.uppercase()) + current.scannedWords)
+            .distinct()
+            .take(20)
+        val newStars = current.totalStars + 1
+        val newTreats = current.treats + 1
+        prefs.edit()
+            .putInt(KEY_STARS, newStars)
+            .putInt(KEY_TREATS, newTreats)
+            .putString(KEY_SCANNED_WORDS, updatedList.joinToString(","))
+            .apply()
+        return current.copy(
+            totalStars = newStars,
+            treats = newTreats,
+            scannedWords = updatedList
+        )
     }
 
     fun selectOrBuyHat(hat: PetHat): UserStats {
@@ -164,8 +196,10 @@ class ProgressManager(context: Context) {
         const val KEY_TREATS = "treats"
         const val KEY_PET_XP = "pet_xp"
         const val KEY_PET_LV = "pet_lv"
+        const val KEY_PET_SPECIES = "pet_species"
         const val KEY_HAT = "pet_hat"
         const val KEY_OWNED_HATS = "owned_hats"
+        const val KEY_SCANNED_WORDS = "scanned_words"
         const val KEY_UNLOCK_MEDIUM = "unlock_medium"
         const val KEY_UNLOCK_HARD = "unlock_hard"
         const val KEY_WORD_PROGRESS = "word_progress"

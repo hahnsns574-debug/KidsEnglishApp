@@ -21,13 +21,15 @@
       const mastered = KW_WORDS.filter(w => { const p = kwStats.progress[w.id]; return p && p.ok >= 2 && p.ok >= p.wrong; });
       const weak = KW_WORDS.filter(w => { const p = kwStats.progress[w.id]; return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)); });
 
+      const scanned = kwStats.scannedWords || [];
+
       const milestones = [
         { title: "Bài học đầu tiên", desc: "Hoàn thành 1 lượt chơi", ok: kwStats.games >= 1 },
         { title: "Chuỗi 5 câu đúng", desc: "Trả lời đúng 5 lần liên tiếp", ok: kwStats.streak >= 5 },
-        { title: "Chăm sóc Pingo", desc: "Đưa Pingo lên cấp 2", ok: kwStats.petLv >= 2 },
+        { title: "Chăm sóc linh thú", desc: "Đưa bạn đồng hành lên cấp 2", ok: kwStats.petLv >= 2 },
+        { title: "Khám phá qua ảnh", desc: "Quét và lưu ít nhất 1 từ vựng từ ảnh", ok: scanned.length >= 1 },
         { title: "Ghi nhớ từ vựng", desc: "Thuộc ít nhất 5 từ tiếng Anh", ok: mastered.length >= 5 },
         { title: "Tích lũy 10 sao", desc: "Đạt tổng cộng 10 sao", ok: kwStats.stars >= 10 },
-        { title: "Sưu tập phụ kiện", desc: "Mở khóa 3 phụ kiện cho Pingo", ok: kwStats.ownedHats.length >= 3 },
         { title: "Mở khóa mức Khó", desc: "Vượt qua mức Trung bình (≥ 70%)", ok: kwStats.unlockHard },
         { title: "25 sao chăm chỉ", desc: "Đạt mốc 25 sao tích lũy", ok: kwStats.stars >= 25 }
       ];
@@ -52,10 +54,11 @@
             <div>
               <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Hồ sơ người học</div>
               <div style="font-size:21px;font-weight:800;margin:4px 0">${kwStats.kidName}</div>
-              <div style="font-size:13px;color:var(--muted)">Bạn đồng hành: Pingo (${kwGetPetStage(kwStats.petLv)})</div>
+              <div style="font-size:13px;color:var(--muted)">Bạn đồng hành: ${kwGetPetStage(kwStats.petLv)}</div>
               <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
                 <span class="stat-chip">${kwStats.games} lượt chơi</span>
                 <span class="stat-chip">${mastered.length} từ đã thuộc</span>
+                <span class="stat-chip">${scanned.length} từ đã quét</span>
                 <span class="stat-chip">${kwStats.stars} sao</span>
               </div>
             </div>
@@ -106,6 +109,17 @@
               : `<div style="font-size:13px;color:var(--muted)">Hiện chưa có từ nào bị sai nhiều lần. Chạm vào từng từ để nghe phát âm lại khi có.</div>`}
           </section>
         </div>
+
+        <!-- Scanned Vocabulary Notebook -->
+        <section class="card-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 class="section-heading" style="margin:0;color:var(--blue-dark)">Từ vựng đã quét qua hình ảnh (${scanned.length})</h2>
+            <a class="btn btn-outline" style="padding:6px 12px;font-size:12.5px" href="./quet-anh.html">Quét thêm đồ vật</a>
+          </div>
+          ${scanned.length
+            ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${scanned.map(w => `<button class="filter-pill" style="padding:7px 12px;font-size:13px" onclick="kwSpeak('${w.en.replace(/'/g, "")}')"><b>${w.en}</b> <span style="color:var(--muted)">${w.ipa}</span> — ${w.vi}</button>`).join("")}</div>`
+            : `<div style="font-size:13px;color:var(--muted)">Chưa có từ nào được lưu từ máy quét ảnh. Mở mục Quét ảnh để chụp đồ vật quanh bạn và lưu từ mới vào sổ tay.</div>`}
+        </section>
       `;
       kwRefreshSprites();
     }

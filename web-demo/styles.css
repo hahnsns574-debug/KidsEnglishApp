@@ -158,9 +158,9 @@ body.theme-awards { background: #FAF9F5; }
   z-index: 40;
   background: #FFFFFF;
   border-top: 2px solid var(--border);
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)) 6px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
 }
 .mob-nav-link {
   text-decoration: none;

@@ -1,7 +1,8 @@
-const CACHE_NAME = "pingo-english-clean-v2";
+const CACHE_NAME = "pingo-english-clean-v3";
 const ASSETS = [
   "./",
   "./index.html",
+  "./quet-anh.html",
   "./linh-thu.html",
   "./tro-choi.html",
   "./thanh-tich.html",

@@ -41,9 +41,9 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v4.0
-          name: "Kids Wonderland v4.0 (Android APK + Linh Thú Pingo AI)"
-          body: "Tải file **KidsWonderland-Android.apk** bên dưới về điện thoại Android để cài đặt trực tiếp."
+          tag_name: v5.0
+          name: "Pingo English v5.0 (Android APK — Quét hình ảnh & Đổi 5 Linh thú)"
+          body: "Bản cài đặt Android mới nhất bổ sung tính năng **Quét hình ảnh học từ vựng** (Google ML Kit) và **Đổi 5 bạn đồng hành** (Pingo, Foxy, Mochi, Leo, Ollie). Tải tệp **KidsWonderland-Android.apk** bên dưới về điện thoại Android để cài đặt trực tiếp."
           files: KidsWonderland-Android.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

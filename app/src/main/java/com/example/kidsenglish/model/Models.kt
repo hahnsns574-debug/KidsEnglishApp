@@ -56,6 +56,19 @@ enum class GameType(val titleVi: String, val subtitleVi: String, val emoji: Stri
     )
 }
 
+enum class PetSpecies(
+    val labelVi: String,
+    val descVi: String,
+    val foodNameVi: String,
+    val greetEn: String
+) {
+    PENGUIN("Cánh cụt Pingo", "Chăm chỉ, thích đọc phiên âm chuẩn", "cá thưởng", "Hello! I am Pingo the penguin!"),
+    FOX("Cáo nhỏ Foxy", "Nhanh nhẹn, giỏi ghép từ vựng", "quả mọng", "Hi there! Foxy is ready to learn!"),
+    RABBIT("Thỏ trắng Mochi", "Nhẹ nhàng, nhớ thẻ hình rất siêu", "cà rốt", "Hop hop! Let's practice English!"),
+    CAT("Mèo vàng Leo", "Tinh mắt, thích quét ảnh tìm đồ vật", "bánh cá", "Meow! Let's explore new words!"),
+    OWL("Cú mèo Ollie", "Thông thái, chuyên giải thích câu ví dụ", "hạt dẻ", "Hoot hoot! Let's read together!")
+}
+
 enum class PetHat(val labelVi: String, val icon: String, val costStars: Int) {
     BOW("Nơ Hồng Xinh", "🎀", 0),
     SNOW("Tóc Chỏm Tuyết", "❄️", 0),
@@ -92,8 +105,10 @@ data class UserStats(
     val treats: Int = 3,
     val petXp: Int = 20,
     val petLevel: Int = 1,
+    val selectedPet: PetSpecies = PetSpecies.PENGUIN,
     val selectedHat: PetHat = PetHat.BOW,
     val ownedHats: Set<PetHat> = setOf(PetHat.BOW, PetHat.SNOW),
+    val scannedWords: List<String> = emptyList(),
     val unlockedMedium: Boolean = false,
     val unlockedHard: Boolean = false,
     val wordProgress: Map<String, WordProgress> = emptyMap()
@@ -105,11 +120,7 @@ data class UserStats(
     }
 
     val petTitleVi: String
-        get() = when {
-            petLevel >= 3 -> "👑 Hoàng Tử Băng Giá"
-            petLevel == 2 -> "✨ Linh Thú Sao Băng"
-            else -> "🐣 Cánh Cụt Bé Bỏng"
-        }
+        get() = "Cấp $petLevel • ${selectedPet.labelVi}"
 
     val masteredWordsCount: Int
         get() = wordProgress.values.count { it.correctCount >= 2 && it.correctCount >= it.wrongCount }

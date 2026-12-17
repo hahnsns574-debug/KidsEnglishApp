@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidsenglish.model.DifficultyLevel
 import com.example.kidsenglish.model.GameType
 import com.example.kidsenglish.model.PetHat
+import com.example.kidsenglish.model.PetSpecies
 import com.example.kidsenglish.model.Topic
 import com.example.kidsenglish.model.UserStats
 import com.example.kidsenglish.ui.components.ChibiPingoAvatar
@@ -53,8 +53,6 @@ import com.example.kidsenglish.ui.theme.DeepBlue
 import com.example.kidsenglish.ui.theme.LavenderPurple
 import com.example.kidsenglish.ui.theme.MintGreen
 import com.example.kidsenglish.ui.theme.SkyBlue
-import com.example.kidsenglish.ui.theme.SoftCream
-import com.example.kidsenglish.ui.theme.SunnyYellow
 import com.example.kidsenglish.ui.theme.WarmOrange
 
 @Composable
@@ -66,15 +64,18 @@ fun HomeScreen(
     onSelectTopic: (Topic) -> Unit,
     onUnlockAll: () -> Unit,
     onFeedPet: () -> Unit,
+    onSelectPet: (PetSpecies) -> Unit,
     onSelectHat: (PetHat) -> Unit,
+    onOpenScanner: () -> Unit,
     onOpenFlashcards: () -> Unit,
     onSpeakGreeting: (String) -> Unit,
     onStartGame: (GameType) -> Unit
 ) {
     var showWardrobe by remember { mutableStateOf(false) }
+    var showPetSwitcher by remember { mutableStateOf(false) }
     var petExcited by remember { mutableStateOf(false) }
 
-    Scaffold(containerColor = SoftCream) { innerPadding ->
+    Scaffold(containerColor = Color(0xFFF6F9FC)) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -83,7 +84,7 @@ fun HomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Top Rainbow Header & Currency Pills
+            // Clean Header & Stat Pills
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -91,39 +92,32 @@ fun HomeScreen(
             ) {
                 Column {
                     Text(
-                        text = "Kids Wonderland 🌈",
-                        fontSize = 23.sp,
+                        text = "Pingo English",
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = DeepBlue
+                        color = Color(0xFF1E293B)
                     )
                     Text(
-                        text = "Học vui cùng Linh Thú Pingo",
-                        fontSize = 12.sp,
-                        color = Color.Gray
+                        text = "Đồng hành cùng ${stats.selectedPet.labelVi}",
+                        fontSize = 12.5.sp,
+                        color = Color(0xFF64748B)
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PillBadge("🔥 ${stats.streak}", Color.White)
-                    PillBadge("🍓 ${stats.treats}", Color.White)
-                    PillBadge("⭐ ${stats.totalStars}", SunnyYellow.copy(alpha = 0.45f))
+                    PillBadge("${stats.streak} chuỗi", Color.White)
+                    PillBadge("${stats.totalStars} sao", Color(0xFFFEF3C7))
                 }
             }
 
-            // Cute Living Spirit Pet Sanctuary Card
+            // Clean Storybook Companion Card (with Pet Switcher)
             Card(
-                shape = RoundedCornerShape(26.dp),
-                border = BorderStroke(2.5.dp, Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.5.dp, Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFFE0F2FE), Color(0xFFFCE7F3), Color(0xFFFEF3C7))
-                            )
-                        )
-                        .padding(14.dp),
+                    modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
@@ -134,59 +128,54 @@ fun HomeScreen(
                             modifier = Modifier
                                 .clickable {
                                     petExcited = !petExcited
-                                    onSpeakGreeting("Hehe! I love learning English with you!")
+                                    onSpeakGreeting(stats.selectedPet.greetEn)
                                 }
                                 .padding(4.dp)
                         ) {
                             ChibiPingoAvatar(
                                 hat = stats.selectedHat,
                                 petLevel = stats.petLevel,
-                                size = 96.dp,
+                                petSpecies = stats.selectedPet,
+                                size = 92.dp,
                                 isExcited = petExcited
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Surface(
-                                shape = RoundedCornerShape(99.dp),
-                                color = Color.White.copy(alpha = 0.85f)
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFFE0F2FE)
                             ) {
                                 Text(
-                                    text = "Lv.${stats.petLevel} • ${stats.petTitleVi}",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFE11D74),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                    text = stats.petTitleVi,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0284C7),
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Linh Thú Pingo AI 🐧",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp
-                            )
-                            Text(
-                                text = if (stats.weakWordsCount > 0)
-                                    "Bé có ${stats.weakWordsCount} từ cần ôn nè!"
-                                else
-                                    "Đút 🍓 để Pingo tiến hóa & đổi mũ xinh nhé!",
-                                fontSize = 12.sp,
-                                color = Color(0xFF475569)
+                                text = stats.selectedPet.descVi,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                color = Color(0xFF334155)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             LinearProgressIndicator(
                                 progress = { stats.petXp / 100f },
-                                color = Color(0xFFEC4899),
-                                trackColor = Color.White,
+                                color = Color(0xFF22C55E),
+                                trackColor = Color(0xFFE2E8F0),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
                                     .clip(RoundedCornerShape(99.dp))
                             )
+                            Spacer(modifier = Modifier.height(3.dp))
                             Text(
-                                text = "Tiến hóa: ${stats.petXp}/100 EXP • Đã thuộc ${stats.masteredWordsCount} từ",
-                                fontSize = 11.sp,
-                                color = Color.DarkGray
+                                text = "Kinh nghiệm: ${stats.petXp}/100 • Đã thuộc ${stats.masteredWordsCount} từ",
+                                fontSize = 11.5.sp,
+                                color = Color(0xFF64748B)
                             )
                         }
                     }
@@ -195,18 +184,59 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PetActionChip("💕 Xoa đầu", Modifier.weight(1f)) {
-                            petExcited = true
-                            onSpeakGreeting("You are a superstar!")
+                        PetActionChip("Đổi linh thú", Modifier.weight(1f), highlight = true) {
+                            showPetSwitcher = true
                         }
-                        PetActionChip("🍓 Đút kẹo", Modifier.weight(1f)) {
+                        PetActionChip("Cho ăn (${stats.treats})", Modifier.weight(1f)) {
                             petExcited = true
                             onFeedPet()
                         }
-                        PetActionChip("🎀 Đổi mũ", Modifier.weight(1f)) {
+                        PetActionChip("Phụ kiện", Modifier.weight(1f)) {
                             showWardrobe = true
                         }
                     }
+                }
+            }
+
+            // Highlighted New Feature: Image Object Scanner
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenScanner),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F9FF)),
+                border = BorderStroke(1.5.dp, Color(0xFFBAE6FD))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF0EA5E9),
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("📷", fontSize = 20.sp)
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Quét hình ảnh học từ vựng",
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF0284C7),
+                            fontSize = 15.5.sp
+                        )
+                        Text(
+                            text = "Chụp đồ vật qua Camera hoặc chọn ảnh để xem từ tiếng Anh & IPA",
+                            fontSize = 12.sp,
+                            color = Color(0xFF475569)
+                        )
+                    }
+                    Text("→", color = Color(0xFF0284C7), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
 
@@ -216,10 +246,15 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("1. Cấp độ thử thách", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(
+                    "1. Mức độ bài học",
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.5.sp,
+                    color = Color(0xFF1E293B)
+                )
                 if (!stats.unlockedMedium || !stats.unlockedHard) {
                     TextButton(onClick = onUnlockAll) {
-                        Text("Mở khóa hết 🔓", fontSize = 12.sp)
+                        Text("Mở tất cả mức", fontSize = 12.sp, color = Color(0xFF0284C7))
                     }
                 }
             }
@@ -232,19 +267,22 @@ fun HomeScreen(
                     val isUnlocked = stats.isUnlocked(level)
                     val isSelected = level == selectedDifficulty
                     val bgColor = when {
-                        !isUnlocked -> Color(0xFFECEFF1)
+                        !isUnlocked -> Color(0xFFF1F5F9)
                         !isSelected -> Color.White
-                        level == DifficultyLevel.EASY -> MintGreen
-                        level == DifficultyLevel.MEDIUM -> WarmOrange
-                        else -> LavenderPurple
+                        level == DifficultyLevel.EASY -> Color(0xFF22C55E)
+                        level == DifficultyLevel.MEDIUM -> Color(0xFFF59E0B)
+                        else -> Color(0xFF0EA5E9)
                     }
                     Card(
                         modifier = Modifier
                             .weight(1f)
                             .clickable(enabled = isUnlocked) { onSelectDifficulty(level) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = bgColor),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 5.dp else 2.dp)
+                        border = BorderStroke(
+                            1.5.dp,
+                            if (isSelected && isUnlocked) bgColor else Color(0xFFE2E8F0)
+                        )
                     ) {
                         Box(
                             modifier = Modifier
@@ -254,9 +292,9 @@ fun HomeScreen(
                         ) {
                             Text(
                                 text = if (isUnlocked) level.labelVi else "🔒 ${level.labelVi}",
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
-                                color = if (isSelected && isUnlocked) Color.White else Color.DarkGray
+                                color = if (isSelected && isUnlocked) Color.White else Color(0xFF334155)
                             )
                         }
                     }
@@ -264,7 +302,12 @@ fun HomeScreen(
             }
 
             // 2. Topics
-            Text("2. Chủ đề yêu thích", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+            Text(
+                "2. Chủ đề từ vựng",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.5.sp,
+                color = Color(0xFF1E293B)
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -277,20 +320,21 @@ fun HomeScreen(
                         onClick = { onSelectTopic(topic) },
                         label = { Text("${topic.emoji} ${topic.labelVi}") },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = SkyBlue,
+                            selectedContainerColor = Color(0xFF0EA5E9),
                             selectedLabelColor = Color.White
                         )
                     )
                 }
             }
 
-            // 3D Flashcards Banner
+            // Flashcards Banner
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenFlashcards),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFCE7F3))
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.5.dp, Color(0xFFE2E8F0))
             ) {
                 Row(
                     modifier = Modifier
@@ -298,27 +342,40 @@ fun HomeScreen(
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("🃏", fontSize = 30.sp)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFFDCFCE7),
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("🃏", fontSize = 20.sp)
+                        }
+                    }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Thẻ Từ 3D Song Ngữ",
+                            text = "Thẻ học từ vựng (Flashcards)",
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFFE11D74),
-                            fontSize = 16.sp
+                            color = Color(0xFF16A34A),
+                            fontSize = 15.5.sp
                         )
                         Text(
-                            text = "Lật thẻ xem nghĩa, nghe phát âm & ôn từ hay sai",
+                            text = "Lật thẻ hai mặt xem nghĩa, phiên âm IPA và nghe đọc mẫu",
                             fontSize = 12.sp,
-                            color = Color.DarkGray
+                            color = Color(0xFF475569)
                         )
                     }
-                    Text("▶", color = Color(0xFFE11D74), fontSize = 18.sp)
+                    Text("→", color = Color(0xFF16A34A), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
 
             // 4 Mini-Games (2x2 Grid)
-            Text("3. Khu Vườn Trò Chơi (4 Game)", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+            Text(
+                "3. Trò chơi thực hành (4 trò chơi)",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.5.sp,
+                color = Color(0xFF1E293B)
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 MiniGameTile(GameType.WORD_SCRAMBLE, SkyBlue, Modifier.weight(1f)) {
                     onStartGame(GameType.WORD_SCRAMBLE)
@@ -339,10 +396,85 @@ fun HomeScreen(
         }
     }
 
+    // Pet Species Switcher Dialog ("Đổi linh thú")
+    if (showPetSwitcher) {
+        AlertDialog(
+            onDismissRequest = { showPetSwitcher = false },
+            title = {
+                Text("Chọn bạn đồng hành", fontWeight = FontWeight.ExtraBold)
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PetSpecies.entries.forEach { species ->
+                        val active = species == stats.selectedPet
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (active) Color(0xFFF0F9FF) else Color(0xFFF8FAFC),
+                            border = BorderStroke(
+                                1.5.dp,
+                                if (active) Color(0xFF0EA5E9) else Color(0xFFE2E8F0)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onSelectPet(species)
+                                    onSpeakGreeting(species.greetEn)
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ChibiPingoAvatar(
+                                    hat = stats.selectedHat,
+                                    petLevel = stats.petLevel,
+                                    petSpecies = species,
+                                    size = 48.dp,
+                                    isExcited = active
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = species.labelVi,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp,
+                                        color = Color(0xFF1E293B)
+                                    )
+                                    Text(
+                                        text = species.descVi,
+                                        fontSize = 11.5.sp,
+                                        color = Color(0xFF64748B)
+                                    )
+                                }
+                                if (active) {
+                                    Text(
+                                        text = "Đang chọn",
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF0284C7)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showPetSwitcher = false },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA5E9))
+                ) {
+                    Text("Hoàn tất")
+                }
+            }
+        )
+    }
+
+    // Accessory Dialog
     if (showWardrobe) {
         AlertDialog(
             onDismissRequest = { showWardrobe = false },
-            title = { Text("🎀 Tủ Đồ Linh Thú Pingo", fontWeight = FontWeight.ExtraBold) },
+            title = { Text("Phụ kiện cho ${stats.selectedPet.labelVi}", fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PetHat.entries.forEach { hat ->
@@ -350,10 +482,10 @@ fun HomeScreen(
                         val equipped = hat == stats.selectedHat
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = if (equipped) Color(0xFFFDF2F8) else Color(0xFFF8FAFC),
+                            color = if (equipped) Color(0xFFF0FDF4) else Color(0xFFF8FAFC),
                             border = BorderStroke(
                                 1.5.dp,
-                                if (equipped) Color(0xFFEC4899) else Color(0xFFE2E8F0)
+                                if (equipped) Color(0xFF22C55E) else Color(0xFFE2E8F0)
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -367,9 +499,9 @@ fun HomeScreen(
                                 Text("${hat.icon} ${hat.labelVi}", fontWeight = FontWeight.Bold)
                                 Text(
                                     text = when {
-                                        equipped -> "✅ Đang đội"
-                                        owned -> "Đội ngay"
-                                        else -> "⭐ ${hat.costStars}"
+                                        equipped -> "Đang dùng"
+                                        owned -> "Chọn"
+                                        else -> "${hat.costStars} sao"
                                     },
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
@@ -383,9 +515,9 @@ fun HomeScreen(
             confirmButton = {
                 Button(
                     onClick = { showWardrobe = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEC4899))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22C55E))
                 ) {
-                    Text("Xong rồi ✨")
+                    Text("Đóng")
                 }
             }
         )
@@ -397,30 +529,44 @@ private fun PillBadge(text: String, bg: Color) {
     Surface(
         shape = RoundedCornerShape(99.dp),
         color = bg,
-        shadowElevation = 2.dp
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
     ) {
         Text(
             text = text,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.5.sp,
+            color = Color(0xFF1E293B),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
         )
     }
 }
 
 @Composable
-private fun PetActionChip(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PetActionChip(
+    label: String,
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false,
+    onClick: () -> Unit
+) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = Color.White,
-        shadowElevation = 2.dp,
+        shape = RoundedCornerShape(12.dp),
+        color = if (highlight) Color(0xFFE0F2FE) else Color(0xFFF8FAFC),
+        border = BorderStroke(
+            1.dp,
+            if (highlight) Color(0xFF7DD3FC) else Color(0xFFE2E8F0)
+        ),
         modifier = modifier.clickable(onClick = onClick)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
         ) {
-            Text(label, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                text = label,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (highlight) Color(0xFF0284C7) else Color(0xFF334155)
+            )
         }
     }
 }
@@ -434,29 +580,29 @@ private fun MiniGameTile(
 ) {
     Card(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        border = BorderStroke(1.5.dp, Color(0xFFE2E8F0))
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(
                 modifier = Modifier
-                    .size(46.dp)
-                    .background(accent.copy(alpha = 0.18f), RoundedCornerShape(14.dp)),
+                    .size(44.dp)
+                    .background(accent.copy(alpha = 0.15f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(gameType.emoji, fontSize = 24.sp)
+                Text(gameType.emoji, fontSize = 22.sp)
             }
             Text(
                 text = gameType.titleVi,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp,
-                color = accent
+                fontSize = 14.5.sp,
+                color = Color(0xFF1E293B)
             )
             Text(
                 text = gameType.subtitleVi,
                 fontSize = 11.5.sp,
-                color = Color.DarkGray
+                color = Color(0xFF64748B)
             )
         }
     }

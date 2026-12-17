@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>Bạn nhỏ Pingo — Pingo English</title>
+  <title>Đổi linh thú & Luyện phát âm — Pingo English</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-pet">
   <main class="page-container">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
       <div>
-        <h1 class="page-title">Góc của Pingo</h1>
-        <p class="page-sub">Chăm sóc chú cánh cụt bạn học và luyện phát âm tiếng Anh qua micro</p>
+        <h1 class="page-title">Đổi linh thú & Luyện phát âm</h1>
+        <p class="page-sub">Chọn bạn đồng hành yêu thích, thay phụ kiện và luyện đọc từ vựng qua micro</p>
       </div>
       <a href="./tro-choi.html" class="btn btn-green">Làm bài nhận thêm cá thưởng →</a>
     </div>
@@ -28,7 +28,7 @@
         <div id="bigPetStage" onclick="interactPet('pet')" style="width:168px;height:172px;margin:14px auto 8px;cursor:pointer" class="js-pingo-sprite pingo-wrap" title="Chạm vào Pingo"></div>
 
         <div id="petSpeechText" style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;color:#334155;margin:8px auto 14px;max-width:340px">
-          Chào bạn! Mỗi câu trả lời đúng trong trò chơi sẽ thưởng 1 phần cá cho Pingo.
+          Chào bạn! Mỗi câu trả lời đúng trong trò chơi sẽ thưởng thêm thức ăn cho bạn đồng hành.
         </div>
 
         <div class="progress-track"><div class="progress-fill" id="petXpBar" style="width:30%"></div></div>
@@ -41,7 +41,11 @@
         </div>
 
         <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0 14px" />
-        <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;text-align:left">Phụ kiện cho Pingo</div>
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;text-align:left">Chọn linh thú đồng hành (5 nhân vật)</div>
+        <div id="petSpeciesGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+
+        <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0 14px" />
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;text-align:left">Phụ kiện đi kèm</div>
         <div id="wardrobeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
       </section>
 
@@ -95,10 +99,21 @@
     ];
 
     function renderPetRoom() {
+      const curPet = kwGetCurrentPet();
       document.getElementById("petLevelBadge").textContent = kwGetPetStage(kwStats.petLv);
       document.getElementById("petXpBar").style.width = kwStats.petXp + "%";
-      document.getElementById("petXpLabel").textContent = `Kinh nghiệm: ${kwStats.petXp} / 100 • Cá thưởng hiện có: ${kwStats.treats}`;
+      document.getElementById("petXpLabel").textContent = `Kinh nghiệm: ${kwStats.petXp} / 100 • Thức ăn thưởng: ${kwStats.treats}`;
       document.getElementById("feedBtn").textContent = `Cho ăn (${kwStats.treats})`;
+
+      document.getElementById("petSpeciesGrid").innerHTML = KW_PETS.map(p => {
+        const active = (kwStats.petType || "penguin") === p.id;
+        return `
+          <button onclick="switchPetSpecies('${p.id}')" style="background:${active ? "var(--blue-soft)" : "#fff"};border:2px solid ${active ? "var(--blue)" : "var(--border)"};border-radius:14px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="width:44px;height:44px">${kwBuildPetSvg(p.id, kwStats.hat, "happy")}</div>
+            <div style="font-size:11px;font-weight:700;color:${active ? "var(--blue-dark)" : "var(--text)"};line-height:1.2">${p.name.split(" ").slice(-1)[0]}</div>
+          </button>
+        `;
+      }).join("");
 
       document.getElementById("wardrobeGrid").innerHTML = KW_HATS.map(h => {
         const owned = kwStats.ownedHats.includes(h.id);
@@ -144,6 +159,18 @@
         kwSaveStats(kwStats);
         renderPetRoom();
       }
+    };
+
+    window.switchPetSpecies = id => {
+      const pet = KW_PETS.find(p => p.id === id);
+      if (!pet) return;
+      kwStats.petType = id;
+      kwSaveStats(kwStats);
+      kwPlayChirp();
+      kwSetMood("excited", 1800);
+      document.getElementById("petSpeechText").textContent = `${pet.name} — ${pet.desc}. "${pet.greet}"`;
+      kwSpeak(pet.greet);
+      renderPetRoom();
     };
 
     window.chooseHat = id => {

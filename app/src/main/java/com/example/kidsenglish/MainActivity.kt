@@ -25,6 +25,7 @@ import com.example.kidsenglish.ui.components.FloatingMascotOverlay
 import com.example.kidsenglish.ui.screens.BubblePopScreen
 import com.example.kidsenglish.ui.screens.FlashcardsScreen
 import com.example.kidsenglish.ui.screens.HomeScreen
+import com.example.kidsenglish.ui.screens.ImageScannerScreen
 import com.example.kidsenglish.ui.screens.PhoneticsQuizScreen
 import com.example.kidsenglish.ui.screens.PictureMatchingScreen
 import com.example.kidsenglish.ui.screens.WordScrambleScreen
@@ -70,12 +71,13 @@ class MainActivity : ComponentActivity() {
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route ?: "home"
                 val mascotHint = when (currentRoute) {
-                    "word_scramble" -> "💡 Xếp các viên kẹo chữ cái để nhận 🍓 cho Pingo nhé!"
-                    "picture_matching" -> "💡 Lật 2 thẻ ngôi sao khớp nhau nha!"
-                    "phonetics_quiz" -> "💡 Nghe kỹ phát âm và nhìn ký hiệu IPA nhé!"
-                    "bubble_pop" -> "💡 Nghe Pingo đọc và chạm nổ quả bóng đúng nghĩa nhé!"
-                    "flashcards" -> "💡 Chạm vào thẻ để lật xem nghĩa tiếng Việt nha!"
-                    else -> "🐧 Xoa đầu hoặc đút 🍓 để Linh Thú Pingo tiến hóa nhé!"
+                    "word_scramble" -> "Gợi ý: Xếp các chữ cái để tạo từ tiếng Anh đúng nghĩa nhé."
+                    "picture_matching" -> "Gợi ý: Lật 2 thẻ có hình ảnh và từ khớp nhau."
+                    "phonetics_quiz" -> "Gợi ý: Nghe phát âm và đối chiếu ký hiệu IPA."
+                    "bubble_pop" -> "Gợi ý: Nghe đọc từ và chọn nhanh quả bóng tương ứng."
+                    "flashcards" -> "Gợi ý: Chạm vào thẻ để lật xem nghĩa tiếng Việt."
+                    "image_scanner" -> "Gợi ý: Hướng camera vào đồ vật để xem từ tiếng Anh."
+                    else -> "Chạm vào ${userStats.selectedPet.labelVi} để hỏi từ vựng hoặc luyện phát âm."
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -92,10 +94,15 @@ class MainActivity : ComponentActivity() {
                                     soundEffects.playCorrect()
                                     userStats = progressManager.feedPet()
                                 },
+                                onSelectPet = { species ->
+                                    soundEffects.playCorrect()
+                                    userStats = progressManager.selectPetSpecies(species)
+                                },
                                 onSelectHat = { hat ->
                                     soundEffects.playCorrect()
                                     userStats = progressManager.selectOrBuyHat(hat)
                                 },
+                                onOpenScanner = { navController.navigate("image_scanner") },
                                 onOpenFlashcards = { navController.navigate("flashcards") },
                                 onSpeakGreeting = { ttsManager.speak(it) },
                                 onStartGame = { gameType ->
@@ -107,6 +114,19 @@ class MainActivity : ComponentActivity() {
                                     }
                                     navController.navigate(route)
                                 }
+                            )
+                        }
+
+                        composable("image_scanner") {
+                            ImageScannerScreen(
+                                selectedPet = userStats.selectedPet,
+                                scannedHistory = userStats.scannedWords,
+                                onSpeak = { ttsManager.speak(it) },
+                                onSaveScannedWord = { wordEn ->
+                                    soundEffects.playVictory()
+                                    userStats = progressManager.recordScannedWord(wordEn)
+                                },
+                                onBack = { navController.popBackStack() }
                             )
                         }
 
@@ -171,11 +191,12 @@ class MainActivity : ComponentActivity() {
                     FloatingMascotOverlay(
                         hintMessage = reactionMessage.ifBlank { mascotHint },
                         reactionTrigger = reactionTrigger,
+                        selectedPet = userStats.selectedPet,
                         selectedHat = userStats.selectedHat,
                         petLevel = userStats.petLevel,
                         onTapMascot = {
                             soundEffects.playCorrect()
-                            ttsManager.speak("Let's play and shine together!")
+                            ttsManager.speak(userStats.selectedPet.greetEn)
                         },
                         onSpeak = { ttsManager.speak(it) }
                     )
