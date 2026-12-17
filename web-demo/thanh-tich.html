@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBBF24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Thành Tích & Bảng Vàng Cộng Đồng 🏆 • Kids Wonderland</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-awards">
+  <main class="page-container" id="awardsRoot"></main>
+
+  <script src="./app-core.js"></script>
+  <script>
+    kwMountShell("AWARDS", true);
+
+    function renderAwardsPage() {
+      const mastered = KW_WORDS.filter(w => { const p = kwStats.progress[w.id]; return p && p.ok >= 2 && p.ok >= p.wrong; });
+      const weak = KW_WORDS.filter(w => { const p = kwStats.progress[w.id]; return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)); });
+
+      const badges = [
+        { icon: "🌟", title: "Khởi Đầu Vui", desc: "Chơi ván đầu tiên", ok: kwStats.games >= 1 },
+        { icon: "🔥", title: "Combo 5 Đúng", desc: "Đúng 5 câu liên tiếp", ok: kwStats.streak >= 5 },
+        { icon: "💖", title: "Bạn Thân Pingo", desc: "Linh thú đạt Lv.2", ok: kwStats.petLv >= 2 },
+        { icon: "📚", title: "Nhà Từ Vựng", desc: "Thuộc 5 từ tiếng Anh", ok: mastered.length >= 5 },
+        { icon: "👑", title: "10 Sao Vàng", desc: "Tích lũy 10 sao", ok: kwStats.stars >= 10 },
+        { icon: "🎀", title: "Tín Đồ Thời Trang", desc: "Mở 3 mũ cho Pingo", ok: kwStats.ownedHats.length >= 3 },
+        { icon: "🎓", title: "Chinh Phục Khó", desc: "Mở khóa cấp Khó", ok: kwStats.unlockHard },
+        { icon: "🌈", title: "Siêu Sao Nhí", desc: "Đạt 25 sao vàng", ok: kwStats.stars >= 25 }
+      ];
+
+      // Merge current kid into Community Leaderboard
+      const myHatIcon = (KW_HATS.find(h => h.id === kwStats.hat) || KW_HATS[0]).icon;
+      const others = (kwStats.communityBoard || []).filter(x => x.name !== kwStats.kidName);
+      const board = [...others, { name: kwStats.kidName, stars: kwStats.stars, petLv: kwStats.petLv, hat: myHatIcon, isMe: true }]
+        .sort((a, b) => b.stars - a.stars);
+
+      document.getElementById("awardsRoot").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <span style="font-size:12px;font-weight:900;color:var(--yellow-dark);background:#fff;padding:4px 12px;border-radius:99px">🏆 TRANG 4/4 • BẢNG VÀNG THÀNH TÍCH & CỘNG ĐỒNG</span>
+            <h1 style="margin:6px 0 0;font-size:25px;font-weight:900;color:#78350F">Hồ Sơ Vinh Danh Của ${kwStats.kidName} 🌟</h1>
+          </div>
+          <button class="btn-3d btn-sky" onclick="kwOpenShareModal()">🌍 Mời Bạn Bè Cùng Chơi</button>
+        </div>
+
+        <!-- Certificate & Stats Summary -->
+        <div class="grid-2 resp">
+          <section class="card-panel" style="background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FDE68A;display:flex;align-items:center;gap:16px">
+            <div style="width:105px;height:108px;flex-shrink:0" class="js-pingo-sprite pingo-wrap"></div>
+            <div>
+              <div style="font-size:12px;font-weight:900;color:#B45309">📜 CHỨNG NHẬN HỌC VIÊN NHÍ</div>
+              <div style="font-size:22px;font-weight:900;margin:4px 0">${kwStats.kidName}</div>
+              <div style="font-size:13px;color:#78350F;font-weight:700">Đồng hành cùng ${kwGetPetTitle(kwStats.petLv)} (Lv.${kwStats.petLv})</div>
+              <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                <span class="pill-badge">🎮 ${kwStats.games} ván</span>
+                <span class="pill-badge">✅ ${mastered.length} từ thuộc</span>
+                <span class="pill-badge">⭐ ${kwStats.stars} sao</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Community Leaderboard -->
+          <section class="card-panel" style="border-color:#BAE6FD">
+            <div style="font-size:16px;font-weight:900;color:var(--sky-dark);margin-bottom:10px">🌍 Bảng Vàng Các Bé Học Giỏi</div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              ${board.slice(0, 5).map((item, idx) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:14px;background:${item.isMe ? "#EFF6FF" : "#F8FAFC"};border:2px solid ${item.isMe ? "#38BDF8" : "#F1F5F9"}">
+                  <div style="display:flex;align-items:center;gap:9px;font-weight:800;font-size:13.5px">
+                    <span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1)}</span>
+                    <span>${item.hat} ${item.name} ${item.isMe ? "(Bé)" : ""}</span>
+                  </div>
+                  <div style="font-weight:900;font-size:13px;color:var(--yellow-dark)">Lv.${item.petLv} • ⭐ ${item.stars}</div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        </div>
+
+        <!-- 8 Honor Badges -->
+        <section class="card-panel">
+          <div style="font-size:16px;font-weight:900;margin-bottom:12px">🏅 Bộ Sưu Tập 8 Huy Hiệu Danh Dự</div>
+          <div class="grid-4 cards">
+            ${badges.map(b => `
+              <div style="border:2.5px solid ${b.ok ? "#FDE68A" : "#E2E8F0"};background:${b.ok ? "#FFFBEB" : "#F8FAFC"};opacity:${b.ok ? 1 : 0.5};border-radius:20px;padding:12px;text-align:center">
+                <div style="font-size:32px">${b.icon}</div>
+                <div style="font-weight:900;font-size:13.5px;margin-top:4px">${b.title}</div>
+                <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px">${b.desc}</div>
+                <div style="font-size:11px;font-weight:900;margin-top:5px;color:${b.ok ? "var(--mint-dark)" : "#94A3B8"}">${b.ok ? "✅ Đã mở khóa" : "🔒 Chưa đạt"}</div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- Adaptive Vocabulary Notebook -->
+        <div class="grid-2 resp">
+          <section class="card-panel" style="border-color:#A7F3D0">
+            <div style="font-size:15.5px;font-weight:900;color:var(--mint-dark);margin-bottom:10px">✅ Sổ Tay Từ Đã Thuộc (${mastered.length})</div>
+            ${mastered.length ? `<div style="display:flex;flex-wrap:wrap;gap:7px">${mastered.map(w => `<button class="chip" onclick="kwSpeak('${w.en}')">${w.emoji} ${w.en} (${w.vi}) 🔊</button>`).join("")}</div>` : `<div style="font-size:13px;color:var(--muted);font-weight:700">Chơi các trò chơi ở Trang 3 để lấp đầy sổ tay từ đã thuộc nhé!</div>`}
+          </section>
+          <section class="card-panel" style="border-color:#FECDD3">
+            <div style="font-size:15.5px;font-weight:900;color:var(--coral-dark);margin-bottom:10px">🔁 Từ Cần Ôn Lại (${weak.length})</div>
+            ${weak.length ? `<div style="display:flex;flex-wrap:wrap;gap:7px">${weak.map(w => `<button class="chip" onclick="kwSpeak('${w.en}')">${w.emoji} ${w.en} (${w.ipa}) 🔊</button>`).join("")}</div>` : `<div style="font-size:13px;color:var(--muted);font-weight:700">Tuyệt vời! Hiện bé chưa có từ nào bị sai nhiều lần!</div>`}
+          </section>
+        </div>
+      `;
+      kwRefreshSprites();
+    }
+
+    renderAwardsPage();
+  </script>
+</body>
+</html>

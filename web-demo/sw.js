@@ -1,5 +1,15 @@
-const CACHE_NAME = "kids-wonderland-v4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "kids-wonderland-v5-multipage";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./linh-thu.html",
+  "./tro-choi.html",
+  "./thanh-tich.html",
+  "./styles.css",
+  "./app-core.js",
+  "./manifest.json",
+  "./icon.svg"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
