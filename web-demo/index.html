@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kids English Fun - V2</title>
+  <style>
+    :root {
+      --deep-blue: #0288D1;
+      --sky-blue: #29B6F6;
+      --sunny-yellow: #FFCA28;
+      --mint-green: #66BB6A;
+      --coral-red: #EF5350;
+      --lavender: #AB47BC;
+      --orange: #FFA726;
+      --cream: #FFFBF2;
+      --text: #263238;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f7fa, #fff8e1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--text);
+    }
+    .phone {
+      width: 396px;
+      height: 780px;
+      background: var(--cream);
+      border-radius: 36px;
+      border: 10px solid #263238;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      background: var(--deep-blue);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .topbar-title { font-weight: 800; font-size: 17px; }
+    .topbar-sub { font-size: 12px; opacity: 0.9; }
+    .timer-pill {
+      background: rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .timer-pill.danger { background: var(--coral-red); }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-row { display: flex; justify-content: space-between; align-items: center; }
+    .app-title { font-size: 22px; font-weight: 900; color: var(--deep-blue); margin: 0; }
+    .star-badge {
+      background: var(--sunny-yellow);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .stats-bar {
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: #607D8B; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--deep-blue); }
+    .pingo-card {
+      background: linear-gradient(135deg, #E1F5FE, #FFF8E1);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(2,136,209,0.12);
+      cursor: pointer;
+      border: 2px solid #B3E5FC;
+      text-align: left;
+      width: 100%;
+    }
+    .pingo-card:active { transform: scale(0.98); }
+    .pingo-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+    .pingo-name { font-size: 13px; font-weight: 800; color: var(--deep-blue); }
+    .pingo-msg { font-size: 12.5px; color: #37474F; margin-top: 2px; line-height: 1.35; }
+    .section-row { display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-weight: 800; font-size: 15px; margin: 0; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--deep-blue);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .diff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .diff-btn {
+      border: none;
+      background: #fff;
+      padding: 10px 6px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      color: #455A64;
+    }
+    .diff-btn:disabled { background: #eceff1; color: #90a4ae; cursor: not-allowed; box-shadow: none; }
+    .diff-btn.active-EASY { background: var(--mint-green); color: #fff; }
+    .diff-btn.active-MEDIUM { background: var(--orange); color: #fff; }
+    .diff-btn.active-HARD { background: var(--lavender); color: #fff; }
+    .topic-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      border: 1px solid #cfd8dc;
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--sky-blue); color: #fff; border-color: var(--sky-blue); }
+    .flash-banner {
+      background: rgba(171, 71, 188, 0.12);
+      border: none;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .game-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+      border: none;
+      text-align: left;
+      width: 100%;
+      transition: transform 0.12s;
+    }
+    .game-card:hover { transform: translateY(-2px); }
+    .game-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .game-title { font-size: 17px; font-weight: 800; }
+    .game-sub { font-size: 12px; color: #546E7A; margin-top: 2px; }
+    .card-box {
+      background: #fff;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .flashcard {
+      background: #fff;
+      border-radius: 26px;
+      height: 320px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.09);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .flashcard.flipped { background: #E3F2FD; transform: scale(1.01); }
+    .big-emoji { font-size: 64px; line-height: 1.1; }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--mint-green); color: #fff; }
+    .btn-blue { background: var(--deep-blue); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid #b0bec5; color: var(--text); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .slots, .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .slot {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #cfd8dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--deep-blue);
+      cursor: pointer;
+    }
+    .slot.filled { border-color: var(--deep-blue); }
+    .slot.ok { border-color: var(--mint-green); background: #e8f5e9; animation: pop 0.25s; }
+    .slot.bad { border-color: var(--coral-red); background: #ffebee; }
+    .tile {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--sky-blue);
+      color: #fff;
+      border: none;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+    }
+    .tile.used { background: #eceff1; color: transparent; box-shadow: none; cursor: default; }
+    .grid { display: grid; gap: 8px; }
+    .match-card {
+      aspect-ratio: 0.95;
+      border-radius: 14px;
+      border: none;
+      background: var(--sky-blue);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .match-card.flipped { background: #fff; color: var(--deep-blue); }
+    .match-card.matched { background: #c8e6c9; color: var(--deep-blue); box-shadow: none; animation: pop 0.25s; }
+    .ipa-badge {
+      display: inline-block;
+      background: rgba(171, 71, 188, 0.12);
+      color: var(--lavender);
+      font-size: 30px;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 14px;
+      margin: 10px 0 14px;
+    }
+    .option-card {
+      background: #fff;
+      border: 2px solid #e0e0e0;
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .option-card.ok { background: #e8f5e9; border-color: var(--mint-green); animation: pop 0.25s; }
+    .option-card.bad { background: #ffebee; border-color: var(--coral-red); }
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      top: -12px;
+      z-index: 30;
+      animation: fall 1.8s linear forwards;
+    }
+    .mascot-float {
+      position: absolute;
+      left: 296px;
+      top: 630px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .mascot-float:active { cursor: grabbing; }
+    .mascot-bubble {
+      position: absolute;
+      bottom: 76px;
+      right: 0;
+      width: 210px;
+      background: #fff;
+      border: 2px solid var(--sky-blue);
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.16);
+      line-height: 1.35;
+      pointer-events: none;
+    }
+    .mascot-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 6px 18px rgba(2,136,209,0.35);
+      overflow: hidden;
+      background: #E1F5FE;
+      animation: bob 2.2s ease-in-out infinite;
+    }
+    .mascot-btn img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .mascot-float.auto-move { transition: left 0.45s cubic-bezier(.34,1.56,.64,1), top 0.45s cubic-bezier(.34,1.56,.64,1); }
+    .chat-panel {
+      position: absolute;
+      inset: 40px 10px 10px 10px;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--sky-blue);
+    }
+    .chat-panel.open { display: flex; }
+    .chat-head {
+      background: var(--deep-blue);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #F5FAFF;
+    }
+    .msg-pingo, .msg-kid {
+      max-width: 84%;
+      padding: 9px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .msg-pingo { align-self: flex-start; background: #fff; border: 1.5px solid #B3E5FC; }
+    .msg-kid { align-self: flex-end; background: var(--deep-blue); color: #fff; }
+    .chat-quick {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      background: #fff;
+      border-top: 1px solid #eceff1;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      border-top: 1px solid #eceff1;
+      align-items: center;
+    }
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid #cfd8dc;
+      border-radius: 18px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes pop { 0% { transform: scale(0.95); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes fall { to { transform: translateY(800px) rotate(540deg); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div id="app" style="display:flex;flex-direction:column;height:100%"></div>
+    <div class="mascot-float" id="mascot" title="Kéo để di chuyển • Chạm để mở Pingo AI!">
+      <div class="mascot-bubble" id="mascotBubble" style="display:none"></div>
+      <div class="mascot-btn">
+        <img src="penguin.jpg" alt="Pingo AI" />
+      </div>
+    </div>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="penguin.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #fff" />
+          <div>
+            <div style="font-weight:800;font-size:14px">Pingo AI • Gia sư nhí</div>
+            <div style="font-size:11px;opacity:0.9" id="aiModeLabel">Chế độ thông minh (Offline)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="back-btn" style="width:30px;height:30px;font-size:14px" onclick="toggleAiKeyBox()" title="Cài Gemini API Key">⚙️</button>
+          <button class="back-btn" style="width:30px;height:30px;font-size:15px" onclick="closePingoChat()">✕</button>
+        </div>
+      </div>
+      <div id="aiKeyBox" style="display:none;padding:8px 12px;background:#FFF8E1;border-bottom:1px solid #ffe082;font-size:12px">
+        <div style="font-weight:700;margin-bottom:4px">🔑 Kết nối Gemini API thật (tùy chọn):</div>
+        <div style="display:flex;gap:6px">
+          <input id="geminiKeyInput" class="chat-input" type="password" placeholder="Dán Gemini API Key..." />
+          <button class="btn btn-primary" style="padding:6px 10px;font-size:12px" onclick="saveGeminiKey()">Lưu</button>
+        </div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-quick">
+        <button class="chip" onclick="quickAsk('hint')">💡 Gợi ý</button>
+        <button class="chip" onclick="quickAsk('explain')">📖 Giải thích từ</button>
+        <button class="chip" onclick="quickAsk('example')">📝 Câu ví dụ</button>
+        <button class="chip" onclick="startVoiceCheck()">🎤 Tập nói</button>
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" class="chat-input" placeholder="Hỏi Pingo (vd: CAT nghĩa là gì?)" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="icon-circle" style="background:var(--orange);color:#fff" onclick="startVoiceCheck()" title="Nói tiếng Anh">🎤</button>
+        <button class="icon-circle" style="background:var(--deep-blue);color:#fff" onclick="sendChat()" title="Gửi">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = [
+      { id: "cat", en: "CAT", vi: "Con mèo", ipa: "/kæt/", emoji: "🐱", topic: "ANIMALS", diff: "EASY", pairs: ["hat"] },
+      { id: "dog", en: "DOG", vi: "Con chó", ipa: "/dɔːɡ/", emoji: "🐶", topic: "ANIMALS", diff: "EASY", pairs: [] },
+      { id: "bee", en: "BEE", vi: "Con ong", ipa: "/biː/", emoji: "🐝", topic: "ANIMALS", diff: "EASY", pairs: [] },
+      { id: "pig", en: "PIG", vi: "Con lợn", ipa: "/pɪɡ/", emoji: "🐷", topic: "ANIMALS", diff: "EASY", pairs: [] },
+      { id: "red", en: "RED", vi: "Màu đỏ", ipa: "/red/", emoji: "🔴", topic: "COLORS", diff: "EASY", pairs: ["bed"] },
+      { id: "blue", en: "BLUE", vi: "Màu xanh dương", ipa: "/bluː/", emoji: "🔵", topic: "COLORS", diff: "EASY", pairs: [] },
+      { id: "hat", en: "HAT", vi: "Cái mũ", ipa: "/hæt/", emoji: "👒", topic: "OBJECTS", diff: "EASY", pairs: ["cat"] },
+      { id: "bed", en: "BED", vi: "Cái giường", ipa: "/bed/", emoji: "🛏️", topic: "OBJECTS", diff: "EASY", pairs: ["red"] },
+      { id: "pen", en: "PEN", vi: "Cái bút mực", ipa: "/pen/", emoji: "🖊️", topic: "OBJECTS", diff: "EASY", pairs: ["pan"] },
+      { id: "pan", en: "PAN", vi: "Cái chảo", ipa: "/pæn/", emoji: "🍳", topic: "OBJECTS", diff: "EASY", pairs: ["pen"] },
+      { id: "pear", en: "PEAR", vi: "Quả lê", ipa: "/peər/", emoji: "🍐", topic: "FRUITS", diff: "EASY", pairs: [] },
+      { id: "mom", en: "MOM", vi: "Mẹ", ipa: "/mɒm/", emoji: "👩", topic: "FAMILY", diff: "EASY", pairs: ["dad"] },
+      { id: "dad", en: "DAD", vi: "Bố", ipa: "/dæd/", emoji: "👨", topic: "FAMILY", diff: "EASY", pairs: ["mom"] },
+      { id: "one", en: "ONE", vi: "Số một", ipa: "/wʌn/", emoji: "1️⃣", topic: "NUMBERS", diff: "EASY", pairs: [] },
+      { id: "two", en: "TWO", vi: "Số hai", ipa: "/tuː/", emoji: "2️⃣", topic: "NUMBERS", diff: "EASY", pairs: [] },
+      { id: "eye", en: "EYE", vi: "Đôi mắt", ipa: "/aɪ/", emoji: "👁️", topic: "BODY", diff: "EASY", pairs: ["ear"] },
+      { id: "ear", en: "EAR", vi: "Cái tai", ipa: "/ɪər/", emoji: "👂", topic: "BODY", diff: "EASY", pairs: ["eye"] },
+
+      { id: "apple", en: "APPLE", vi: "Quả táo", ipa: "/ˈæp.əl/", emoji: "🍎", topic: "FRUITS", diff: "MEDIUM", pairs: [] },
+      { id: "grape", en: "GRAPE", vi: "Quả nho", ipa: "/ɡreɪp/", emoji: "🍇", topic: "FRUITS", diff: "MEDIUM", pairs: [] },
+      { id: "mango", en: "MANGO", vi: "Quả xoài", ipa: "/ˈmæŋ.ɡəʊ/", emoji: "🥭", topic: "FRUITS", diff: "MEDIUM", pairs: [] },
+      { id: "tiger", en: "TIGER", vi: "Con hổ", ipa: "/ˈtaɪ.ɡər/", emoji: "🐯", topic: "ANIMALS", diff: "MEDIUM", pairs: [] },
+      { id: "sheep", en: "SHEEP", vi: "Con cừu", ipa: "/ʃiːp/", emoji: "🐑", topic: "ANIMALS", diff: "MEDIUM", pairs: ["ship"] },
+      { id: "ship", en: "SHIP", vi: "Con tàu", ipa: "/ʃɪp/", emoji: "🚢", topic: "OBJECTS", diff: "MEDIUM", pairs: ["sheep"] },
+      { id: "green", en: "GREEN", vi: "Màu xanh lá", ipa: "/ɡriːn/", emoji: "🟢", topic: "COLORS", diff: "MEDIUM", pairs: [] },
+      { id: "sister", en: "SISTER", vi: "Chị / Em gái", ipa: "/ˈsɪs.tər/", emoji: "👧", topic: "FAMILY", diff: "MEDIUM", pairs: [] },
+      { id: "three", en: "THREE", vi: "Số ba", ipa: "/θriː/", emoji: "3️⃣", topic: "NUMBERS", diff: "MEDIUM", pairs: [] },
+      { id: "hand", en: "HAND", vi: "Bàn tay", ipa: "/hænd/", emoji: "🖐️", topic: "BODY", diff: "MEDIUM", pairs: [] },
+      { id: "nose", en: "NOSE", vi: "Cái mũi", ipa: "/nəʊz/", emoji: "👃", topic: "BODY", diff: "MEDIUM", pairs: [] },
+
+      { id: "banana", en: "BANANA", vi: "Quả chuối", ipa: "/bəˈnɑː.nə/", emoji: "🍌", topic: "FRUITS", diff: "HARD", pairs: [] },
+      { id: "orange", en: "ORANGE", vi: "Quả cam", ipa: "/ˈɒr.ɪndʒ/", emoji: "🍊", topic: "FRUITS", diff: "HARD", pairs: [] },
+      { id: "monkey", en: "MONKEY", vi: "Con khỉ", ipa: "/ˈmʌŋ.ki/", emoji: "🐵", topic: "ANIMALS", diff: "HARD", pairs: [] },
+      { id: "rabbit", en: "RABBIT", vi: "Con thỏ", ipa: "/ˈræb.ɪt/", emoji: "🐰", topic: "ANIMALS", diff: "HARD", pairs: [] },
+      { id: "yellow", en: "YELLOW", vi: "Màu vàng", ipa: "/ˈjel.əʊ/", emoji: "🟡", topic: "COLORS", diff: "HARD", pairs: [] },
+      { id: "pencil", en: "PENCIL", vi: "Bút chì", ipa: "/ˈpen.səl/", emoji: "✏️", topic: "OBJECTS", diff: "HARD", pairs: ["pen"] },
+      { id: "brother", en: "BROTHER", vi: "Anh / Em trai", ipa: "/ˈbrʌð.ər/", emoji: "👦", topic: "FAMILY", diff: "HARD", pairs: [] },
+      { id: "eight", en: "EIGHT", vi: "Số tám", ipa: "/eɪt/", emoji: "8️⃣", topic: "NUMBERS", diff: "HARD", pairs: [] },
+      { id: "mouth", en: "MOUTH", vi: "Cái miệng", ipa: "/maʊθ/", emoji: "👄", topic: "BODY", diff: "HARD", pairs: [] }
+    ];
+
+    const DIFFS = {
+      EASY: { label: "Dễ", desc: "Từ ngắn, có gợi ý, không giới hạn thời gian", limit: null },
+      MEDIUM: { label: "Trung bình", desc: "Từ vừa, nhiều lựa chọn hơn", limit: null },
+      HARD: { label: "Khó", desc: "Từ dài/âm gần giống, có chữ nhiễu & đếm ngược 60s", limit: 60 }
+    };
+
+    const TOPICS = [
+      { id: "ALL", label: "🌟 Tất cả" },
+      { id: "ANIMALS", label: "🐾 Động vật" },
+      { id: "FRUITS", label: "🍎 Hoa quả" },
+      { id: "COLORS", label: "🎨 Màu sắc" },
+      { id: "OBJECTS", label: "🎒 Đồ vật" },
+      { id: "FAMILY", label: "👨‍👩‍👧 Gia đình" },
+      { id: "NUMBERS", label: "🔢 Số đếm" },
+      { id: "BODY", label: "🖐️ Cơ thể" }
+    ];
+
+    const STORAGE_KEY = "kids_english_v2_stats";
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { stars: 0, games: 0, unlockMedium: false, unlockHard: false, progress: {} };
+    }
+    function saveStats() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch {}
+    }
+
+    let stats = loadStats();
+    let state = { diff: "EASY", topic: "ALL" };
+    let timerId = null;
+    let currentScreen = "HOME";
+    let currentWordObj = null;
+    let currentHintFn = null;
+    let bubbleTimer = null;
+    let geminiKey = "";
+    try { geminiKey = localStorage.getItem("pingo_gemini_key") || ""; } catch {}
+    let chatHistory = [
+      { who: "pingo", text: "Chào bé! Mình là Pingo AI 🐧. Bé có thể hỏi nghĩa từ, nhờ Pingo đặt câu ví dụ, gợi ý bài hoặc bấm 🎤 để luyện phát âm nhé!" }
+    ];
+
+    function updateAiModeLabel() {
+      const lbl = document.getElementById("aiModeLabel");
+      if (lbl) lbl.textContent = geminiKey ? "Gemini AI đã kết nối ✨" : "Chế độ thông minh (Offline)";
+    }
+
+    function alignBubblePosition() {
+      const el = document.getElementById("mascot");
+      const b = document.getElementById("mascotBubble");
+      if (!el || !b) return;
+      if (el.offsetLeft < 180) {
+        b.style.left = "0px";
+        b.style.right = "auto";
+      } else {
+        b.style.right = "0px";
+        b.style.left = "auto";
+      }
+      if (el.offsetTop < 130) {
+        b.style.top = "76px";
+        b.style.bottom = "auto";
+      } else {
+        b.style.bottom = "76px";
+        b.style.top = "auto";
+      }
+    }
+
+    function moveMascotTo(x, y) {
+      const el = document.getElementById("mascot");
+      const phone = document.querySelector(".phone");
+      if (!el || !phone) return;
+      el.classList.add("auto-move");
+      const maxX = phone.clientWidth - el.offsetWidth - 8;
+      const maxY = phone.clientHeight - el.offsetHeight - 8;
+      el.style.left = Math.max(8, Math.min(maxX, x)) + "px";
+      el.style.top = Math.max(8, Math.min(maxY, y)) + "px";
+      setTimeout(() => {
+        el.classList.remove("auto-move");
+        alignBubblePosition();
+      }, 500);
+    }
+
+    // Autonomous gentle patrol so Pingo feels alive on screen
+    const PATROL_SPOTS = [
+      { x: 296, y: 630 },
+      { x: 296, y: 470 },
+      { x: 18,  y: 620 },
+      { x: 296, y: 280 }
+    ];
+    let patrolIdx = 0;
+    let isMascotDragging = false;
+    setInterval(() => {
+      const panel = document.getElementById("chatPanel");
+      if (isMascotDragging || (panel && panel.classList.contains("open"))) return;
+      patrolIdx = (patrolIdx + 1) % PATROL_SPOTS.length;
+      const spot = PATROL_SPOTS[patrolIdx];
+      moveMascotTo(spot.x, spot.y);
+      if (currentScreen === "HOME" && patrolIdx === 1) {
+        showMascotBubble("🐧 Chạm vào Pingo để hỏi bài hoặc tập nói tiếng Anh qua 🎤 nhé!", 3000);
+      }
+    }, 8000);
+
+    function reactToAnswer(isCorrect, word) {
+      if (isCorrect) {
+        moveMascotTo(290, 120);
+        showMascotBubble(`🎉 Tuyệt vời! "${word.en}" (${word.vi}) đúng rồi!`);
+      } else {
+        moveMascotTo(16, 520);
+        showMascotBubble(`🐧 Không sao đâu! "${word.en}" đọc là ${word.ipa} nghĩa là "${word.vi}" nha!`);
+      }
+    }
+
+    function showMascotBubble(text, ms = 3800) {
+      const b = document.getElementById("mascotBubble");
+      if (!b) return;
+      alignBubblePosition();
+      b.textContent = text;
+      b.style.display = "block";
+      if (bubbleTimer) clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => { b.style.display = "none"; }, ms);
+    }
+
+    window.openPingoChat = () => {
+      document.getElementById("chatPanel").classList.add("open");
+      updateAiModeLabel();
+      renderChat();
+    };
+    window.closePingoChat = () => document.getElementById("chatPanel").classList.remove("open");
+    window.toggleAiKeyBox = () => {
+      const box = document.getElementById("aiKeyBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      document.getElementById("geminiKeyInput").value = geminiKey;
+    };
+    window.saveGeminiKey = () => {
+      geminiKey = document.getElementById("geminiKeyInput").value.trim();
+      try { localStorage.setItem("pingo_gemini_key", geminiKey); } catch {}
+      document.getElementById("aiKeyBox").style.display = "none";
+      updateAiModeLabel();
+      addChat("pingo", geminiKey ? "✨ Đã kết nối Gemini AI! Bé hỏi Pingo bất cứ điều gì nhé!" : "Đã chuyển về chế độ Offline thông minh.");
+    };
+
+    function renderChat() {
+      const box = document.getElementById("chatMsgs");
+      if (!box) return;
+      box.innerHTML = chatHistory.map(m => `<div class="${m.who === "pingo" ? "msg-pingo" : "msg-kid"}">${m.text}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addChat(who, text) {
+      chatHistory.push({ who, text });
+      renderChat();
+    }
+
+    function offlineAiReply(query) {
+      const q = query.trim().toLowerCase();
+      const matched = WORDS.find(w => q.includes(w.en.toLowerCase()) || q.includes(w.vi.toLowerCase()));
+      if (matched) {
+        speak(matched.en);
+        return `🐧 Từ **${matched.en}** (${matched.ipa}) ${matched.emoji} nghĩa là "${matched.vi}". Ví dụ: "I like ${matched.en.toLowerCase()}!"`;
+      }
+      if (q.includes("chào") || q.includes("hello") || q.includes("hi")) {
+        speak("Hello! How are you today?");
+        return "🐧 Hello bé! Hôm nay bé muốn học từ vựng chủ đề nào nè?";
+      }
+      if (q.includes("gợi ý") || q.includes("giúp")) {
+        if (currentHintFn) { currentHintFn(); return "🐧 Pingo đã hiện gợi ý trên màn hình cho bé rồi đó!"; }
+        return "🐧 Bé hãy chọn 1 trong 3 trò chơi để Pingo gợi ý trực tiếp nhé!";
+      }
+      if (currentWordObj) {
+        speak(currentWordObj.en);
+        return `🐧 Từ đang học là **${currentWordObj.en}** (${currentWordObj.ipa}) nghĩa là "${currentWordObj.vi}" ${currentWordObj.emoji}. Bé thử đọc theo Pingo nhé!`;
+      }
+      return "🐧 Bé có thể gõ tên một từ tiếng Anh (vd: CAT, APPLE, SHEEP...) để Pingo dịch, đọc phát âm và đặt câu ví dụ nhé!";
+    }
+
+    async function askPingoAi(userText) {
+      addChat("kid", userText);
+      if (!geminiKey) {
+        const reply = offlineAiReply(userText);
+        addChat("pingo", reply.replace(/\*\*/g, ""));
+        return;
+      }
+      addChat("pingo", "🐧 Pingo đang suy nghĩ...");
+      try {
+        const ctx = currentWordObj ? `Từ hiện tại bé đang học: ${currentWordObj.en} (${currentWordObj.ipa}, nghĩa: ${currentWordObj.vi}).` : "";
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Bạn là Pingo, chú chim cánh cụt gia sư tiếng Anh vui vẻ cho trẻ em Việt Nam. Trả lời ngắn gọn, dễ hiểu (2-3 câu). ${ctx} Bé hỏi: ${userText}` }] }]
+          })
+        });
+        const data = await res.json();
+        chatHistory.pop();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || offlineAiReply(userText);
+        addChat("pingo", text);
+      } catch {
+        chatHistory.pop();
+        addChat("pingo", offlineAiReply(userText).replace(/\*\*/g, ""));
+      }
+    }
+
+    window.sendChat = () => {
+      const inp = document.getElementById("chatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      askPingoAi(val);
+    };
+
+    window.quickAsk = type => {
+      if (type === "hint") {
+        if (currentHintFn) { currentHintFn(); addChat("pingo", "💡 Pingo vừa hiện gợi ý trên màn hình game cho bé đó!"); }
+        else addChat("pingo", "🐧 Bé hãy vào một trò chơi để Pingo gợi ý nhé!");
+      } else if (type === "explain") {
+        if (currentWordObj) {
+          speak(currentWordObj.en);
+          addChat("pingo", `📖 "${currentWordObj.en}" ${currentWordObj.emoji} phiên âm là ${currentWordObj.ipa}, nghĩa tiếng Việt là "${currentWordObj.vi}".`);
+        } else addChat("pingo", "🐧 Bé mở Flashcards hoặc vào game để Pingo giải thích từ đang học nhé!");
+      } else if (type === "example") {
+        if (currentWordObj) {
+          const ex = `Look! It is a ${currentWordObj.en.toLowerCase()}!`;
+          speak(ex);
+          addChat("pingo", `📝 Câu ví dụ: "${ex}" (Nhìn kìa! Đó là ${currentWordObj.vi.toLowerCase()}!)`);
+        } else addChat("pingo", `📝 Ví dụ: "I love learning English with Pingo!"`);
+      }
+    };
+
+    window.startVoiceCheck = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        addChat("pingo", "🎤 Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Bé dùng Chrome hoặc Edge nhé!");
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      addChat("pingo", "🎤 Pingo đang nghe... Bé hãy đọc to 1 từ tiếng Anh đi!");
+      rec.onresult = e => {
+        const spoken = (e.results[0][0].transcript || "").trim().toUpperCase();
+        addChat("kid", `🗣️ "${spoken}"`);
+        if (currentWordObj && spoken.includes(currentWordObj.en)) {
+          playCorrectSound();
+          addChat("pingo", `🌟 Xuất sắc! Bé đọc chuẩn từ "${currentWordObj.en}" rồi!`);
+        } else if (currentWordObj) {
+          playWrongSound();
+          speak(currentWordObj.en);
+          addChat("pingo", `🐧 Pingo nghe được "${spoken}". Bé thử đọc lại từ "${currentWordObj.en}" theo Pingo nhé!`);
+        } else {
+          playCorrectSound();
+          addChat("pingo", `👏 Pingo nghe rõ bé nói "${spoken}" rồi! Giỏi lắm!`);
+        }
+      };
+      rec.onerror = () => addChat("pingo", "🎤 Pingo chưa nghe rõ, bé bấm micro nói lại nha!");
+      rec.start();
+    };
+
+    // Draggable + Tap-to-Open-Chat Floating Mascot
+    (function initMascot() {
+      const el = document.getElementById("mascot");
+      const phone = document.querySelector(".phone");
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 296, origTop = 630;
+
+      el.addEventListener("pointerdown", e => {
+        dragging = true; moved = false; isMascotDragging = true;
+        el.classList.remove("auto-move");
+        startX = e.clientX; startY = e.clientY;
+        origLeft = el.offsetLeft; origTop = el.offsetTop;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        const maxX = phone.clientWidth - el.offsetWidth - 8;
+        const maxY = phone.clientHeight - el.offsetHeight - 8;
+        el.style.left = Math.max(8, Math.min(maxX, origLeft + dx)) + "px";
+        el.style.top = Math.max(8, Math.min(maxY, origTop + dy)) + "px";
+        alignBubblePosition();
+      });
+      el.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false; isMascotDragging = false;
+        if (!moved) {
+          playCorrectSound();
+          openPingoChat();
+        }
+      });
+    })();
+
+    // Web Audio API Sound Effects
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function beep(freq, duration, type = "sine", delay = 0) {
+      if (!AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+    function playCorrectSound() { beep(523.25, 0.12); beep(659.25, 0.18, "sine", 0.1); }
+    function playWrongSound() { beep(220, 0.22, "triangle"); }
+    function playVictorySound() { beep(523, 0.12); beep(659, 0.12, "sine", 0.12); beep(784, 0.25, "sine", 0.24); }
+
+    function launchConfetti() {
+      const phone = document.getElementById("app");
+      const colors = ["#FFCA28", "#29B6F6", "#66BB6A", "#EF5350", "#AB47BC"];
+      for (let i = 0; i < 28; i++) {
+        const d = document.createElement("div");
+        d.className = "confetti-piece";
+        d.style.left = Math.random() * 380 + "px";
+        d.style.background = colors[i % colors.length];
+        d.style.animationDelay = (Math.random() * 0.4) + "s";
+        phone.appendChild(d);
+        setTimeout(() => d.remove(), 2300);
+      }
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.toLowerCase());
+      u.lang = "en-US";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getPool() {
+      const byTopic = state.topic === "ALL" ? WORDS : WORDS.filter(w => w.topic === state.topic);
+      const byDiff = byTopic.filter(w => w.diff === state.diff);
+      return byDiff.length >= 4 ? byDiff : byTopic;
+    }
+
+    // Adaptive Spaced Repetition selection
+    function selectAdaptiveWords(pool, count) {
+      return shuffle(pool).sort((a, b) => {
+        const pa = stats.progress[a.id];
+        const pb = stats.progress[b.id];
+        const sa = pa ? (pa.wrong * 3 - pa.ok) : 1;
+        const sb = pb ? (pb.wrong * 3 - pb.ok) : 1;
+        return sb - sa;
+      }).slice(0, count);
+    }
+
+    function recordWord(wordId, isCorrect) {
+      if (isCorrect) playCorrectSound(); else playWrongSound();
+      const p = stats.progress[wordId] || { ok: 0, wrong: 0 };
+      if (isCorrect) p.ok++; else p.wrong++;
+      stats.progress[wordId] = p;
+      saveStats();
+    }
+
+    function finishGame(starsEarned) {
+      stats.stars += starsEarned;
+      stats.games += 1;
+      if (state.diff === "EASY" && starsEarned >= 2) stats.unlockMedium = true;
+      if (state.diff === "MEDIUM" && starsEarned >= 2) stats.unlockHard = true;
+      saveStats();
+      if (starsEarned >= 2) { playVictorySound(); launchConfetti(); }
+    }
+
+    function calcStars(ok, total) {
+      if (total <= 0) return 0;
+      const r = ok / total;
+      return r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.4 ? 1 : 0;
+    }
+
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+    function goHome() { stopTimer(); currentScreen = "HOME"; currentWordObj = null; currentHintFn = null; moveMascotTo(296, 630); renderHome(); }
+
+    function isUnlocked(d) {
+      return d === "EASY" || (d === "MEDIUM" && stats.unlockMedium) || (d === "HARD" && stats.unlockHard);
+    }
+
+    function renderHome() {
+      const vals = Object.values(stats.progress);
+      const mastered = vals.filter(p => p.ok >= 2 && p.ok >= p.wrong).length;
+      const weak = vals.filter(p => p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)).length;
+      const pingoMsg = weak > 0
+        ? `Bé có ${weak} từ cần ôn lại nè! Nhấn Flashcards hoặc chơi game cùng Pingo nhé!`
+        : stats.stars > 0
+          ? `Giỏi quá! Bé đã có ${stats.stars} sao rồi! Chạm vào Pingo để nghe cổ vũ nhé!`
+          : `Chào bé! Mình là Pingo AI! Chạm vào mình để nghe lời chào tiếng Anh nhé!`;
+
+      document.getElementById("app").innerHTML = `
+        <div class="content">
+          <div class="header-row">
+            <div>
+              <h1 class="app-title">Kids English Fun 🎈</h1>
+              <div style="font-size:12.5px;color:#607D8B">Học tiếng Anh qua trò chơi</div>
+            </div>
+            <div class="star-badge">⭐ ${stats.stars}</div>
+          </div>
+
+          <button class="pingo-card" onclick="openPingoChat()">
+            <img class="pingo-avatar" src="penguin.jpg" alt="Pingo AI" />
+            <div>
+              <div class="pingo-name">🐧 Pingo AI • Chat & Luyện phát âm 🎤</div>
+              <div class="pingo-msg">${pingoMsg}</div>
+            </div>
+          </button>
+
+          <div class="stats-bar">
+            <div><div class="stat-label">🎮 Đã chơi</div><div class="stat-val">${stats.games}</div></div>
+            <div><div class="stat-label">✅ Đã thuộc</div><div class="stat-val">${mastered} từ</div></div>
+            <div><div class="stat-label">🔁 Cần ôn</div><div class="stat-val">${weak} từ</div></div>
+          </div>
+
+          <div class="section-row">
+            <div class="section-title">1. Chọn mức độ</div>
+            ${(!stats.unlockMedium || !stats.unlockHard) ? `<button class="link-btn" onclick="unlockAll()">Mở khóa hết 🔓</button>` : ""}
+          </div>
+          <div class="diff-row">
+            ${Object.entries(DIFFS).map(([k, v]) => {
+              const ok = isUnlocked(k);
+              return `<button class="diff-btn ${state.diff === k ? `active-${k}` : ""}" ${ok ? "" : "disabled"} onclick="setDiff('${k}')">${ok ? v.label : `🔒 ${v.label}`}</button>`;
+            }).join("")}
+          </div>
+          <div style="font-size:12px;color:#546E7A">📌 ${DIFFS[state.diff].desc}</div>
+
+          <div class="section-title">2. Chọn chủ đề</div>
+          <div class="topic-row">
+            ${TOPICS.map(t => `<button class="chip ${state.topic === t.id ? "active" : ""}" onclick="setTopic('${t.id}')">${t.label}</button>`).join("")}
+          </div>
+
+          <button class="flash-banner" onclick="startFlashcards()">
+            <span style="font-size:28px">🃏</span>
+            <div style="flex:1">
+              <div style="font-weight:800;color:var(--lavender);font-size:15px">Học thẻ từ (Flashcards)</div>
+              <div style="font-size:12px;color:#455A64">Làm quen từ mới & ôn từ hay sai trước khi chơi</div>
+            </div>
+            <span style="color:var(--lavender);font-size:18px">▶</span>
+          </button>
+
+          <div class="section-title">3. Chọn trò chơi</div>
+          <button class="game-card" onclick="startScramble()">
+            <div class="game-icon" style="background:rgba(41,182,246,0.2)">🔤</div>
+            <div style="flex:1"><div class="game-title" style="color:var(--sky-blue)">Ghép từ</div><div class="game-sub">Sắp xếp chữ cái tạo thành từ đúng</div></div>
+            <div style="color:var(--sky-blue);font-size:18px">▶</div>
+          </button>
+          <button class="game-card" onclick="startMatching()">
+            <div class="game-icon" style="background:rgba(102,187,106,0.2)">🧩</div>
+            <div style="flex:1"><div class="game-title" style="color:var(--mint-green)">Ghép hình</div><div class="game-sub">Lật thẻ ghép cặp hình ảnh và từ vựng</div></div>
+            <div style="color:var(--mint-green);font-size:18px">▶</div>
+          </button>
+          <button class="game-card" onclick="startPhonetics()">
+            <div class="game-icon" style="background:rgba(255,167,38,0.2)">🔊</div>
+            <div style="flex:1"><div class="game-title" style="color:var(--orange)">Xác định phiên âm</div><div class="game-sub">Nghe phát âm & đọc IPA để chọn từ đúng</div></div>
+            <div style="color:var(--orange);font-size:18px">▶</div>
+          </button>
+        </div>
+      `;
+    }
+
+    window.setDiff = d => { state.diff = d; renderHome(); };
+    window.setTopic = t => { state.topic = t; renderHome(); };
+    window.unlockAll = () => { stats.unlockMedium = true; stats.unlockHard = true; saveStats(); renderHome(); };
+    window.pingoGreet = () => {
+      playCorrectSound();
+      const msg = stats.stars > 0
+        ? `Giỏi quá! Bé đã có ${stats.stars} sao! Kéo Pingo đi chơi hoặc chọn game nhé!`
+        : "Chào bé! Kéo Pingo đi khắp màn hình hoặc chạm Pingo khi cần gợi ý nha!";
+      showMascotBubble("🐧 " + msg);
+      speak(stats.stars > 0 ? `Great job! You have ${stats.stars} stars!` : "Hello! Drag me anywhere or tap me for help!");
+    };
+
+    // --- FLASHCARDS ---
+    window.startFlashcards = function() {
+      currentScreen = "FLASHCARDS";
+      const base = getPool();
+      let weakOnly = false, idx = 0, flipped = false;
+      currentHintFn = () => {
+        const w = getCards()[idx];
+        showMascotBubble(`💡 Từ "${w.en}" đọc là ${w.ipa}, nghĩa là "${w.vi}" nhé!`);
+        speak(w.en);
+      };
+      function getCards() {
+        const weak = base.filter(w => {
+          const p = stats.progress[w.id];
+          return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2));
+        });
+        return (weakOnly && weak.length) ? weak : base;
+      }
+      window._fcFlip = () => { flipped = !flipped; speak(getCards()[idx].en); draw(); };
+      window._fcFilter = v => { weakOnly = v; idx = 0; flipped = false; draw(); };
+      window._fcMove = d => {
+        const cs = getCards();
+        idx = (idx + d + cs.length) % cs.length;
+        flipped = false;
+        draw();
+      };
+      function draw() {
+        const weakCount = base.filter(w => {
+          const p = stats.progress[w.id];
+          return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2));
+        }).length;
+        const cs = getCards();
+        const w = cs[idx];
+        currentWordObj = w;
+        document.getElementById("app").innerHTML = `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" onclick="goHome()">←</button>
+              <div><div class="topbar-title">Thẻ học từ (Flashcards)</div><div class="topbar-sub">Thẻ ${idx + 1}/${cs.length}</div></div>
+            </div>
+          </div>
+          <div class="content" style="justify-content:space-between">
+            ${weakCount > 0 ? `
+              <div style="display:flex;gap:8px;justify-content:center">
+                <button class="chip ${!weakOnly ? "active" : ""}" onclick="_fcFilter(false)">Tất cả (${base.length})</button>
+                <button class="chip ${weakOnly ? "active" : ""}" onclick="_fcFilter(true)">Từ hay sai (${weakCount})</button>
+              </div>
+            ` : `<div></div>`}
+            <div class="flashcard ${flipped ? "flipped" : ""}" onclick="_fcFlip()">
+              <div style="font-size:80px">${w.emoji}</div>
+              <div style="font-size:32px;font-weight:900;color:var(--deep-blue);margin-top:10px">${w.en}</div>
+              <div style="font-size:19px;font-weight:700;color:var(--lavender);margin:4px 0 12px">${w.ipa}</div>
+              ${flipped ? `<div style="font-size:24px;font-weight:800;color:var(--mint-green)">${w.vi}</div>` : `<div style="font-size:13px;color:#78909C">Chạm vào thẻ để xem nghĩa tiếng Việt</div>`}
+            </div>
+            <div style="text-align:center"><button class="btn btn-orange" onclick="speak('${w.en}')">🔊 Nghe phát âm</button></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-outline" style="flex:1" onclick="_fcMove(-1)">← Trước</button>
+              <button class="btn btn-blue" style="flex:1" onclick="_fcMove(1)">Tiếp →</button>
+            </div>
+          </div>
+        `;
+      }
+      draw();
+    };
+
+    // --- 1. WORD SCRAMBLE ---
+    window.startScramble = function() {
+      stopTimer();
+      currentScreen = "SCRAMBLE";
+      const qs = selectAdaptiveWords(getPool(), 5);
+      let idx = 0, ok = 0, sec = DIFFS[state.diff].limit, feedback = null, finished = false, timeUp = false;
+      let tiles = [], slots = [];
+
+      currentHintFn = () => {
+        const w = qs[idx];
+        const emptyIdx = slots.findIndex(s => s === null);
+        if (emptyIdx >= 0) {
+          const neededChar = w.en[emptyIdx];
+          showMascotBubble(`💡 Gợi ý: Ô số ${emptyIdx + 1} là chữ "${neededChar}" (${w.vi})!`);
+          speak(w.en);
+        }
+      };
+
+      function initQ() {
+        feedback = null;
+        currentWordObj = qs[idx];
+        const w = qs[idx].en;
+        let chars = w.split("");
+        if (state.diff === "HARD") {
+          const extra = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(c => !chars.includes(c));
+          chars.push(extra[Math.floor(Math.random() * extra.length)], extra[Math.floor(Math.random() * extra.length)]);
+        }
+        tiles = shuffle(chars).map((c, i) => ({ id: i, c, used: false }));
+        slots = Array(w.length).fill(null);
+        if (state.diff === "EASY" && w.length > 0) {
+          const t = tiles.find(x => x.c === w[0] && !x.used);
+          if (t) { t.used = true; slots[0] = t; }
+        }
+        speak(w);
+        draw();
+      }
+
+      if (sec !== null) {
+        timerId = setInterval(() => {
+          sec--;
+          if (sec === 10) { moveMascotTo(160, 120); showMascotBubble("⏰ Nhanh lên bé ơi! Còn 10 giây thôi!"); }
+          if (sec <= 0) { stopTimer(); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
+          draw();
+        }, 1000);
+      }
+
+      window._scrPick = i => { if (feedback === null && !tiles[i].used) { const e = slots.indexOf(null); if (e >= 0) { tiles[i].used = true; slots[e] = tiles[i]; draw(); } } };
+      window._scrUnpick = si => { if (feedback === null && slots[si]) { slots[si].used = false; slots[si] = null; draw(); } };
+      window._scrClear = () => { if (feedback === null) { slots.forEach((s, i) => { if (s) { s.used = false; slots[i] = null; } }); draw(); } };
+      window._scrCheck = () => {
+        const ans = slots.map(s => s ? s.c : "").join("");
+        feedback = ans === qs[idx].en;
+        recordWord(qs[idx].id, feedback);
+        reactToAnswer(feedback, qs[idx]);
+        if (feedback) { ok++; speak(qs[idx].en); }
+        draw();
+        setTimeout(() => {
+          if (idx + 1 < qs.length) { idx++; initQ(); }
+          else { stopTimer(); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
+        }, 850);
+      };
+
+      function draw() {
+        const w = qs[idx];
+        const allFilled = slots.every(s => s !== null);
+        document.getElementById("app").innerHTML = `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" onclick="goHome()">←</button>
+              <div><div class="topbar-title">Ghép từ (${DIFFS[state.diff].label})</div><div class="topbar-sub">Câu ${idx + 1}/${qs.length} • Đúng: ${ok}</div></div>
+            </div>
+            ${sec !== null ? `<div class="timer-pill ${sec <= 10 ? "danger" : ""}">⏱ ${sec}s</div>` : ""}
+          </div>
+          <div class="content" style="justify-content:space-between">
+            <div class="card-box">
+              <div class="big-emoji">${w.emoji}</div>
+              <div style="font-size:20px;font-weight:800;margin:6px 0">${w.vi}</div>
+              <button class="btn btn-outline" onclick="speak('${w.en}')">🔊 Nghe phát âm</button>
+            </div>
+            <div class="slots">${slots.map((s, si) => `<div class="slot ${s ? "filled" : ""} ${feedback === true ? "ok" : feedback === false ? "bad" : ""}" onclick="_scrUnpick(${si})">${s ? s.c : ""}</div>`).join("")}</div>
+            <div class="tiles">${tiles.map((t, ti) => `<button class="tile ${t.used ? "used" : ""}" onclick="_scrPick(${ti})">${t.c}</button>`).join("")}</div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-outline" style="flex:1" onclick="_scrClear()">Xóa hết</button>
+              <button class="btn btn-primary" style="flex:2" ${!allFilled || feedback !== null ? "disabled" : ""} onclick="_scrCheck()">Kiểm tra</button>
+            </div>
+          </div>
+          ${finished ? renderModal(calcStars(ok, qs.length), `Bạn ghép đúng ${ok} / ${qs.length} từ`, timeUp, "startScramble") : ""}
+        `;
+      }
+      initQ();
+    };
+
+    // --- 2. PICTURE MATCHING ---
+    window.startMatching = function() {
+      stopTimer();
+      currentScreen = "MATCHING";
+      const pairCount = state.diff === "EASY" ? 2 : state.diff === "MEDIUM" ? 6 : 8;
+      const cols = state.diff === "EASY" ? 2 : state.diff === "MEDIUM" ? 3 : 4;
+      const pool = getPool().length >= pairCount ? getPool() : WORDS;
+      const chosen = shuffle(pool).slice(0, pairCount);
+      let cards = [];
+      chosen.forEach((w, i) => {
+        cards.push({ uid: i * 2, wid: w.id, text: w.emoji, pic: true, en: w.en, flipped: false, matched: false });
+        cards.push({ uid: i * 2 + 1, wid: w.id, text: w.en, pic: false, en: w.en, flipped: false, matched: false });
+      });
+      cards = shuffle(cards);
+      let first = null, locked = false, moves = 0, sec = DIFFS[state.diff].limit, finished = false, timeUp = false;
+
+      currentHintFn = () => {
+        const unmatched = cards.filter(c => !c.matched);
+        if (unmatched.length >= 2) {
+          const sample = unmatched[0];
+          showMascotBubble(`💡 Pingo gợi ý: Hãy tìm cặp của từ "${sample.en}" nhé!`);
+          speak(sample.en);
+        }
+      };
+
+      if (sec !== null) {
+        timerId = setInterval(() => {
+          sec--;
+          if (sec === 10) { moveMascotTo(160, 120); showMascotBubble("⏰ Nhanh lên bé ơi! Còn 10 giây thôi!"); }
+          if (sec <= 0) { stopTimer(); timeUp = true; finished = true; finishGame(calcStars(cards.filter(c => c.matched).length / 2, pairCount)); }
+          draw();
+        }, 1000);
+      }
+
+      window._flip = i => {
+        if (locked || finished || cards[i].flipped || cards[i].matched) return;
+        cards[i].flipped = true;
+        if (first === null) { first = i; draw(); return; }
+        moves++;
+        const a = cards[first], b = cards[i];
+        locked = true; draw();
+        const wordObj = WORDS.find(x => x.id === a.wid);
+        if (wordObj) currentWordObj = wordObj;
+        if (a.wid === b.wid) {
+          recordWord(a.wid, true);
+          if (wordObj) reactToAnswer(true, wordObj);
+          speak(a.en);
+          setTimeout(() => {
+            a.matched = b.matched = true; first = null; locked = false;
+            if (cards.every(c => c.matched)) {
+              stopTimer(); finished = true;
+              finishGame(moves <= pairCount + 2 ? 3 : moves <= pairCount * 2 ? 2 : 1);
+            }
+            draw();
+          }, 350);
+        } else {
+          recordWord(a.wid, false);
+          setTimeout(() => { a.flipped = b.flipped = false; first = null; locked = false; draw(); }, 700);
+        }
+      };
+
+      function draw() {
+        const matchedPairs = cards.filter(c => c.matched).length / 2;
+        const st = timeUp ? calcStars(matchedPairs, pairCount) : (moves <= pairCount + 2 ? 3 : moves <= pairCount * 2 ? 2 : 1);
+        document.getElementById("app").innerHTML = `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" onclick="goHome()">←</button>
+              <div><div class="topbar-title">Ghép hình (${DIFFS[state.diff].label})</div><div class="topbar-sub">Đã ghép: ${matchedPairs}/${pairCount} • Lượt: ${moves}</div></div>
+            </div>
+            ${sec !== null ? `<div class="timer-pill ${sec <= 10 ? "danger" : ""}">⏱ ${sec}s</div>` : ""}
+          </div>
+          <div class="content">
+            <div style="font-size:13px;color:#546E7A;text-align:center">Lật 2 thẻ để ghép hình ảnh với từ tiếng Anh tương ứng!</div>
+            <div class="grid" style="grid-template-columns:repeat(${cols}, 1fr)">
+              ${cards.map((c, i) => `<button class="match-card ${c.matched ? "matched" : c.flipped ? "flipped" : ""}" onclick="_flip(${i})">${c.flipped || c.matched ? `<span style="font-size:${c.pic ? "32px" : "14px"}">${c.text}</span>` : "❓"}</button>`).join("")}
+            </div>
+          </div>
+          ${finished ? renderModal(st, `Hoàn thành ${matchedPairs}/${pairCount} cặp sau ${moves} lượt lật`, timeUp, "startMatching") : ""}
+        `;
+      }
+      draw();
+    };
+
+    // --- 3. PHONETICS QUIZ ---
+    window.startPhonetics = function() {
+      stopTimer();
+      currentScreen = "PHONETICS";
+      const targets = selectAdaptiveWords(getPool(), 6);
+      const optCount = state.diff === "EASY" ? 2 : 4;
+      const qs = targets.map(t => {
+        const others = WORDS.filter(w => w.id !== t.id);
+        let dist = state.diff === "HARD"
+          ? [...others.filter(w => t.pairs.includes(w.id)), ...shuffle(others.filter(w => !t.pairs.includes(w.id)))].slice(0, optCount - 1)
+          : shuffle(others).slice(0, optCount - 1);
+        return { target: t, options: shuffle([t, ...dist]) };
+      });
+
+      let idx = 0, ok = 0, picked = null, sec = DIFFS[state.diff].limit, finished = false, timeUp = false;
+
+      currentHintFn = () => {
+        const q = qs[idx];
+        showMascotBubble(`💡 Gợi ý: Từ này nghĩa là "${q.target.vi}" (${q.target.emoji})!`);
+        speak(q.target.en);
+      };
+
+      if (sec !== null) {
+        timerId = setInterval(() => {
+          sec--;
+          if (sec === 10) { moveMascotTo(160, 120); showMascotBubble("⏰ Nhanh lên bé ơi! Còn 10 giây thôi!"); }
+          if (sec <= 0) { stopTimer(); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
+          draw();
+        }, 1000);
+      }
+
+      window._pickOpt = id => {
+        if (picked !== null) return;
+        picked = id;
+        const q = qs[idx];
+        const isCorrect = id === q.target.id;
+        recordWord(q.target.id, isCorrect);
+        reactToAnswer(isCorrect, q.target);
+        if (isCorrect) ok++;
+        const opt = q.options.find(o => o.id === id);
+        if (opt) speak(opt.en);
+        draw();
+        setTimeout(() => {
+          if (idx + 1 < qs.length) { idx++; picked = null; speak(qs[idx].target.en); draw(); }
+          else { stopTimer(); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
+        }, 900);
+      };
+
+      function draw() {
+        const q = qs[idx];
+        currentWordObj = q.target;
+        document.getElementById("app").innerHTML = `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="back-btn" onclick="goHome()">←</button>
+              <div><div class="topbar-title">Xác định phiên âm (${DIFFS[state.diff].label})</div><div class="topbar-sub">Câu ${idx + 1}/${qs.length} • Đúng: ${ok}</div></div>
+            </div>
+            ${sec !== null ? `<div class="timer-pill ${sec <= 10 ? "danger" : ""}">⏱ ${sec}s</div>` : ""}
+          </div>
+          <div class="content">
+            <div class="card-box">
+              <div style="font-size:13px;color:#607D8B">Nghe và chọn từ khớp với phiên âm:</div>
+              <div class="ipa-badge">${q.target.ipa}</div><br>
+              <button class="btn btn-orange" onclick="speak('${q.target.en}')">🔊 Nghe lại phát âm</button>
+            </div>
+            ${q.options.map(o => {
+              const cls = picked === null ? "" : (o.id === q.target.id ? "ok" : (o.id === picked ? "bad" : ""));
+              return `
+                <button class="option-card ${cls}" onclick="_pickOpt('${o.id}')">
+                  <div style="display:flex;align-items:center;gap:12px">
+                    ${state.diff === "EASY" ? `<span style="font-size:26px">${o.emoji}</span>` : ""}
+                    <div>
+                      <div style="font-size:19px;font-weight:800;color:var(--deep-blue)">${o.en}</div>
+                      ${picked !== null ? `<div style="font-size:12px;color:#546E7A">${o.ipa} • ${o.vi}</div>` : ""}
+                    </div>
+                  </div>
+                  <span>${picked !== null && o.id === q.target.id ? "✅" : picked === o.id ? "❌" : ""}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${finished ? renderModal(calcStars(ok, qs.length), `Bạn trả lời đúng ${ok} / ${qs.length} câu`, timeUp, "startPhonetics") : ""}
+        `;
+      }
+      speak(qs[0].target.en);
+      draw();
+    };
+
+    function renderModal(stars, text, timeUp, replayFn) {
+      const s = "⭐ ".repeat(stars) + "☆ ".repeat(3 - stars);
+      const title = timeUp ? "Hết giờ rồi!" : stars >= 2 ? "Tuyệt vời quá!" : stars === 1 ? "Cố gắng tốt lắm!" : "Thử lại nhé!";
+      return `
+        <div class="modal-bg">
+          <div class="modal">
+            <div style="font-size:32px">${s}</div>
+            <h2 style="margin:8px 0">${title}</h2>
+            <p style="margin:4px 0 16px;color:#455A64">${text}</p>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-outline" style="flex:1" onclick="goHome()">Trang chủ</button>
+              <button class="btn btn-primary" style="flex:1" onclick="${replayFn}()">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.goHome = goHome;
+    window.speak = speak;
+    renderHome();
+  </script>
+</body>
+</html>
