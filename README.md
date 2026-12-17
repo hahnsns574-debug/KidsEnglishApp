@@ -1,27 +1,30 @@
-# 🌈 Kids Wonderland — Ứng Dụng Học Tiếng Anh Cho Bé Cùng Linh Thú Pingo AI 🐧
+# Pingo English — Ứng dụng hỗ trợ học tiếng Anh cho trẻ em
 
-[![Mở App Trực Tuyến](https://img.shields.io/badge/🌍_VÀO_APP_TRỰC_TUYẾN-Kids_Wonderland-0284C7?style=for-the-badge)](https://hahnsns574-debug.github.io/KidsEnglishApp/)
-[![Tải Android APK](https://img.shields.io/badge/📦_TẢI_FILE_ANDROID-APK_Releases-059669?style=for-the-badge)](https://github.com/hahnsns574-debug/KidsEnglishApp/releases)
+Đề tài xây dựng phần mềm hỗ trợ học tiếng Anh qua trò chơi tương tác cho trẻ em theo các cấp độ từ dễ đến khó, hỗ trợ chạy trực tiếp trên trình duyệt (Web / Mobile PWA) và thiết bị di động Android.
 
-Ứng dụng mở **công khai 100% cho cộng đồng** (miễn phí, không cần đăng nhập), hoạt động mượt mà trên cả **Điện thoại (iPhone / Android)** lẫn **Máy tính**, gồm **4 chuyên trang độc lập**:
+## Truy cập & Cài đặt
 
-| Chuyên trang | Đường dẫn truy cập trực tiếp | Nội dung nổi bật |
+- **Ứng dụng Web trực tuyến:** https://hahnsns574-debug.github.io/KidsEnglishApp/
+- **Tệp cài đặt Android (.APK):** [Tải xuống tại GitHub Releases](https://github.com/hahnsns574-debug/KidsEnglishApp/releases)
+
+| Trang | Đường dẫn | Chức năng chính |
 | :--- | :--- | :--- |
-| **1. 🏠 Trang Chủ** | [**Mở Trang Chủ →**](https://hahnsns574-debug.github.io/KidsEnglishApp/) | Cổng chào học viên nhí, Nhiệm vụ hàng ngày mở rương quà `🎁`, Từ vựng nổi bật trong ngày, Quét QR cài App điện thoại & Chia sẻ cộng đồng. |
-| **2. 🐧 Linh Thú Pingo** | [**Mở Vương Quốc Linh Thú →**](https://hahnsns574-debug.github.io/KidsEnglishApp/linh-thu.html) | Nuôi Linh Thú Cánh Cụt Chibi tiến hóa (Xoa đầu, Đút kẹo dâu `🍓`, Tắm bọt tuyết `🫧`, Hát), thay **8 phụ kiện thời trang** & **Phòng Gia Sư AI chấm phát âm Micro `🎤`**. |
-| **3. 🎮 Trò Chơi** | [**Mở Đấu Trường Trò Chơi →**](https://hahnsns574-debug.github.io/KidsEnglishApp/tro-choi.html) | 3 cấp độ (*Dễ → Vừa → Khó*), 8 chủ đề, **🃏 Thẻ Từ 3D Song Ngữ** + **4 Mini-game** (*Ghép Từ Kẹo, Lật Thẻ Trí Nhớ, Giải Mã IPA, Đập Bong Bóng*). |
-| **4. 🏆 Thành Tích** | [**Mở Bảng Vàng Cộng Đồng →**](https://hahnsns574-debug.github.io/KidsEnglishApp/thanh-tich.html) | Chứng nhận học viên nhí, **Bảng Vàng Các Bé Học Giỏi**, bộ sưu tập **8 Huy hiệu danh dự** & Sổ tay ôn tập thông minh (*Adaptive Learning*). |
+| **Trang chủ** | [index.html](https://hahnsns574-debug.github.io/KidsEnglishApp/) | Mục tiêu học hàng ngày, từ vựng gợi ý, mã QR cài lên điện thoại. |
+| **Bạn nhỏ Pingo** | [linh-thu.html](https://hahnsns574-debug.github.io/KidsEnglishApp/linh-thu.html) | Nhân vật đồng hành Pingo, tra nghĩa từ vựng và luyện phát âm qua micro. |
+| **Bài học & Trò chơi** | [tro-choi.html](https://hahnsns574-debug.github.io/KidsEnglishApp/tro-choi.html) | Thẻ học từ (Flashcards) cùng 4 trò chơi theo 3 mức độ Dễ – Trung bình – Khó. |
+| **Tiến độ học tập** | [thanh-tich.html](https://hahnsns574-debug.github.io/KidsEnglishApp/thanh-tich.html) | Sổ tay từ đã thuộc, danh sách từ cần ôn lại và bảng xếp hạng người học. |
 
----
+## Các trò chơi & Thuật toán chính
 
-### 📱 Quét Mã QR Mở & Cài Đặt Trực Tiếp Trên Điện Thoại
-<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fhahnsns574-debug.github.io%2FKidsEnglishApp%2F" width="165" alt="QR Mở App Kids Wonderland" />
+1. **Học từ qua thẻ (Flashcards):** Lật thẻ hai mặt xem phiên âm quốc tế (IPA), câu ví dụ song ngữ, hỗ trợ tốc độ đọc chuẩn và đọc chậm.
+2. **Ghép từ (Word Scramble):** Xáo trộn chữ cái bằng thuật toán *Fisher-Yates*, gợi ý ký tự đầu ở mức Dễ, bổ sung chữ cái nhiễu và giới hạn thời gian ở mức Khó.
+3. **Lật thẻ ghép hình (Picture Matching):** Ghép cặp hình ảnh minh họa và từ tiếng Anh trên lưới `2×2`, `3×4` và `4×4`.
+4. **Xác định phiên âm (Phonetics Quiz):** Nghe phát âm kết hợp đọc ký hiệu IPA để chọn từ đúng; ưu tiên các cặp âm gần giống (*minimal pairs* như `sheep` `/ʃiːp/` và `ship` `/ʃɪp/`) ở mức Khó.
+5. **Chọn bóng từ vựng (Bubble Word Match):** Nghe từ và chọn nhanh đáp án tương ứng với nghĩa tiếng Việt.
+6. **Ôn tập thích ứng (Adaptive Review):** Ghi nhận lịch sử trả lời đúng/sai của từng từ để ưu tiên lặp lại các từ người học hay nhầm lẫn.
 
-- **Cài App PWA (iPhone & Android):** Quét mã QR → bấm **📲 Cài App** (hoặc *Chia sẻ → Thêm vào Màn hình chính*) để mở tràn màn hình và học được cả khi không có Internet.
-- **Cài file `.APK` gốc cho Android:** Tải file `KidsWonderland-Android.apk` tại mục [**Releases**](https://github.com/hahnsns574-debug/KidsEnglishApp/releases).
+## Cấu trúc mã nguồn
 
----
-
-### 🛠️ Kiến trúc công nghệ
-- **Android Native (`app/`):** Kotlin + Jetpack Compose (Material 3), Android `TextToSpeech`, `RecognizerIntent` (chấm điểm phát âm), Canvas Chibi Pet Animation, Adaptive Spaced Repetition, JUnit 4.
-- **Multi-Page Web & Mobile PWA (`web-demo/`):** HTML5, CSS3 Responsive (`styles.css`), Shared State & AI Core (`app-core.js`), Web Speech API + Web Audio API, Service Worker Offline (`sw.js`).
+- `app/` — Ứng dụng Android gốc viết bằng **Kotlin** và **Jetpack Compose** (Material 3, Android TextToSpeech, SpeechRecognizer, JUnit 4).
+- `web-demo/` — Phiên bản Web đa trang & PWA hỗ trợ cài đặt ra màn hình chính điện thoại iOS / Android và hoạt động ngoại tuyến (`sw.js`).
+- `.github/workflows/` — Tự động xuất bản lên GitHub Pages (`pages.yml`) và biên dịch gói cài đặt Android APK (`build-apk.yml`).

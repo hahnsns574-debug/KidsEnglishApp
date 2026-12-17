@@ -1,4 +1,4 @@
-const CACHE_NAME = "kids-wonderland-v5-multipage";
+const CACHE_NAME = "pingo-english-clean-v2";
 const ASSETS = [
   "./",
   "./index.html",

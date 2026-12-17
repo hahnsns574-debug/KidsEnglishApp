@@ -3,85 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FF7EB6" />
+  <meta name="theme-color" content="#0EA5E9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>Vương Quốc Linh Thú Pingo 🐧 • Kids Wonderland</title>
+  <title>Bạn nhỏ Pingo — Pingo English</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-pet">
   <main class="page-container">
-    <!-- Page 2 Banner -->
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
       <div>
-        <span style="font-size:12px;font-weight:900;color:var(--pink-dark);background:#fff;padding:4px 12px;border-radius:99px">🌸 TRANG 2/4 • VƯƠNG QUỐC LINH THÚ & GIA SƯ AI</span>
-        <h1 style="margin:6px 0 0;font-size:25px;font-weight:900;color:#831843">Linh Thú Cánh Cụt Pingo Chibi 💖</h1>
+        <h1 class="page-title">Góc của Pingo</h1>
+        <p class="page-sub">Chăm sóc chú cánh cụt bạn học và luyện phát âm tiếng Anh qua micro</p>
       </div>
-      <a href="./tro-choi.html" class="btn-3d btn-sky">🎮 Kiếm thêm ⭐ & 🍓 ở Trò chơi →</a>
+      <a href="./tro-choi.html" class="btn btn-green">Làm bài nhận thêm cá thưởng →</a>
     </div>
 
-    <!-- 2-Column Layout: Left = Cute Pet Sanctuary & Wardrobe, Right = Pingo AI Voice & Chat Tutor -->
     <div class="grid-2 resp" style="align-items:start">
-      <!-- Left: Interactive Spirit Pet Stage & 8-Item Wardrobe -->
-      <section class="card-panel" style="background:radial-gradient(circle at 50% 28%,#FFFFFF 0%,#FDF2F8 58%,#E0F2FE 100%);border-color:#FBCFE8;text-align:center">
-        <div id="petLevelBadge" style="display:inline-block;background:#fff;padding:5px 14px;border-radius:99px;font-size:12.5px;font-weight:900;color:var(--pink-dark);box-shadow:0 3px 10px rgba(244,114,182,0.15)"></div>
+      <!-- Left: Cozy Penguin Companion & Accessories -->
+      <section class="card-panel" style="text-align:center">
+        <div id="petLevelBadge" style="display:inline-block;background:var(--blue-soft);color:var(--blue-dark);padding:4px 12px;border-radius:10px;font-size:12.5px;font-weight:700"></div>
 
-        <div id="bigPetStage" onclick="interactPet('pet', event)" style="width:188px;height:194px;margin:12px auto 6px;cursor:pointer" class="js-pingo-sprite pingo-wrap" title="Chạm vào Pingo để xoa đầu & thả tim!"></div>
+        <div id="bigPetStage" onclick="interactPet('pet')" style="width:168px;height:172px;margin:14px auto 8px;cursor:pointer" class="js-pingo-sprite pingo-wrap" title="Chạm vào Pingo"></div>
 
-        <div id="petSpeechText" style="background:#fff;border:2px solid #FBCFE8;border-radius:18px;padding:10px 14px;font-size:13px;font-weight:800;color:#334155;margin:8px auto 12px;max-width:340px">
-          🐧 Chào bé! Chạm vào bụng Pingo để cù lét, đút 🍓 để Pingo tiến hóa hoặc thử mũ mới bên dưới nhé!
+        <div id="petSpeechText" style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;color:#334155;margin:8px auto 14px;max-width:340px">
+          Chào bạn! Mỗi câu trả lời đúng trong trò chơi sẽ thưởng 1 phần cá cho Pingo.
         </div>
 
-        <div class="xp-track"><div class="xp-fill" id="petXpBar" style="width:30%"></div></div>
-        <div id="petXpLabel" style="font-size:12px;font-weight:800;color:#64748B;margin-top:5px"></div>
+        <div class="progress-track"><div class="progress-fill" id="petXpBar" style="width:30%"></div></div>
+        <div id="petXpLabel" style="font-size:12px;font-weight:600;color:var(--muted);margin-top:6px"></div>
 
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px">
-          <button class="btn-3d btn-pink" onclick="interactPet('pet', event)">💕 Xoa đầu cù lét</button>
-          <button class="btn-3d btn-yellow" id="feedBtn" onclick="interactPet('feed', event)">🍓 Đút kẹo dâu</button>
-          <button class="btn-3d btn-sky" onclick="interactPet('bath', event)">🫧 Tắm bọt tuyết</button>
-          <button class="btn-3d btn-purple" onclick="interactPet('sing', event)">🎵 Hát tiếng Anh</button>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">
+          <button class="btn btn-outline" style="padding:9px 8px;font-size:13px" onclick="interactPet('pet')">Vẫy chào</button>
+          <button class="btn btn-blue" style="padding:9px 8px;font-size:13px" id="feedBtn" onclick="interactPet('feed')">Cho ăn</button>
+          <button class="btn btn-outline" style="padding:9px 8px;font-size:13px" onclick="interactPet('sing')">Đọc mẫu</button>
         </div>
 
-        <hr style="border:none;border-top:2px dashed #FBCFE8;margin:18px 0 14px" />
-        <div style="font-size:15px;font-weight:900;color:#831843;margin-bottom:10px;text-align:left">🎀 Tủ Đồ Thời Trang (8 Phụ Kiện Cute)</div>
-        <div id="wardrobeGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+        <hr style="border:none;border-top:1.5px solid var(--border);margin:18px 0 14px" />
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:10px;text-align:left">Phụ kiện cho Pingo</div>
+        <div id="wardrobeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
       </section>
 
-      <!-- Right: Full AI Tutor Chat & Microphone Pronunciation Studio -->
-      <section class="card-panel" style="border-color:#BAE6FD;display:flex;flex-direction:column;height:620px">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #F1F5F9">
+      <!-- Right: Speaking & Vocabulary Q&A -->
+      <section class="card-panel" style="display:flex;flex-direction:column;height:560px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1.5px solid var(--border)">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:46px;height:46px" class="js-pingo-sprite"></div>
+            <div style="width:42px;height:42px" class="js-pingo-sprite"></div>
             <div>
-              <div style="font-weight:900;font-size:16px;color:var(--sky-dark)">🎤 Phòng Gia Sư AI & Luyện Phát Âm</div>
-              <div id="aiStatusText" style="font-size:12px;color:var(--muted);font-weight:700">Chế độ Gia sư Offline thông minh</div>
+              <div style="font-weight:800;font-size:15.5px">Hỏi từ vựng & Luyện phát âm</div>
+              <div id="aiStatusText" style="font-size:12px;color:var(--muted)">Tra nghĩa, câu ví dụ & kiểm tra giọng đọc</div>
             </div>
           </div>
-          <button class="btn-3d btn-white" style="padding:6px 11px;font-size:12px" onclick="toggleGeminiBox()">⚙️ API</button>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="toggleGeminiBox()" title="Cài đặt mở rộng">Cài đặt</button>
         </div>
 
-        <div id="geminiBox" style="display:none;padding:10px;background:#FEF3C7;border-radius:16px;margin-top:10px;font-size:12px">
-          <div style="font-weight:800;margin-bottom:6px">🔑 Dán Gemini API Key (tùy chọn để trò chuyện mở rộng):</div>
+        <div id="geminiBox" style="display:none;padding:10px;background:#F8FAFC;border:1.5px solid var(--border);border-radius:12px;margin-top:10px;font-size:12px">
+          <div style="font-weight:700;margin-bottom:6px">Khóa kết nối mở rộng (tùy chọn dành cho phụ huynh):</div>
           <div style="display:flex;gap:6px">
-            <input id="geminiInp" type="password" placeholder="AIza..." style="flex:1;border:1.5px solid #CBD5E1;border-radius:12px;padding:7px 10px" />
-            <button class="btn-3d btn-mint" style="padding:6px 12px;font-size:12px" onclick="saveKey()">Lưu</button>
+            <input id="geminiInp" type="password" placeholder="Nhập khóa API nếu muốn mở rộng hội thoại..." style="flex:1;border:1.5px solid var(--border);border-radius:10px;padding:7px 10px" />
+            <button class="btn btn-green" style="padding:6px 12px;font-size:12px" onclick="saveKey()">Lưu</button>
           </div>
         </div>
 
-        <div id="chatBox" style="flex:1;overflow-y:auto;padding:12px 4px;display:flex;flex-direction:column;gap:10px"></div>
+        <div id="chatBox" style="flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:10px"></div>
 
-        <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;border-top:1.5px solid #F1F5F9">
-          <button class="chip" onclick="presetChat('RABBIT nghĩa là gì?')">🐰 Hỏi từ RABBIT</button>
-          <button class="chip" onclick="presetChat('SHEEP khác SHIP thế nào?')">🐑 SHEEP vs SHIP</button>
-          <button class="chip" onclick="presetChat('Cho bé 1 từ ngẫu nhiên')">🎲 Từ ngẫu nhiên</button>
-          <button class="chip" onclick="voicePractice()">🎤 Tập đọc Micro</button>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;border-top:1.5px solid var(--border)">
+          <button class="filter-pill" style="padding:5px 11px;font-size:12px" onclick="presetChat('RABBIT nghĩa là gì?')">Tra từ RABBIT</button>
+          <button class="filter-pill" style="padding:5px 11px;font-size:12px" onclick="presetChat('SHEEP khác SHIP thế nào?')">Phân biệt SHEEP / SHIP</button>
+          <button class="filter-pill" style="padding:5px 11px;font-size:12px" onclick="presetChat('Gợi ý từ ngẫu nhiên')">Từ ngẫu nhiên</button>
         </div>
 
         <div style="display:flex;gap:8px;padding-top:8px">
-          <input id="chatInp" onkeydown="if(event.key==='Enter')sendMsg()" placeholder="Hỏi Pingo bất kỳ từ nào (vd: BANANA, MONKEY)..." style="flex:1;border:2px solid #BAE6FD;border-radius:99px;padding:10px 15px;font-size:13.5px;outline:none" />
-          <button class="btn-3d btn-yellow" style="border-radius:50%;width:44px;height:44px;padding:0" onclick="voicePractice()" title="Đọc tiếng Anh vào Micro">🎤</button>
-          <button class="btn-3d btn-sky" style="border-radius:50%;width:44px;height:44px;padding:0" onclick="sendMsg()" title="Gửi">➤</button>
+          <input id="chatInp" onkeydown="if(event.key==='Enter')sendMsg()" placeholder="Nhập từ tiếng Anh hoặc tiếng Việt cần hỏi..." style="flex:1;border:2px solid var(--border);border-radius:12px;padding:9px 13px;font-size:13.5px;outline:none" />
+          <button class="btn btn-amber" style="padding:9px 14px" onclick="voicePractice()" title="Đọc vào micro">Tập nói</button>
+          <button class="btn btn-blue" style="padding:9px 15px" onclick="sendMsg()">Gửi</button>
         </div>
       </section>
     </div>
@@ -95,70 +91,56 @@
     try { geminiKey = localStorage.getItem("pingo_gemini_key") || ""; } catch {}
     let practiceWord = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
     let messages = [
-      { who: "pingo", text: `Chào ${kwStats.kidName}! Mình là Pingo AI 🐧💖. Bé có thể gõ hỏi nghĩa bất kỳ từ tiếng Anh nào, hoặc bấm nút 🎤 để thi đọc từ "${practiceWord.en}" (${practiceWord.vi}) nhận kẹo dâu 🍓 nhé!` }
+      { who: "pingo", text: `Chào ${kwStats.kidName}! Bạn có thể gõ một từ tiếng Anh bất kỳ để xem phiên âm và câu ví dụ, hoặc bấm "Tập nói" để đọc thử từ "${practiceWord.en}" (${practiceWord.vi}).` }
     ];
 
     function renderPetRoom() {
-      document.getElementById("petLevelBadge").textContent = `Lv.${kwStats.petLv} • ${kwGetPetTitle(kwStats.petLv)}`;
+      document.getElementById("petLevelBadge").textContent = kwGetPetStage(kwStats.petLv);
       document.getElementById("petXpBar").style.width = kwStats.petXp + "%";
-      document.getElementById("petXpLabel").textContent = `Tiến hóa: ${kwStats.petXp} / 100 EXP • Kẹo dâu hiện có: 🍓 ${kwStats.treats}`;
-      document.getElementById("feedBtn").textContent = `🍓 Đút kẹo (${kwStats.treats})`;
-      document.getElementById("aiStatusText").textContent = geminiKey ? "Gemini AI đã kết nối ✨" : "Gia sư nhí thông minh (Offline)";
+      document.getElementById("petXpLabel").textContent = `Kinh nghiệm: ${kwStats.petXp} / 100 • Cá thưởng hiện có: ${kwStats.treats}`;
+      document.getElementById("feedBtn").textContent = `Cho ăn (${kwStats.treats})`;
 
       document.getElementById("wardrobeGrid").innerHTML = KW_HATS.map(h => {
         const owned = kwStats.ownedHats.includes(h.id);
         const eq = kwStats.hat === h.id;
         return `
-          <button onclick="chooseHat('${h.id}')" style="background:${eq ? "#FDF2F8" : "#fff"};border:2.5px solid ${eq ? "var(--pink)" : "#E2E8F0"};border-radius:16px;padding:8px 4px;cursor:pointer;font-weight:800;font-size:11px;box-shadow:0 3px 0 ${eq ? "var(--pink)" : "#E2E8F0"}">
-            <div style="font-size:24px">${h.icon}</div>
-            <div style="margin-top:3px">${h.name}</div>
-            <div style="margin-top:2px;color:${eq ? "var(--pink-dark)" : owned ? "var(--mint-dark)" : "var(--yellow-dark)"}">${eq ? "✅ Đang đội" : owned ? "Đội ngay" : "⭐ " + h.cost}</div>
+          <button onclick="chooseHat('${h.id}')" style="background:${eq ? "var(--blue-soft)" : "#fff"};border:2px solid ${eq ? "var(--blue)" : "var(--border)"};border-radius:14px;padding:10px 6px;cursor:pointer;font-weight:700;font-size:12px">
+            <div style="color:var(--text)">${h.name}</div>
+            <div style="margin-top:4px;font-size:11px;color:${eq ? "var(--blue-dark)" : owned ? "var(--green-dark)" : "var(--amber-dark)"}">${eq ? "Đang dùng" : owned ? "Chọn" : h.cost + " sao"}</div>
           </button>
         `;
       }).join("");
       kwRefreshSprites();
     }
 
-    window.interactPet = (type, ev) => {
-      const x = ev ? ev.clientX : window.innerWidth / 2;
-      const y = ev ? ev.clientY : 240;
+    window.interactPet = type => {
       const sp = document.getElementById("petSpeechText");
-
       if (type === "pet") {
-        kwPlayChirp(); kwSetMood("excited", 2200);
-        kwSpawnHearts(x, y, ["💖", "💕", "✨", "🌸"]);
-        sp.textContent = `🐧 Hi hi, nhột quá! Pingo yêu ${kwStats.kidName} nhiều lắm! "You are my best friend!"`;
-        kwSpeak("Hehe! You are my best friend!");
-      } else if (type === "bath") {
-        kwPlayChirp(); kwSetMood("excited", 2200);
-        kwSpawnHearts(x, y, ["🫧", "🛁", "💧", "✨"]);
-        kwStats.petXp = Math.min(99, kwStats.petXp + 5);
-        kwSaveStats(kwStats);
-        sp.textContent = `🫧 Bọt tuyết mát lạnh thơm phức! Pingo nhận thêm +5 EXP!`;
-        renderPetRoom();
+        kwPlayChirp(); kwSetMood("excited", 1800);
+        sp.textContent = `Pingo rất vui được học cùng ${kwStats.kidName}! "Nice to see you today!"`;
+        kwSpeak("Nice to see you today!");
       } else if (type === "sing") {
-        kwPlayWin(); kwSetMood("talking", 2800);
-        kwSpawnHearts(x, y, ["🎵", "🎶", "🌟", "🎤"]);
-        sp.textContent = `🎵 "Twinkle twinkle little star, what a superstar you are!" 🌟`;
-        kwSpeak("Twinkle twinkle little star, what a superstar you are!", 0.85);
+        const w = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
+        practiceWord = w;
+        sp.textContent = `${w.en} (${w.ipa}) — ${w.vi}: "${w.exEn}"`;
+        kwSpeak(w.exEn, 0.85);
       } else if (type === "feed") {
         if (kwStats.treats <= 0) {
           kwPlayBad();
-          sp.textContent = `🍓 Hết kẹo dâu rồi! Bé sang trang "🎮 Trò chơi" trả lời đúng để nhận thêm 🍓 nhé!`;
+          sp.textContent = `Đã hết cá thưởng. Hãy chơi các bài tập để nhận thêm nhé.`;
           return;
         }
         kwStats.treats--;
         kwStats.petXp += 25;
         if (kwStats.petXp >= 100) {
           kwStats.petLv++; kwStats.petXp -= 100;
-          kwPlayWin(); kwConfetti();
-          sp.textContent = `🎊 CHÚC MỪNG TIẾN HÓA! Pingo đã lên cấp Lv.${kwStats.petLv} (${kwGetPetTitle(kwStats.petLv)})!`;
+          kwPlayWin();
+          sp.textContent = `Chúc mừng! Pingo đã lên ${kwGetPetStage(kwStats.petLv)}.`;
         } else {
           kwPlayChirp();
-          sp.textContent = `🍓 Măm măm! Kẹo dâu ngọt lịm! Pingo tăng +25 EXP tiến hóa!`;
+          sp.textContent = `Cảm ơn ${kwStats.kidName}! Pingo nhận được +25 điểm kinh nghiệm.`;
         }
-        kwSetMood("excited", 2400);
-        kwSpawnHearts(x, y, ["🍓", "😋", "💖", "✨"]);
+        kwSetMood("excited", 2000);
         kwSaveStats(kwStats);
         renderPetRoom();
       }
@@ -171,7 +153,7 @@
       if (!kwStats.ownedHats.includes(id)) {
         if (kwStats.stars < h.cost) {
           kwPlayBad();
-          sp.textContent = `⭐ Bé cần thêm ${h.cost - kwStats.stars} sao nữa để mở khóa "${h.name}" nha!`;
+          sp.textContent = `Cần thêm ${h.cost - kwStats.stars} sao nữa để đổi "${h.name}".`;
           return;
         }
         kwStats.stars -= h.cost;
@@ -179,17 +161,16 @@
       }
       kwStats.hat = id;
       kwSaveStats(kwStats);
-      kwPlayChirp(); kwSetMood("excited", 2000);
-      sp.textContent = `🎀 Oa! Đội "${h.name}" lên nhìn Pingo xinh xỉu luôn nè!`;
+      kwPlayChirp(); kwSetMood("excited", 1600);
+      sp.textContent = `Đã chọn phụ kiện: ${h.name}.`;
       renderPetRoom();
     };
 
-    // AI Chat & Voice
     function drawChat() {
       const box = document.getElementById("chatBox");
       box.innerHTML = messages.map(m => m.who === "pingo"
-        ? `<div style="align-self:flex-start;max-width:86%;background:#F0F9FF;border:2px solid #BAE6FD;border-radius:18px;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.45">${m.text}</div>`
-        : `<div style="align-self:flex-end;max-width:84%;background:var(--sky-dark);color:#fff;border-radius:18px;padding:10px 14px;font-size:13.5px;font-weight:700">${m.text}</div>`
+        ? `<div style="align-self:flex-start;max-width:86%;background:#F8FAFC;border:1.5px solid var(--border);border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.45">${m.text}</div>`
+        : `<div style="align-self:flex-end;max-width:82%;background:var(--blue);color:#fff;border-radius:14px;padding:9px 13px;font-size:13.5px;font-weight:600">${m.text}</div>`
       ).join("");
       box.scrollTop = box.scrollHeight;
     }
@@ -198,20 +179,20 @@
       const low = q.toLowerCase();
       if (low.includes("sheep") && low.includes("ship")) {
         kwSpeak("sheep, ship");
-        return `🐧 Cặp âm dễ nhầm: SHEEP (/ʃiːp/ - âm i kéo dài 🐑 Con cừu) khác với SHIP (/ʃɪp/ - âm i ngắn 🚢 Con tàu) đó bé!`;
+        return `SHEEP (/ʃiːp/ - con cừu) phát âm với nguyên âm /iː/ kéo dài, còn SHIP (/ʃɪp/ - con tàu) phát âm với âm /ɪ/ ngắn.`;
       }
       if (low.includes("ngẫu nhiên")) {
         practiceWord = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
         kwSpeak(practiceWord.en);
-        return `🎲 Đố bé từ mới: ${practiceWord.en} (${practiceWord.ipa}) ${practiceWord.emoji} = "${practiceWord.vi}". Ví dụ: "${practiceWord.exEn}". Bấm 🎤 đọc thử từ này nhé!`;
+        return `Từ gợi ý: ${practiceWord.en} (${practiceWord.ipa}) — nghĩa là "${practiceWord.vi}". Ví dụ: "${practiceWord.exEn}". Bạn bấm nút "Tập nói" để đọc thử nhé.`;
       }
       const m = KW_WORDS.find(w => low.includes(w.en.toLowerCase()) || low.includes(w.vi.toLowerCase()));
       if (m) {
         practiceWord = m;
         kwSpeak(m.en);
-        return `🐧 Từ ${m.en} (${m.ipa}) ${m.emoji} nghĩa là "${m.vi}". Câu ví dụ: "${m.exEn}" (${m.exVi}). Bé bấm 🎤 đọc lại cho Pingo nghe nha!`;
+        return `${m.en} (${m.ipa}) có nghĩa là "${m.vi}". Ví dụ: "${m.exEn}" (${m.exVi}).`;
       }
-      return `🐧 Bé thử hỏi tên một con vật, màu sắc hay trái cây (vd: CAT, RABBIT, BANANA, MONKEY...) để Pingo đọc mẫu và đặt câu nhé!`;
+      return `Bạn có thể nhập một từ trong kho từ vựng (ví dụ: CAT, APPLE, RABBIT, MONKEY, PENCIL...) để xem phiên âm IPA, nghĩa tiếng Việt và nghe đọc mẫu.`;
     }
 
     window.presetChat = txt => { document.getElementById("chatInp").value = txt; sendMsg(); };
@@ -221,11 +202,11 @@
       inp.value = "";
       messages.push({ who: "kid", text: val }); drawChat();
       if (!geminiKey) { messages.push({ who: "pingo", text: offlineTutor(val) }); drawChat(); return; }
-      messages.push({ who: "pingo", text: "🐧 Pingo đang suy nghĩ..." }); drawChat();
+      messages.push({ who: "pingo", text: "Đang trả lời..." }); drawChat();
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `Bạn là Linh Thú Cánh Cụt Pingo siêu đáng yêu dạy tiếng Anh cho bé ${kwStats.kidName}. Trả lời vui vẻ, ngắn gọn 2-3 câu. Bé hỏi: ${val}` }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Bạn là Pingo, bạn đồng hành hướng dẫn tiếng Anh thân thiện, tự nhiên cho học sinh tiểu học Việt Nam. Trả lời ngắn gọn 2 câu, không lạm dụng emoji. Câu hỏi: ${val}` }] }] })
         });
         const d = await res.json(); messages.pop();
         messages.push({ who: "pingo", text: d?.candidates?.[0]?.content?.parts?.[0]?.text || offlineTutor(val) });
@@ -252,28 +233,28 @@
     window.voicePractice = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        messages.push({ who: "pingo", text: "🎤 Hãy mở trang này bằng Chrome, Edge hoặc Safari trên điện thoại/máy tính để bật Micro tập nói nhé!" });
+        messages.push({ who: "pingo", text: "Trình duyệt hiện tại không hỗ trợ nhận diện giọng nói. Bạn hãy mở trên Chrome hoặc Edge để luyện đọc qua micro." });
         drawChat(); return;
       }
       const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
-      messages.push({ who: "pingo", text: `🎤 Pingo đang vểnh tai nghe... Bé hãy đọc to từ "${practiceWord.en}" (${practiceWord.emoji} ${practiceWord.vi}) nhé!` });
+      messages.push({ who: "pingo", text: `Đang nghe... Hãy đọc to từ "${practiceWord.en}" (${practiceWord.vi}).` });
       drawChat();
       rec.onresult = e => {
         const sp = (e.results[0][0].transcript || "").trim().toUpperCase();
-        messages.push({ who: "kid", text: `🗣️ "${sp}"` });
+        messages.push({ who: "kid", text: `"${sp}"` });
         if (sp.includes(practiceWord.en)) {
           kwPlayWin(); kwStats.treats++; kwStats.stars++; kwSaveStats(kwStats);
-          kwSetMood("excited", 2500);
-          messages.push({ who: "pingo", text: `🌟 ĐỈNH QUÁ! Bé phát âm chuẩn từ "${practiceWord.en}" rồi! Thưởng bé +1 ⭐ và +1 🍓!` });
+          kwSetMood("excited", 2000);
+          messages.push({ who: "pingo", text: `Phát âm chính xác từ "${practiceWord.en}"! Bạn nhận được +1 sao và +1 cá thưởng.` });
           practiceWord = KW_WORDS[Math.floor(Math.random() * KW_WORDS.length)];
           renderPetRoom();
         } else {
           kwPlayBad(); kwSpeak(practiceWord.en, 0.65);
-          messages.push({ who: "pingo", text: `🐧 Pingo nghe được "${sp}". Nghe Pingo đọc chậm từ "${practiceWord.en}" rồi bấm 🎤 thử lại nha!` });
+          messages.push({ who: "pingo", text: `Hệ thống nghe được "${sp}". Hãy nghe lại từ "${practiceWord.en}" rồi bấm "Tập nói" thử lại nhé.` });
         }
         drawChat();
       };
-      rec.onerror = () => { messages.push({ who: "pingo", text: "🎤 Pingo chưa nghe rõ, bé bấm 🎤 đọc lại nha!" }); drawChat(); };
+      rec.onerror = () => { messages.push({ who: "pingo", text: "Chưa thu được giọng nói, bạn kiểm tra quyền micro rồi thử lại nhé." }); drawChat(); };
       rec.start();
     };
 
