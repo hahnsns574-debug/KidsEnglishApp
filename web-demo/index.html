@@ -2,8 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kids English Wonderland 🌈 • Linh Thú Pingo AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#38BDF8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kids English" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Kids Wonderland 🌈 • App Học Tiếng Anh & Linh Thú Pingo</title>
   <style>
     :root {
       --sky: #38BDF8;
@@ -26,42 +33,62 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       background: radial-gradient(circle at 20% 20%, #FCE7F3 0%, #E0F2FE 52%, #FEF3C7 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       color: var(--ink);
       user-select: none;
     }
     .phone {
-      width: 412px;
-      height: 820px;
+      width: 414px;
+      height: 836px;
+      max-height: 96dvh;
       background: var(--cream);
       border-radius: 42px;
       border: 10px solid #1E293B;
-      box-shadow: 0 28px 70px rgba(30, 41, 59, 0.25), 0 0 0 4px rgba(255,255,255,0.7);
+      box-shadow: 0 28px 70px rgba(30, 41, 59, 0.26), 0 0 0 4px rgba(255,255,255,0.75);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
     }
-    @media (max-width: 480px) {
-      body { padding: 0; }
-      .phone { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
+    /* Fullscreen native-app feel on all smartphones */
+    @media (max-width: 500px) {
+      body { padding: 0; background: var(--cream); }
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
     }
 
-    /* Top Bar & Header */
+    /* Top App Header */
+    .app-header {
+      background: linear-gradient(135deg, #E0F2FE 0%, #FCE7F3 100%);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #fff;
+      flex-shrink: 0;
+    }
     .topbar {
       background: linear-gradient(135deg, #38BDF8, #818CF8);
       color: #fff;
-      padding: 14px 16px;
+      padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
       z-index: 10;
+      flex-shrink: 0;
     }
     .back-btn {
       background: rgba(255,255,255,0.25);
@@ -82,14 +109,48 @@
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 86px 16px;
+      padding: 14px 15px 90px 15px;
       display: flex;
       flex-direction: column;
       gap: 13px;
     }
     .content > * { flex-shrink: 0; }
-    .content::-webkit-scrollbar { width: 5px; }
+    .content::-webkit-scrollbar { width: 4px; }
     .content::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+
+    /* Mobile Bottom Navigation Bar (4 Tabs) */
+    .bottom-nav {
+      background: #ffffff;
+      border-top: 2px solid #F1F5F9;
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+      z-index: 25;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      border-radius: 16px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: #64748B;
+      font-weight: 800;
+      font-size: 11px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .nav-item:active { transform: scale(0.94); }
+    .nav-item .nav-ic { font-size: 20px; line-height: 1.1; }
+    .nav-item.active {
+      background: #EFF6FF;
+      color: var(--sky-dark);
+    }
 
     /* Tactile 3D Chunky Buttons */
     .btn-3d {
@@ -97,9 +158,9 @@
       border-radius: 18px;
       padding: 11px 16px;
       font-weight: 800;
-      font-size: 14.5px;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.08s, filter 0.15s;
+      transition: transform 0.08s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -114,58 +175,45 @@
     .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 0 var(--purple-dark); }
     .btn-white { background: #fff; color: var(--ink); border: 2px solid #E2E8F0; box-shadow: 0 4px 0 #CBD5E1; }
 
-    /* Currency & Top Badges */
-    .currency-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
     .pill-badge {
       background: #fff;
       border: 2px solid #F1F5F9;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
-      padding: 5px 11px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      padding: 4px 10px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
-    /* Spirit Pet Sanctuary Card (Home) */
-    .pet-sanctuary {
-      background: linear-gradient(160deg, #E0F2FE 0%, #FCE7F3 55%, #FEF3C7 100%);
-      border-radius: 28px;
-      padding: 14px;
-      border: 3px solid #fff;
-      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.16);
-      position: relative;
-      overflow: hidden;
-    }
-    .pet-stage-row {
+    /* Home Hero & Cards */
+    .hero-banner {
+      background: linear-gradient(135deg, #38BDF8 0%, #818CF8 55%, #F472B6 100%);
+      border-radius: 26px;
+      padding: 16px;
+      color: #fff;
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-    .pet-showcase {
-      width: 118px;
-      height: 118px;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .quest-card {
+      background: #fff;
+      border: 2.5px solid #FEF3C7;
+      border-radius: 22px;
+      padding: 13px 15px;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.12);
     }
     .xp-track {
       width: 100%;
-      height: 10px;
-      background: rgba(255,255,255,0.75);
+      height: 11px;
+      background: #F1F5F9;
       border-radius: 99px;
       overflow: hidden;
-      border: 1.5px solid #fff;
     }
     .xp-fill {
       height: 100%;
@@ -173,47 +221,35 @@
       border-radius: 99px;
       transition: width 0.4s ease;
     }
-    .pet-actions {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .pet-act-btn {
-      background: rgba(255,255,255,0.9);
-      border: 2px solid #fff;
-      border-radius: 14px;
-      padding: 7px 4px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--ink);
-      cursor: pointer;
-      box-shadow: 0 3px 0 rgba(148, 163, 184, 0.35);
-      text-align: center;
-      transition: transform 0.1s;
-    }
-    .pet-act-btn:active { transform: translateY(2px); }
 
-    /* Wardrobe Modal */
+    /* Spirit Pet Room */
+    .pet-room-stage {
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #E0F2FE 55%, #FCE7F3 100%);
+      border-radius: 28px;
+      padding: 18px 14px;
+      border: 3px solid #fff;
+      box-shadow: 0 10px 26px rgba(244, 114, 182, 0.18);
+      text-align: center;
+    }
     .hat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
     }
     .hat-item {
-      background: #F8FAFC;
-      border: 2px solid #E2E8F0;
-      border-radius: 16px;
-      padding: 10px 6px;
+      background: #fff;
+      border: 2.5px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 9px 6px;
       text-align: center;
       cursor: pointer;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11.5px;
+      box-shadow: 0 3px 0 #E2E8F0;
     }
-    .hat-item.equipped { border-color: var(--pink); background: #FDF2F8; }
+    .hat-item.equipped { border-color: var(--pink); background: #FDF2F8; box-shadow: 0 3px 0 var(--pink); }
 
-    /* Difficulty & Topic Chips */
+    /* Games & Topics */
     .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .diff-card {
       background: #fff;
@@ -246,7 +282,6 @@
     }
     .chip.active { background: var(--sky); color: #fff; border-color: var(--sky-dark); }
 
-    /* Game Selection Grid */
     .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .game-tile {
       background: #fff;
@@ -261,7 +296,6 @@
       gap: 6px;
       transition: transform 0.12s;
     }
-    .game-tile:hover { transform: translateY(-2px); }
     .game-tile:active { transform: translateY(2px); }
     .game-badge {
       width: 46px;
@@ -274,178 +308,87 @@
     }
 
     /* 3D Flashcard */
-    .scene-3d { perspective: 900px; width: 100%; height: 290px; }
+    .scene-3d { perspective: 900px; width: 100%; height: 280px; }
     .card-3d {
-      width: 100%;
-      height: 100%;
-      position: relative;
+      width: 100%; height: 100%; position: relative;
       transform-style: preserve-3d;
       transition: transform 0.55s cubic-bezier(.34,1.4,.64,1);
       cursor: pointer;
     }
     .card-3d.is-flipped { transform: rotateY(180deg); }
     .card-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 28px;
-      background: #fff;
-      border: 3px solid #E0F2FE;
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 28px; background: #fff; border: 3px solid #E0F2FE;
       box-shadow: 0 10px 24px rgba(2,132,199,0.1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
     }
-    .card-face.back {
-      transform: rotateY(180deg);
-      background: linear-gradient(160deg, #F0FDF4, #ECFDF5);
-      border-color: #A7F3D0;
-    }
+    .card-face.back { transform: rotateY(180deg); background: linear-gradient(160deg, #F0FDF4, #ECFDF5); border-color: #A7F3D0; }
 
-    /* Word Scramble Slots & Candy Letters */
+    /* Game Mechanics */
     .slots, .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .slot {
-      width: 48px;
-      height: 52px;
-      border-radius: 15px;
-      background: #fff;
-      border: 2.5px dashed #CBD5E1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 23px;
-      font-weight: 900;
-      color: var(--sky-dark);
-      cursor: pointer;
+      width: 48px; height: 52px; border-radius: 15px; background: #fff;
+      border: 2.5px dashed #CBD5E1; display: flex; align-items: center; justify-content: center;
+      font-size: 23px; font-weight: 900; color: var(--sky-dark); cursor: pointer;
     }
     .slot.filled { border-style: solid; border-color: var(--sky); background: #F0F9FF; box-shadow: 0 3px 0 #BAE6FD; }
     .slot.ok { border-style: solid; border-color: var(--mint); background: #DCFCE7; color: var(--mint-dark); animation: pop 0.3s; }
     .slot.bad { border-style: solid; border-color: var(--coral); background: #FFE4E6; color: var(--coral-dark); animation: shake 0.35s; }
     .letter-candy {
-      width: 50px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #38BDF8, #0EA5E9);
-      color: #fff;
-      border: none;
-      font-size: 22px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #0284C7;
+      width: 50px; height: 52px; border-radius: 16px;
+      background: linear-gradient(180deg, #38BDF8, #0EA5E9); color: #fff;
+      border: none; font-size: 22px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #0284C7;
     }
     .letter-candy:active { transform: translateY(3px); box-shadow: 0 1px 0 #0284C7; }
     .letter-candy.used { background: #F1F5F9; color: transparent; box-shadow: none; cursor: default; }
 
-    /* Memory Match Grid */
     .match-grid { display: grid; gap: 9px; }
     .mem-card {
-      aspect-ratio: 0.95;
-      border-radius: 18px;
-      border: 2.5px solid #BAE6FD;
-      background: linear-gradient(145deg, #38BDF8, #818CF8);
-      color: #fff;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #6366F1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      transition: transform 0.18s;
+      aspect-ratio: 0.95; border-radius: 18px; border: 2.5px solid #BAE6FD;
+      background: linear-gradient(145deg, #38BDF8, #818CF8); color: #fff;
+      font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #6366F1;
+      display: flex; align-items: center; justify-content: center; padding: 4px;
     }
     .mem-card.flipped { background: #fff; color: var(--sky-dark); border-color: var(--sky); box-shadow: 0 4px 0 #BAE6FD; animation: pop 0.22s; }
     .mem-card.matched { background: #DCFCE7; color: var(--mint-dark); border-color: var(--mint); box-shadow: none; animation: pop 0.3s; }
 
-    /* Phonetics Equalizer & Options */
-    .ipa-box {
-      background: linear-gradient(135deg, #F5F3FF, #FCE7F3);
-      border: 2.5px solid #E9D5FF;
-      border-radius: 24px;
-      padding: 18px;
-      text-align: center;
-    }
+    .ipa-box { background: linear-gradient(135deg, #F5F3FF, #FCE7F3); border: 2.5px solid #E9D5FF; border-radius: 24px; padding: 16px; text-align: center; }
     .option-btn {
-      background: #fff;
-      border: 2.5px solid #E2E8F0;
-      box-shadow: 0 4px 0 #E2E8F0;
-      border-radius: 18px;
-      padding: 12px 16px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
+      background: #fff; border: 2.5px solid #E2E8F0; box-shadow: 0 4px 0 #E2E8F0;
+      border-radius: 18px; padding: 12px 16px; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
     }
     .option-btn.ok { background: #DCFCE7; border-color: var(--mint); box-shadow: 0 4px 0 var(--mint); }
     .option-btn.bad { background: #FFE4E6; border-color: var(--coral); box-shadow: 0 4px 0 var(--coral); animation: shake 0.3s; }
 
-    /* Bubble Pop Game */
     .bubble-arena {
-      position: relative;
-      flex: 1;
-      min-height: 390px;
+      position: relative; height: 370px;
       background: linear-gradient(180deg, #E0F2FE 0%, #F0FDF4 100%);
-      border-radius: 26px;
-      border: 3px solid #BAE6FD;
-      overflow: hidden;
+      border-radius: 26px; border: 3px solid #BAE6FD; overflow: hidden;
     }
     .word-bubble {
-      position: absolute;
-      width: 108px;
-      height: 108px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border: 3px solid rgba(255,255,255,0.9);
+      position: absolute; width: 106px; height: 106px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; border: 3px solid rgba(255,255,255,0.9);
       box-shadow: inset -8px -10px 18px rgba(0,0,0,0.08), inset 8px 8px 16px rgba(255,255,255,0.85), 0 8px 18px rgba(14,165,233,0.18);
-      transition: transform 0.15s;
       animation: floatWobble 2.6s ease-in-out infinite;
     }
-    .word-bubble:active { transform: scale(0.9); }
 
     /* Floating Cute Chibi Spirit Pet Pingo */
-    .mascot-float {
-      position: absolute;
-      left: 310px;
-      top: 680px;
-      z-index: 40;
-      touch-action: none;
-      cursor: grab;
-    }
+    .mascot-float { position: absolute; left: 312px; top: 645px; z-index: 40; touch-action: none; cursor: grab; }
     .mascot-float:active { cursor: grabbing; }
     .mascot-float.auto-move { transition: left 0.55s cubic-bezier(.34,1.56,.64,1), top 0.55s cubic-bezier(.34,1.56,.64,1); }
     .mascot-bubble {
-      position: absolute;
-      bottom: 88px;
-      right: 0;
-      width: 224px;
-      background: #fff;
-      border: 2.5px solid var(--pink);
-      border-radius: 20px;
-      padding: 9px 13px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--ink);
-      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.25);
-      line-height: 1.38;
-      pointer-events: none;
-      animation: pop 0.22s ease-out;
+      position: absolute; bottom: 84px; right: 0; width: 220px;
+      background: #fff; border: 2.5px solid var(--pink); border-radius: 20px;
+      padding: 9px 12px; font-size: 12px; font-weight: 800; color: var(--ink);
+      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.25); line-height: 1.38;
+      pointer-events: none; animation: pop 0.22s ease-out;
     }
-    .pingo-wrap {
-      width: 82px;
-      height: 86px;
-      filter: drop-shadow(0 8px 12px rgba(2, 132, 199, 0.25));
-      animation: pingoBounce 2.2s ease-in-out infinite;
-    }
+    .pingo-wrap { width: 78px; height: 82px; filter: drop-shadow(0 8px 12px rgba(2, 132, 199, 0.25)); animation: pingoBounce 2.2s ease-in-out infinite; }
 
-    /* Chibi Penguin Internal SVG Animations */
+    /* Animations */
     @keyframes pingoBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.03, 0.98); } }
     @keyframes eyeBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
     @keyframes wingLeft { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(18deg); } }
@@ -468,91 +411,61 @@
     .mood-talking .p-beak { transform-origin: 60px 62px; animation: beakTalk 0.22s ease-in-out infinite; }
     .p-halo { animation: haloSpin 2s ease-in-out infinite; }
 
-    .heart-particle {
-      position: absolute;
-      pointer-events: none;
-      font-size: 20px;
-      z-index: 60;
-      animation: floatHeart 1.1s ease-out forwards;
+    .heart-particle { position: absolute; pointer-events: none; font-size: 20px; z-index: 60; animation: floatHeart 1.1s ease-out forwards; }
+    .confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 3px; top: -14px; z-index: 55; animation: fall 1.9s linear forwards; }
+
+    /* Welcome Splash Overlay */
+    .welcome-splash {
+      position: absolute; inset: 0; z-index: 65;
+      background: linear-gradient(165deg, #E0F2FE 0%, #FCE7F3 52%, #FEF3C7 100%);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 24px; text-align: center;
     }
-    .confetti-piece {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      top: -14px;
-      z-index: 55;
-      animation: fall 1.9s linear forwards;
-    }
+    .welcome-splash.open { display: flex; }
 
     /* Chat & Modal Overlays */
     .chat-panel {
-      position: absolute;
-      inset: 34px 10px 10px 10px;
-      background: #fff;
-      border-radius: 28px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      border: 3px solid var(--sky);
+      position: absolute; inset: 28px 10px 10px 10px;
+      background: #fff; border-radius: 28px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+      z-index: 55; display: none; flex-direction: column; overflow: hidden; border: 3px solid var(--sky);
     }
     .chat-panel.open { display: flex; animation: pop 0.22s ease-out; }
-    .chat-head {
-      background: linear-gradient(135deg, #38BDF8, #EC4899);
-      color: #fff;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .chat-msgs {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      background: #F8FAFC;
-    }
-    .msg-pingo, .msg-kid {
-      max-width: 85%;
-      padding: 10px 13px;
-      border-radius: 18px;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.42;
-    }
+    .chat-head { background: linear-gradient(135deg, #38BDF8, #EC4899); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .chat-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 9px; background: #F8FAFC; }
+    .msg-pingo, .msg-kid { max-width: 85%; padding: 10px 13px; border-radius: 18px; font-size: 13px; font-weight: 600; line-height: 1.42; }
     .msg-pingo { align-self: flex-start; background: #fff; border: 2px solid #BAE6FD; }
     .msg-kid { align-self: flex-end; background: var(--sky-dark); color: #fff; }
 
     .modal-bg {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 45;
+      position: absolute; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 60;
     }
     .modal-card {
-      background: #fff;
-      border-radius: 30px;
-      padding: 22px;
-      width: 100%;
-      text-align: center;
-      border: 3px solid #FCE7F3;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
-      animation: pop 0.25s ease-out;
+      background: #fff; border-radius: 30px; padding: 20px; width: 100%; text-align: center;
+      border: 3px solid #FCE7F3; box-shadow: 0 18px 40px rgba(0,0,0,0.25); animation: pop 0.25s ease-out;
     }
   </style>
 </head>
 <body>
   <div class="phone" id="phoneFrame">
-    <div id="app" style="display:flex;flex-direction:column;height:100%"></div>
+    <!-- Main Screen Body -->
+    <div id="app" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+
+    <!-- 4-Tab Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" id="nav-HOME" onclick="switchMainTab('HOME')">
+        <span class="nav-ic">🏠</span><span>Trang chủ</span>
+      </button>
+      <button class="nav-item" id="nav-PET" onclick="switchMainTab('PET')">
+        <span class="nav-ic">🐧</span><span>Linh thú</span>
+      </button>
+      <button class="nav-item" id="nav-GAMES" onclick="switchMainTab('GAMES')">
+        <span class="nav-ic">🎮</span><span>Trò chơi</span>
+      </button>
+      <button class="nav-item" id="nav-AWARDS" onclick="switchMainTab('AWARDS')">
+        <span class="nav-ic">🏆</span><span>Thành tích</span>
+      </button>
+    </nav>
 
     <!-- Floating Cute Living Chibi Pet Pingo -->
     <div class="mascot-float" id="mascot" title="Kéo Linh Thú Pingo đi chơi • Chạm để Pingo giúp đỡ!">
@@ -560,14 +473,37 @@
       <div class="pingo-wrap" id="floatingPingoSvg"></div>
     </div>
 
-    <!-- Wardrobe / Dress-Up Modal -->
-    <div class="modal-bg" id="wardrobeModal" style="display:none">
+    <!-- Welcome / Onboarding Splash Screen -->
+    <div class="welcome-splash" id="welcomeSplash">
+      <div style="font-size:13px;font-weight:900;color:var(--pink-dark);background:#fff;padding:5px 14px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,0.06)">✨ ỨNG DỤNG HỌC TIẾNG ANH CHO BÉ ✨</div>
+      <div style="width:165px;height:170px;margin:14px 0 6px" id="welcomePingoSvg" class="pingo-wrap"></div>
+      <h1 style="margin:4px 0;font-size:27px;font-weight:900;background:linear-gradient(90deg,#0284C7,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Kids Wonderland 🌈</h1>
+      <p style="margin:4px 0 16px;font-size:13.5px;color:#475569;font-weight:700;line-height:1.45">Khám phá từ vựng, chơi 4 mini-game vui nhộn và nuôi <b>Linh Thú Cánh Cụt Pingo AI</b> lớn khôn!</p>
+      <div style="width:100%;max-width:290px;background:#fff;padding:14px;border-radius:22px;border:2.5px solid #FCE7F3;box-shadow:0 8px 20px rgba(244,114,182,0.12)">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Tên thân mật của bé là gì nè?</div>
+        <input id="kidNameInput" maxlength="18" placeholder="Ví dụ: Bé Bông..." style="width:100%;border:2px solid #BAE6FD;border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800;text-align:center;outline:none;color:var(--ink)" />
+        <button class="btn-3d btn-pink" style="width:100%;margin-top:12px;font-size:16px;padding:13px" onclick="completeWelcome()">🚀 VÀO TRANG CHỦ NGAY!</button>
+      </div>
+    </div>
+
+    <!-- Install on Phone / QR / APK Modal -->
+    <div class="modal-bg" id="phoneModal" style="display:none">
       <div class="modal-card">
-        <div style="font-size:20px;font-weight:900;color:var(--pink-dark)">🎀 Tủ Đồ Linh Thú Pingo</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:4px">Dùng ⭐ tích lũy khi học tiếng Anh để mở khóa phụ kiện siêu xinh!</div>
-        <div class="hat-grid" id="hatGrid"></div>
-        <div style="margin-top:14px">
-          <button class="btn-3d btn-pink" style="width:100%" onclick="closeWardrobe()">Xong rồi ✨</button>
+        <div style="font-size:19px;font-weight:900;color:var(--sky-dark)">📱 Cài Đặt & Mở Trên Điện Thoại</div>
+        <div style="font-size:12px;color:var(--muted);margin:6px 0 12px;font-weight:700">Dùng camera điện thoại (iPhone hoặc Android) quét mã QR dưới đây để mở App tràn màn hình ngay!</div>
+        <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:20px;padding:12px;display:inline-block">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=https%3A%2F%2Fhahnsns574-debug.github.io%2FKidsEnglishApp%2F" alt="QR Mở App" style="width:155px;height:155px;border-radius:10px;display:block" onerror="this.style.display='none'" />
+          <div style="font-size:11px;font-weight:800;color:var(--sky-dark);margin-top:6px;word-break:break-all">hahnsns574-debug.github.io/KidsEnglishApp</div>
+        </div>
+        <div style="text-align:left;background:#FEF3C7;border-radius:16px;padding:10px 12px;margin-top:12px;font-size:11.5px;font-weight:700;color:#78350F;line-height:1.45">
+          📲 <b>Cài ra màn hình chính (không cần CH Play/App Store):</b><br/>
+          • <b>Android (Chrome):</b> Bấm nút <i>"Cài App ngay"</i> bên dưới hoặc menu <b>⋮ → Thêm vào Màn hình chính</b>.<br/>
+          • <b>iPhone (Safari):</b> Bấm nút <b>Chia sẻ (⬆️) → Thêm vào MH chính</b>.<br/>
+          • <b>File cài .APK gốc Android:</b> Tải trực tiếp ở mục GitHub Actions / Releases.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn-3d btn-white" style="flex:1" onclick="closePhoneModal()">Đóng</button>
+          <button class="btn-3d btn-mint" style="flex:1" onclick="triggerPwaInstall()">📲 Cài App Ngay</button>
         </div>
       </div>
     </div>
@@ -610,7 +546,19 @@
   </div>
 
   <script>
-    // --- VOCABULARY BANK WITH BILINGUAL EXAMPLES ---
+    // Register PWA Offline Service Worker
+    let deferredInstallPrompt = null;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    // --- VOCABULARY BANK ---
     const WORDS = [
       { id: "cat", en: "CAT", vi: "Con mèo", ipa: "/kæt/", emoji: "🐱", topic: "ANIMALS", diff: "EASY", pairs: ["hat"], exEn: "The cute cat says meow!", exVi: "Chú mèo dễ thương kêu meo meo!" },
       { id: "dog", en: "DOG", vi: "Con chó", ipa: "/dɔːɡ/", emoji: "🐶", topic: "ANIMALS", diff: "EASY", pairs: [], exEn: "My dog loves to run!", exVi: "Chú cún của mình rất thích chạy!" },
@@ -679,11 +627,12 @@
       { id: "halo", name: "Sao Thiên Thần", icon: "🌟", cost: 12 }
     ];
 
-    const STORAGE_KEY = "kids_wonderland_v3";
+    const STORAGE_KEY = "kids_wonderland_v4";
     function loadStats() {
       const def = {
-        stars: 2, games: 0, streak: 0, treats: 3,
-        petXp: 20, petLv: 1, hat: "bow", ownedHats: ["bow", "none"],
+        kidName: "Bé Yêu", welcomed: true,
+        stars: 3, games: 0, streak: 0, treats: 3, dailyCorrect: 0, questClaimed: false,
+        petXp: 25, petLv: 1, hat: "bow", ownedHats: ["bow", "none"],
         unlockMedium: false, unlockHard: false, progress: {}
       };
       try {
@@ -697,120 +646,69 @@
     }
 
     let stats = loadStats();
-    let state = { diff: "EASY", topic: "ALL" };
-    let pingoMood = "happy"; // happy | excited | caring | talking
-    let timerId = null, bubbleLoopId = null, bubbleTimer = null;
+    let state = { tab: "HOME", diff: "EASY", topic: "ALL" };
+    let pingoMood = "happy";
+    let timerId = null, bubbleTimer = null;
     let currentScreen = "HOME", currentWordObj = null, currentHintFn = null, isMascotDragging = false;
     let geminiKey = "";
     try { geminiKey = localStorage.getItem("pingo_gemini_key") || ""; } catch {}
     let chatHistory = [
-      { who: "pingo", text: "Chào bé yêu! Mình là Linh Thú Pingo 🐧💖. Bé học tiếng Anh giỏi sẽ nhận được 🍓 Kẹo Dâu để nuôi Pingo lớn và mở khóa 👑 Mũ Xinh đó! Bé muốn hỏi từ nào hay bấm 🎤 tập nói cùng Pingo?" }
+      { who: "pingo", text: "Chào bé yêu! Mình là Linh Thú Pingo 🐧💖. Bé học tiếng Anh giỏi sẽ nhận được 🍓 Kẹo Dâu để nuôi Pingo tiến hóa và mở khóa 👑 Mũ Xinh đó!" }
     ];
 
-    // --- ULTRA-KAWAII LIVING CHIBI PENGUIN SVG GENERATOR ---
+    // --- ULTRA-KAWAII LIVING CHIBI PENGUIN SVG ---
     function buildChibiPingoSvg(hatId, mood, petLv) {
       let hatSvg = "";
       if (hatId === "bow") {
-        hatSvg = `
-          <g transform="translate(60, 20)">
-            <ellipse cx="-11" cy="0" rx="11" ry="7" transform="rotate(-15 -11 0)" fill="#FF6B9E" stroke="#fff" stroke-width="1.5"/>
-            <ellipse cx="11" cy="0" rx="11" ry="7" transform="rotate(15 11 0)" fill="#FF6B9E" stroke="#fff" stroke-width="1.5"/>
-            <circle cx="0" cy="0" r="5" fill="#FFCA28" stroke="#fff" stroke-width="1.5"/>
-          </g>`;
+        hatSvg = `<g transform="translate(60, 20)"><ellipse cx="-11" cy="0" rx="11" ry="7" transform="rotate(-15 -11 0)" fill="#FF6B9E" stroke="#fff" stroke-width="1.5"/><ellipse cx="11" cy="0" rx="11" ry="7" transform="rotate(15 11 0)" fill="#FF6B9E" stroke="#fff" stroke-width="1.5"/><circle cx="0" cy="0" r="5" fill="#FFCA28" stroke="#fff" stroke-width="1.5"/></g>`;
       } else if (hatId === "crown") {
-        hatSvg = `
-          <g transform="translate(60, 17)">
-            <polygon points="-16,6 -13,-9 -5,-1 0,-13 5,-1 13,-9 16,6" fill="#FBBF24" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
-            <circle cx="0" cy="-13" r="2.6" fill="#F43F5E"/>
-            <circle cx="-13" cy="-9" r="2.2" fill="#38BDF8"/>
-            <circle cx="13" cy="-9" r="2.2" fill="#38BDF8"/>
-          </g>`;
+        hatSvg = `<g transform="translate(60, 17)"><polygon points="-16,6 -13,-9 -5,-1 0,-13 5,-1 13,-9 16,6" fill="#FBBF24" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0" cy="-13" r="2.6" fill="#F43F5E"/><circle cx="-13" cy="-9" r="2.2" fill="#38BDF8"/><circle cx="13" cy="-9" r="2.2" fill="#38BDF8"/></g>`;
       } else if (hatId === "berry") {
-        hatSvg = `
-          <g transform="translate(60, 21)">
-            <path d="M-20,5 C-18,-14 18,-14 20,5 Z" fill="#FB7185" stroke="#E11D48" stroke-width="1.6"/>
-            <circle cx="-8" cy="-1" r="1.6" fill="#FEF08A"/><circle cx="0" cy="-4" r="1.6" fill="#FEF08A"/><circle cx="8" cy="-1" r="1.6" fill="#FEF08A"/>
-            <path d="M-6,-9 L0,-15 L6,-9 L0,-7 Z" fill="#34D399"/>
-          </g>`;
+        hatSvg = `<g transform="translate(60, 21)"><path d="M-20,5 C-18,-14 18,-14 20,5 Z" fill="#FB7185" stroke="#E11D48" stroke-width="1.6"/><circle cx="-8" cy="-1" r="1.6" fill="#FEF08A"/><circle cx="0" cy="-4" r="1.6" fill="#FEF08A"/><circle cx="8" cy="-1" r="1.6" fill="#FEF08A"/><path d="M-6,-9 L0,-15 L6,-9 L0,-7 Z" fill="#34D399"/></g>`;
       } else if (hatId === "grad") {
-        hatSvg = `
-          <g transform="translate(60, 18)">
-            <polygon points="0,-11 -22,-3 0,4 22,-3" fill="#1E293B" stroke="#475569" stroke-width="1"/>
-            <rect x="-11" y="0" width="22" height="6" rx="3" fill="#334155"/>
-            <line x1="18" y1="-2" x2="21" y2="8" stroke="#FBBF24" stroke-width="2"/>
-            <circle cx="21" cy="9" r="2.5" fill="#FBBF24"/>
-          </g>`;
+        hatSvg = `<g transform="translate(60, 18)"><polygon points="0,-11 -22,-3 0,4 22,-3" fill="#1E293B" stroke="#475569" stroke-width="1"/><rect x="-11" y="0" width="22" height="6" rx="3" fill="#334155"/><line x1="18" y1="-2" x2="21" y2="8" stroke="#FBBF24" stroke-width="2"/><circle cx="21" cy="9" r="2.5" fill="#FBBF24"/></g>`;
       } else if (hatId === "halo") {
-        hatSvg = `
-          <g class="p-halo" transform="translate(60, 13)">
-            <ellipse cx="0" cy="0" rx="19" ry="5.5" fill="none" stroke="#FBBF24" stroke-width="3.5"/>
-            <text x="-19" y="-3" font-size="11">✨</text><text x="11" y="-3" font-size="11">✨</text>
-          </g>`;
+        hatSvg = `<g class="p-halo" transform="translate(60, 13)"><ellipse cx="0" cy="0" rx="19" ry="5.5" fill="none" stroke="#FBBF24" stroke-width="3.5"/><text x="-19" y="-3" font-size="11">✨</text><text x="11" y="-3" font-size="11">✨</text></g>`;
       } else {
         hatSvg = `<path d="M55,22 Q58,12 62,21 Q66,14 67,23" fill="#60A5FA" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round"/>`;
       }
 
-      const auraSvg = petLv >= 2 ? `
-        <circle cx="60" cy="64" r="49" fill="url(#auraGrad)" opacity="0.55"/>
-        ${petLv >= 3 ? `<text x="6" y="34" font-size="13" class="p-halo">⭐</text><text x="98" y="36" font-size="13" class="p-halo">💖</text>` : ""}
-      ` : "";
-
+      const auraSvg = petLv >= 2 ? `<circle cx="60" cy="64" r="49" fill="url(#auraGrad)" opacity="0.55"/>${petLv >= 3 ? `<text x="6" y="34" font-size="13" class="p-halo">⭐</text><text x="98" y="36" font-size="13" class="p-halo">💖</text>` : ""}` : "";
       const eyesSvg = mood === "excited" ? `
         <g class="p-eyes">
-          <circle cx="43" cy="53" r="9.5" fill="#1E293B"/>
-          <circle cx="77" cy="53" r="9.5" fill="#1E293B"/>
+          <circle cx="43" cy="53" r="9.5" fill="#1E293B"/><circle cx="77" cy="53" r="9.5" fill="#1E293B"/>
           <polygon points="43,46 45,51 50,51 46,54 47,59 43,56 39,59 40,54 36,51 41,51" fill="#FEF08A"/>
           <polygon points="77,46 79,51 84,51 80,54 81,59 77,56 73,59 74,54 70,51 75,51" fill="#FEF08A"/>
           <circle cx="39" cy="49" r="2.6" fill="#fff"/><circle cx="73" cy="49" r="2.6" fill="#fff"/>
         </g>` : `
         <g class="p-eyes">
-          <circle cx="43" cy="53" r="9" fill="#1E293B"/>
-          <circle cx="77" cy="53" r="9" fill="#1E293B"/>
-          <circle cx="40" cy="49.5" r="3.6" fill="#fff"/>
-          <circle cx="46" cy="56" r="1.8" fill="#fff"/>
-          <circle cx="74" cy="49.5" r="3.6" fill="#fff"/>
-          <circle cx="80" cy="56" r="1.8" fill="#fff"/>
-          ${mood === "caring" ? `<path d="M35,42 Q43,39 49,44" stroke="#1E293B" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M85,42 Q77,39 71,44" stroke="#1E293B" stroke-width="2" fill="none" stroke-linecap="round"/>` : ""}
+          <circle cx="43" cy="53" r="9" fill="#1E293B"/><circle cx="77" cy="53" r="9" fill="#1E293B"/>
+          <circle cx="40" cy="49.5" r="3.6" fill="#fff"/><circle cx="46" cy="56" r="1.8" fill="#fff"/>
+          <circle cx="74" cy="49.5" r="3.6" fill="#fff"/><circle cx="80" cy="56" r="1.8" fill="#fff"/>
         </g>`;
 
       return `
         <svg viewBox="0 0 120 122" width="100%" height="100%" class="mood-${mood}">
           <defs>
-            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#F472B6" stop-opacity="0.45"/>
-              <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.2"/>
-              <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#60A5FA"/>
-              <stop offset="100%" stop-color="#3B82F6"/>
-            </linearGradient>
+            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F472B6" stop-opacity="0.45"/><stop offset="65%" stop-color="#38BDF8" stop-opacity="0.2"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient>
           </defs>
           ${auraSvg}
-          <!-- Cute Orange Webbed Feet -->
           <ellipse cx="44" cy="108" rx="11" ry="5.5" fill="#FB923C" stroke="#EA580C" stroke-width="1.2"/>
           <ellipse cx="76" cy="108" rx="11" ry="5.5" fill="#FB923C" stroke="#EA580C" stroke-width="1.2"/>
-          <!-- Chubby Flippers -->
           <ellipse class="p-wing-l" cx="21" cy="72" rx="9" ry="18" transform="rotate(24 21 72)" fill="url(#bodyGrad)" stroke="#2563EB" stroke-width="1.5"/>
           <ellipse class="p-wing-r" cx="99" cy="72" rx="9" ry="18" transform="rotate(-24 99 72)" fill="url(#bodyGrad)" stroke="#2563EB" stroke-width="1.5"/>
-          <!-- Plump Chibi Penguin Body -->
           <ellipse cx="60" cy="67" rx="37" ry="42" fill="url(#bodyGrad)" stroke="#2563EB" stroke-width="1.8"/>
-          <!-- Heart-Shaped White Face & Tummy Mask -->
           <path d="M29,56 C29,38 47,36 60,47 C73,36 91,38 91,56 C91,84 82,104 60,104 C38,104 29,84 29,56 Z" fill="#FFFFFF"/>
-          <!-- Rosy Kawaii Cheeks -->
-          <ellipse cx="33" cy="62" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.85"/>
-          <ellipse cx="87" cy="62" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.85"/>
-          <!-- Sparkly Anime Eyes -->
+          <ellipse cx="33" cy="62" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.88"/>
+          <ellipse cx="87" cy="62" rx="6.5" ry="4" fill="#FDA4AF" opacity="0.88"/>
           ${eyesSvg}
-          <!-- Cute Tiny Beak -->
           <g class="p-beak">
             <path d="M53,60 Q60,56 67,60 Q60,68 53,60 Z" fill="#FB923C" stroke="#EA580C" stroke-width="1.1"/>
             ${(mood === "excited" || mood === "talking") ? `<ellipse cx="60" cy="63.5" rx="4" ry="3" fill="#F43F5E"/>` : ""}
           </g>
-          <!-- Magical Star Collar -->
           <path d="M35,74 Q60,82 85,74" fill="none" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
           <polygon points="60,74 62,79 67,79 63,82 64,87 60,84 56,87 57,82 53,79 58,79" fill="#FBBF24" stroke="#B45309" stroke-width="0.9"/>
-          <!-- Hat / Accessory -->
           ${hatSvg}
         </svg>
       `;
@@ -818,12 +716,10 @@
 
     function refreshAllPingoSprites() {
       const svg = buildChibiPingoSvg(stats.hat, pingoMood, stats.petLv);
-      const fl = document.getElementById("floatingPingoSvg");
-      if (fl) fl.innerHTML = svg;
-      const ch = document.getElementById("chatAvatarSvg");
-      if (ch) ch.innerHTML = svg;
-      const homePet = document.getElementById("homePetShowcase");
-      if (homePet) homePet.innerHTML = svg;
+      ["floatingPingoSvg", "chatAvatarSvg", "homeHeroPingo", "petRoomPingo", "welcomePingoSvg"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = svg;
+      });
     }
 
     function setPingoMood(m, resetMs = 2400) {
@@ -847,7 +743,7 @@
       }
     }
 
-    // --- SOUND & SPEECH ---
+    // --- AUDIO & SPEECH ---
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let audioCtx = null;
     function beep(freq, duration, type = "sine", delay = 0) {
@@ -886,35 +782,61 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(String(text).toLowerCase());
-        u.lang = "en-US";
-        u.rate = rate;
-        setPingoMood("talking", 1400);
+        u.lang = "en-US"; u.rate = rate;
+        setPingoMood("talking", 1300);
         u.onend = () => { pingoMood = "happy"; refreshAllPingoSprites(); };
         window.speechSynthesis.speak(u);
       } catch {}
     }
 
-    // --- FLOATING MASCOT MOVEMENT & DRAG ---
+    // --- WELCOME & PHONE PWA MODAL ---
+    window.openWelcome = () => {
+      document.getElementById("kidNameInput").value = stats.kidName || "Bé Yêu";
+      document.getElementById("welcomeSplash").classList.add("open");
+      refreshAllPingoSprites();
+    };
+    window.completeWelcome = () => {
+      const v = document.getElementById("kidNameInput").value.trim();
+      stats.kidName = v || "Bé Yêu";
+      stats.welcomed = true;
+      saveStats();
+      playVictorySound();
+      document.getElementById("welcomeSplash").classList.remove("open");
+      switchMainTab("HOME");
+      showMascotBubble(`🐧 Chào mừng ${stats.kidName}! Cùng khám phá Trang chủ nhé!`);
+    };
+    window.openPhoneModal = () => { document.getElementById("phoneModal").style.display = "flex"; };
+    window.closePhoneModal = () => { document.getElementById("phoneModal").style.display = "none"; };
+    window.triggerPwaInstall = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closePhoneModal();
+      } else {
+        playCuteChirp();
+        showMascotBubble("📲 Trên điện thoại: mở menu trình duyệt chọn 'Thêm vào Màn hình chính' để cài App nhé!");
+        closePhoneModal();
+      }
+    };
+
+    // --- FLOATING MASCOT ---
     function alignBubblePosition() {
       const el = document.getElementById("mascot"), b = document.getElementById("mascotBubble");
       if (!el || !b) return;
       if (el.offsetLeft < 185) { b.style.left = "0px"; b.style.right = "auto"; }
       else { b.style.right = "0px"; b.style.left = "auto"; }
-      if (el.offsetTop < 130) { b.style.top = "88px"; b.style.bottom = "auto"; }
-      else { b.style.bottom = "88px"; b.style.top = "auto"; }
+      if (el.offsetTop < 130) { b.style.top = "84px"; b.style.bottom = "auto"; }
+      else { b.style.bottom = "84px"; b.style.top = "auto"; }
     }
-
     function moveMascotTo(x, y) {
       const el = document.getElementById("mascot"), phone = document.getElementById("phoneFrame");
       if (!el || !phone) return;
       el.classList.add("auto-move");
-      const maxX = phone.clientWidth - 88;
-      const maxY = phone.clientHeight - 92;
-      el.style.left = Math.max(8, Math.min(maxX, x)) + "px";
-      el.style.top = Math.max(54, Math.min(maxY, y)) + "px";
+      el.style.left = Math.max(8, Math.min(phone.clientWidth - 84, x)) + "px";
+      el.style.top = Math.max(54, Math.min(phone.clientHeight - 150, y)) + "px";
       setTimeout(() => { el.classList.remove("auto-move"); alignBubblePosition(); }, 560);
     }
-
     function showMascotBubble(text, ms = 3600) {
       const b = document.getElementById("mascotBubble");
       if (!b) return;
@@ -924,34 +846,22 @@
       if (bubbleTimer) clearTimeout(bubbleTimer);
       bubbleTimer = setTimeout(() => { b.style.display = "none"; }, ms);
     }
-
     function reactToAnswer(isCorrect, word) {
-      const el = document.getElementById("mascot");
       if (isCorrect) {
         setPingoMood("excited", 2400);
         moveMascotTo(308, 108);
-        if (el) spawnHearts(320, 120, ["💖", "⭐", "🍓", "✨"]);
+        spawnHearts(320, 120, ["💖", "⭐", "🍓", "✨"]);
         showMascotBubble(`🎉 Tuyệt đỉnh! "${word.en}" (${word.vi}) chuẩn luôn! +1 🍓`);
       } else {
         setPingoMood("caring", 2600);
-        moveMascotTo(14, 540);
-        showMascotBubble(`🐧 Cố lên bé yêu! "${word.en}" đọc là ${word.ipa} (${word.vi}) nha!`);
+        moveMascotTo(14, 510);
+        showMascotBubble(`🐧 Cố lên ${stats.kidName}! "${word.en}" đọc là ${word.ipa} (${word.vi}) nha!`);
       }
     }
 
-    // Autonomous Cute Hopping Patrol
-    const PATROL_SPOTS = [{ x: 310, y: 690 }, { x: 14, y: 690 }, { x: 310, y: 490 }];
-    let patrolIdx = 0;
-    setInterval(() => {
-      const panel = document.getElementById("chatPanel");
-      if (isMascotDragging || (panel && panel.classList.contains("open"))) return;
-      patrolIdx = (patrolIdx + 1) % PATROL_SPOTS.length;
-      moveMascotTo(PATROL_SPOTS[patrolIdx].x, PATROL_SPOTS[patrolIdx].y);
-    }, 8500);
-
     (function initMascotDrag() {
       const el = document.getElementById("mascot"), phone = document.getElementById("phoneFrame");
-      let dragging = false, moved = false, sx = 0, sy = 0, ox = 310, oy = 680;
+      let dragging = false, moved = false, sx = 0, sy = 0, ox = 312, oy = 645;
       el.addEventListener("pointerdown", e => {
         dragging = true; moved = false; isMascotDragging = true;
         el.classList.remove("auto-move");
@@ -962,85 +872,63 @@
         if (!dragging) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
         if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-        el.style.left = Math.max(6, Math.min(phone.clientWidth - 86, ox + dx)) + "px";
-        el.style.top = Math.max(48, Math.min(phone.clientHeight - 90, oy + dy)) + "px";
+        el.style.left = Math.max(6, Math.min(phone.clientWidth - 82, ox + dx)) + "px";
+        el.style.top = Math.max(48, Math.min(phone.clientHeight - 140, oy + dy)) + "px";
         alignBubblePosition();
       });
       el.addEventListener("pointerup", () => {
         if (!dragging) return;
         dragging = false; isMascotDragging = false;
         if (!moved) {
-          playCuteChirp();
-          setPingoMood("excited", 1800);
+          playCuteChirp(); setPingoMood("excited", 1800);
           spawnHearts(el.offsetLeft + 25, el.offsetTop + 10);
-          if (currentScreen !== "HOME" && currentHintFn) currentHintFn();
+          if (currentHintFn) currentHintFn();
           else openPingoChat();
         }
       });
     })();
 
-    // --- PET CARE: PETTING, FEEDING, WARDROBE ---
+    // --- PET CARE ---
     function getPetTitle(lv) {
       if (lv >= 3) return "👑 Hoàng Tử Băng Giá";
       if (lv === 2) return "✨ Linh Thú Sao Băng";
       return "🐣 Cánh Cụt Bé Bỏng";
     }
-
     window.petPingo = () => {
-      playCuteChirp();
-      setPingoMood("excited", 2200);
-      spawnHearts(95, 195, ["💖", "💕", "✨", "🌸"]);
-      const phrases = [
-        "Hi hi, nhột quá! Pingo yêu bé nhiều lắm! 💖",
-        "Hôm nay bé học thêm 5 từ mới cùng Pingo nha! 🌟",
-        "Let's shine together! Bé là siêu sao tiếng Anh! ✨"
-      ];
-      showMascotBubble("🐧 " + phrases[Math.floor(Math.random() * phrases.length)]);
-      speak("I love learning English with you!");
+      playCuteChirp(); setPingoMood("excited", 2200);
+      spawnHearts(180, 220, ["💖", "💕", "✨", "🌸"]);
+      showMascotBubble(`🐧 Hi hi! Pingo yêu ${stats.kidName} nhất trên đời! 💖`);
+      speak("Hehe! You are awesome!");
     };
-
+    window.bathPingo = () => {
+      playCuteChirp(); setPingoMood("excited", 2200);
+      spawnHearts(180, 220, ["🫧", "🛁", "✨", "💧"]);
+      stats.petXp = Math.min(99, stats.petXp + 5);
+      saveStats();
+      showMascotBubble("🫧 Mát quá đi! Pingo thơm phức bong bóng xà phòng rồi!");
+      if (state.tab === "PET") renderPetTab();
+    };
     window.feedPingo = () => {
       if (stats.treats <= 0) {
         playWrongSound();
-        showMascotBubble("🍓 Hết kẹo dâu rồi! Bé chơi game trả lời đúng để nhận thêm 🍓 nhé!");
+        showMascotBubble("🍓 Hết kẹo dâu rồi! Vào mục Trò chơi trả lời đúng để nhận thêm 🍓 nha!");
         return;
       }
       stats.treats--;
       stats.petXp += 25;
       if (stats.petXp >= 100) {
-        stats.petLv++;
-        stats.petXp -= 100;
-        playVictorySound();
-        launchConfetti();
-        showMascotBubble(`🎊 TIẾN HÓA! Pingo đã lên cấp Lv.${stats.petLv} (${getPetTitle(stats.petLv)})!`);
+        stats.petLv++; stats.petXp -= 100;
+        playVictorySound(); launchConfetti();
+        showMascotBubble(`🎊 TIẾN HÓA! Pingo lên cấp Lv.${stats.petLv} (${getPetTitle(stats.petLv)})!`);
       } else {
         playCuteChirp();
-        showMascotBubble("🍓 Măm măm! Ngon tuyệt cú mèo! Pingo thêm tràn đầy năng lượng!");
+        showMascotBubble("🍓 Măm măm! Ngon tuyệt cú mèo! +25 EXP Tiến hóa!");
       }
       setPingoMood("excited", 2200);
-      spawnHearts(95, 195, ["🍓", "💖", "✨", "😋"]);
+      spawnHearts(180, 210, ["🍓", "💖", "✨", "😋"]);
       saveStats();
-      if (currentScreen === "HOME") renderHome();
+      if (state.tab === "PET") renderPetTab(); else if (state.tab === "HOME") renderHomeTab();
     };
-
-    window.openWardrobe = () => {
-      const grid = document.getElementById("hatGrid");
-      grid.innerHTML = HATS.map(h => {
-        const owned = stats.ownedHats.includes(h.id);
-        const eq = stats.hat === h.id;
-        return `
-          <button class="hat-item ${eq ? "equipped" : ""}" onclick="selectHat('${h.id}')">
-            <div style="font-size:28px">${h.icon}</div>
-            <div style="margin-top:4px">${h.name}</div>
-            <div style="margin-top:4px;font-size:11px;color:${eq ? "var(--pink-dark)" : owned ? "var(--mint-dark)" : "var(--yellow-dark)"}">
-              ${eq ? "✅ Đang đội" : owned ? "Mặc ngay" : `Mở: ⭐ ${h.cost}`}
-            </div>
-          </button>
-        `;
-      }).join("");
-      document.getElementById("wardrobeModal").style.display = "flex";
-    };
-    window.closeWardrobe = () => { document.getElementById("wardrobeModal").style.display = "none"; };
     window.selectHat = id => {
       const h = HATS.find(x => x.id === id);
       if (!h) return;
@@ -1054,119 +942,185 @@
         stats.ownedHats.push(id);
       }
       stats.hat = id;
-      playCuteChirp();
-      setPingoMood("excited", 2000);
-      saveStats();
-      refreshAllPingoSprites();
-      openWardrobe();
-      if (currentScreen === "HOME") renderHome();
+      playCuteChirp(); setPingoMood("excited", 2000);
+      saveStats(); refreshAllPingoSprites();
+      if (state.tab === "PET") renderPetTab();
     };
 
-    // --- HELPERS & ADAPTIVE LEARNING ---
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-      return a;
+    // --- NAVIGATION & 4 MAIN TABS ---
+    function setBottomNavVisible(vis) {
+      document.getElementById("bottomNav").style.display = vis ? "grid" : "none";
+      document.getElementById("mascot").style.display = (state.tab === "PET" && vis) ? "none" : "block";
     }
-    function getPool() {
-      const byTopic = state.topic === "ALL" ? WORDS : WORDS.filter(w => w.topic === state.topic);
-      const byDiff = byTopic.filter(w => w.diff === state.diff);
-      return byDiff.length >= 4 ? byDiff : byTopic;
-    }
-    function selectAdaptiveWords(pool, count) {
-      return shuffle(pool).sort((a, b) => {
-        const pa = stats.progress[a.id], pb = stats.progress[b.id];
-        return (pb ? pb.wrong * 3 - pb.ok : 1) - (pa ? pa.wrong * 3 - pa.ok : 1);
-      }).slice(0, count);
-    }
-    function recordWord(wordId, isCorrect) {
-      if (isCorrect) { playCorrectSound(); stats.streak++; stats.treats++; }
-      else { playWrongSound(); stats.streak = 0; }
-      const p = stats.progress[wordId] || { ok: 0, wrong: 0 };
-      if (isCorrect) p.ok++; else p.wrong++;
-      stats.progress[wordId] = p;
-      saveStats();
-    }
-    function calcStars(ok, total) {
-      if (total <= 0) return 0;
-      const r = ok / total;
-      return r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.4 ? 1 : 0;
-    }
-    function finishGame(starsEarned) {
-      stats.stars += starsEarned;
-      stats.games += 1;
-      stats.petXp = Math.min(100, stats.petXp + starsEarned * 12);
-      if (stats.petXp >= 100) { stats.petLv++; stats.petXp = 10; }
-      if (state.diff === "EASY" && starsEarned >= 2) stats.unlockMedium = true;
-      if (state.diff === "MEDIUM" && starsEarned >= 2) stats.unlockHard = true;
-      saveStats();
-      if (starsEarned >= 2) { playVictorySound(); launchConfetti(); setPingoMood("excited", 3500); }
-    }
-    function stopAllLoops() {
+
+    window.switchMainTab = function(tab) {
       if (timerId) { clearInterval(timerId); timerId = null; }
-      if (bubbleLoopId) { clearInterval(bubbleLoopId); bubbleLoopId = null; }
-    }
-    window.goHome = () => {
-      stopAllLoops();
-      currentScreen = "HOME"; currentWordObj = null; currentHintFn = null;
-      moveMascotTo(310, 690);
-      renderHome();
+      state.tab = tab;
+      currentScreen = tab;
+      currentWordObj = null;
+      currentHintFn = null;
+      ["HOME", "PET", "GAMES", "AWARDS"].forEach(id => {
+        const b = document.getElementById("nav-" + id);
+        if (b) b.className = "nav-item" + (id === tab ? " active" : "");
+      });
+      setBottomNavVisible(true);
+      if (tab === "HOME") renderHomeTab();
+      else if (tab === "PET") renderPetTab();
+      else if (tab === "GAMES") renderGamesTab();
+      else if (tab === "AWARDS") renderAwardsTab();
     };
-    function isUnlocked(d) {
-      return d === "EASY" || (d === "MEDIUM" && stats.unlockMedium) || (d === "HARD" && stats.unlockHard);
+
+    function renderTopHeader() {
+      return `
+        <div class="app-header">
+          <div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="openWelcome()" title="Đổi tên bé">
+            <div style="font-size:18px;font-weight:900;background:linear-gradient(90deg,#0284C7,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Kids Wonderland 🌈</div>
+          </div>
+          <div style="display:flex;gap:5px">
+            <div class="pill-badge">🔥 ${stats.streak}</div>
+            <div class="pill-badge">🍓 ${stats.treats}</div>
+            <div class="pill-badge" style="background:#FEF3C7;border-color:#FDE68A">⭐ ${stats.stars}</div>
+          </div>
+        </div>
+      `;
     }
 
-    // --- HOME SCREEN ---
-    function renderHome() {
+    // TAB 1: TRANG CHỦ (HOME DASHBOARD)
+    function renderHomeTab() {
       const vals = Object.values(stats.progress);
       const mastered = vals.filter(p => p.ok >= 2 && p.ok >= p.wrong).length;
-      const weak = vals.filter(p => p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)).length;
+      const dailyPct = Math.min(100, Math.round((stats.dailyCorrect / 5) * 100));
 
       document.getElementById("app").innerHTML = `
+        ${renderTopHeader()}
         <div class="content">
-          <!-- Top Status Pills -->
-          <div class="currency-bar">
-            <div>
-              <div style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#0284C7,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Kids Wonderland 🌈</div>
-              <div style="font-size:11.5px;color:var(--muted);font-weight:700">Học vui cùng Linh Thú Pingo</div>
-            </div>
-            <div style="display:flex;gap:6px">
-              <div class="pill-badge" title="Chuỗi trả lời đúng">🔥 ${stats.streak}</div>
-              <div class="pill-badge" title="Kẹo dâu cho Pingo ăn">🍓 ${stats.treats}</div>
-              <div class="pill-badge" style="background:#FEF3C7;border-color:#FDE68A" title="Sao thưởng">⭐ ${stats.stars}</div>
-            </div>
-          </div>
-
-          <!-- Cute Living Spirit Pet Sanctuary -->
-          <div class="pet-sanctuary">
-            <div class="pet-stage-row">
-              <div class="pet-showcase" id="homePetShowcase" onclick="petPingo()" title="Chạm xoa đầu Linh thú Pingo!"></div>
-              <div style="flex:1;min-width:0">
-                <div style="display:flex;align-items:center;justify-content:space-between">
-                  <span style="font-size:11.5px;font-weight:900;color:var(--pink-dark);background:rgba(255,255,255,0.85);padding:3px 9px;border-radius:99px">Lv.${stats.petLv} • ${getPetTitle(stats.petLv)}</span>
-                </div>
-                <div style="font-size:15px;font-weight:900;margin:6px 0 3px">Linh Thú Pingo AI 🐧</div>
-                <div style="font-size:11.5px;color:#475569;font-weight:700;margin-bottom:6px">
-                  ${weak > 0 ? `Bé có ${weak} từ cần ôn nè! Cố lên nha!` : `Xoa đầu hoặc đút 🍓 để Pingo tiến hóa nhé!`}
-                </div>
-                <div class="xp-track"><div class="xp-fill" style="width:${stats.petXp}%"></div></div>
-                <div style="font-size:10.5px;font-weight:800;color:#64748B;margin-top:3px;display:flex;justify-content:space-between">
-                  <span>Tiến hóa: ${stats.petXp}/100 EXP</span>
-                  <span>✅ Thuộc ${mastered} từ</span>
-                </div>
+          <!-- Personalized Hero Greeting -->
+          <div class="hero-banner">
+            <div style="width:84px;height:86px;flex-shrink:0;cursor:pointer" id="homeHeroPingo" onclick="switchMainTab('PET')"></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11.5px;font-weight:800;opacity:0.92">👋 Trang Chủ Học Tập</div>
+              <div style="font-size:20px;font-weight:900;margin:2px 0">Chào ${stats.kidName}! ✨</div>
+              <div style="font-size:12px;opacity:0.95;line-height:1.35">Hôm nay cùng Pingo khám phá tiếng Anh và sưu tập sao vàng nhé!</div>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <button class="btn-3d btn-yellow" style="padding:6px 12px;font-size:12px" onclick="switchMainTab('GAMES')">🎮 Chơi Ngay</button>
+                <button class="btn-3d btn-white" style="padding:6px 11px;font-size:12px" onclick="openWelcome()">✏️ Đổi tên</button>
               </div>
             </div>
-            <div class="pet-actions">
-              <button class="pet-act-btn" onclick="petPingo()">💕 Xoa đầu</button>
-              <button class="pet-act-btn" onclick="feedPingo()">🍓 Đút kẹo (${stats.treats})</button>
-              <button class="pet-act-btn" onclick="openWardrobe()">🎀 Đổi mũ</button>
-              <button class="pet-act-btn" style="background:#EFF6FF;color:var(--sky-dark)" onclick="openPingoChat()">🎤 Hỏi AI</button>
+          </div>
+
+          <!-- Daily Quest Progress & Reward Chest -->
+          <div class="quest-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+              <div style="font-weight:900;font-size:14px;color:#B45309">🎯 Nhiệm vụ ngày: Đúng 5 từ vựng</div>
+              <span style="font-size:12px;font-weight:900;color:var(--mint-dark)">${Math.min(5, stats.dailyCorrect)}/5 từ</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" style="width:${dailyPct}%"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px">
+              <span style="font-size:11.5px;color:var(--muted);font-weight:700">Phần thưởng: 🎁 +3 ⭐ & +2 🍓 cho Pingo</span>
+              ${stats.dailyCorrect >= 5 && !stats.questClaimed
+                ? `<button class="btn-3d btn-mint" style="padding:5px 11px;font-size:11.5px" onclick="claimDailyQuest()">🎁 Mở Rương!</button>`
+                : `<span style="font-size:11.5px;font-weight:800;color:${stats.questClaimed ? "var(--mint-dark)" : "#94A3B8"}">${stats.questClaimed ? "✅ Đã nhận" : "Đang thực hiện"}</span>`}
             </div>
           </div>
 
-          <!-- 1. Difficulty -->
+          <!-- Quick Start Shortcuts -->
+          <div style="font-weight:900;font-size:14.5px">⚡ Bắt đầu nhanh</div>
+          <div class="games-grid">
+            <button class="game-tile" onclick="startFlashcards()">
+              <div class="game-badge" style="background:#FCE7F3">🃏</div>
+              <div style="font-weight:900;font-size:14.5px;color:var(--pink-dark)">Thẻ Từ 3D</div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700">Lật thẻ & nghe đọc chậm/chuẩn</div>
+            </button>
+            <button class="game-tile" onclick="startBubblePop()">
+              <div class="game-badge" style="background:#F3E8FF">🎈</div>
+              <div style="font-weight:900;font-size:14.5px;color:var(--purple-dark)">Đập Bong Bóng</div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700">Nghe từ & chạm nổ bóng xà phòng</div>
+            </button>
+            <button class="game-tile" onclick="switchMainTab('PET')">
+              <div class="game-badge" style="background:#E0F2FE">🐧</div>
+              <div style="font-weight:900;font-size:14.5px;color:var(--sky-dark)">Nuôi Linh Thú</div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700">Lv.${stats.petLv} • Đút kẹo & thay mũ xinh</div>
+            </button>
+            <button class="game-tile" onclick="openPingoChat()">
+              <div class="game-badge" style="background:#FEF3C7">🎤</div>
+              <div style="font-weight:900;font-size:14.5px;color:var(--yellow-dark)">Luyện Nói AI</div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:700">Đọc tiếng Anh vào micro cùng Pingo</div>
+            </button>
+          </div>
+
+          <!-- Install on Mobile Phone Card -->
+          <div style="background:linear-gradient(135deg,#ECFDF5,#E0F2FE);border:2.5px solid #A7F3D0;border-radius:22px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div>
+              <div style="font-weight:900;font-size:13.5px;color:var(--mint-dark)">📱 Dùng trực tiếp trên Điện Thoại</div>
+              <div style="font-size:11.5px;color:#475569;font-weight:700;margin-top:2px">Quét mã QR hoặc cài App ra màn hình chính Android & iPhone (chơi cả khi tắt mạng)!</div>
+            </div>
+            <button class="btn-3d btn-mint" style="padding:8px 12px;font-size:12px;flex-shrink:0" onclick="openPhoneModal()">📲 Cài App</button>
+          </div>
+        </div>
+      `;
+      refreshAllPingoSprites();
+    }
+
+    window.claimDailyQuest = () => {
+      if (stats.dailyCorrect >= 5 && !stats.questClaimed) {
+        stats.questClaimed = true;
+        stats.stars += 3;
+        stats.treats += 2;
+        saveStats();
+        playVictorySound();
+        launchConfetti();
+        renderHomeTab();
+        showMascotBubble("🎁 Mở rương thành công! Bé nhận +3 ⭐ và +2 🍓 cho Pingo!");
+      }
+    };
+
+    // TAB 2: PHÒNG LINH THÚ PINGO (DEDICATED CUTE PET SANCTUARY)
+    function renderPetTab() {
+      document.getElementById("app").innerHTML = `
+        ${renderTopHeader()}
+        <div class="content">
+          <div class="pet-room-stage">
+            <span style="font-size:12px;font-weight:900;color:var(--pink-dark);background:#fff;padding:4px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">Lv.${stats.petLv} • ${getPetTitle(stats.petLv)}</span>
+            <div style="width:158px;height:162px;margin:10px auto 6px;cursor:pointer" id="petRoomPingo" onclick="petPingo()"></div>
+            <div style="font-size:18px;font-weight:900">Linh Thú Cánh Cụt Pingo 💖</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;margin:3px 0 10px">Chạm vào người Pingo để cù lét & nghe Pingo nói tiếng Anh nha!</div>
+            <div class="xp-track"><div class="xp-fill" style="width:${stats.petXp}%"></div></div>
+            <div style="font-size:11.5px;font-weight:800;color:#64748B;margin-top:5px">Tiến hóa: ${stats.petXp} / 100 EXP</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+              <button class="btn-3d btn-pink" style="padding:9px 6px;font-size:12.5px" onclick="petPingo()">💕 Xoa đầu</button>
+              <button class="btn-3d btn-yellow" style="padding:9px 6px;font-size:12.5px" onclick="feedPingo()">🍓 Đút kẹo (${stats.treats})</button>
+              <button class="btn-3d btn-sky" style="padding:9px 6px;font-size:12.5px" onclick="bathPingo()">🫧 Tắm mát</button>
+            </div>
+          </div>
+
+          <div style="font-weight:900;font-size:14.5px">🎀 Tủ Đồ Phụ Kiện Cute (Đổi bằng ⭐)</div>
+          <div class="hat-grid">
+            ${HATS.map(h => {
+              const owned = stats.ownedHats.includes(h.id);
+              const eq = stats.hat === h.id;
+              return `
+                <button class="hat-item ${eq ? "equipped" : ""}" onclick="selectHat('${h.id}')">
+                  <div style="font-size:28px">${h.icon}</div>
+                  <div style="margin-top:4px">${h.name}</div>
+                  <div style="margin-top:3px;font-size:11px;color:${eq ? "var(--pink-dark)" : owned ? "var(--mint-dark)" : "var(--yellow-dark)"}">
+                    ${eq ? "✅ Đang đội" : owned ? "Đội ngay" : `Mở: ⭐ ${h.cost}`}
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      refreshAllPingoSprites();
+    }
+
+    // TAB 3: KHU VƯỜN TRÒ CHƠI (GAMES HUB)
+    function renderGamesTab() {
+      document.getElementById("app").innerHTML = `
+        ${renderTopHeader()}
+        <div class="content">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-weight:900;font-size:14.5px">1. Cấp độ thử thách</span>
+            <span style="font-weight:900;font-size:14.5px">1. Chọn cấp độ</span>
             ${(!stats.unlockMedium || !stats.unlockHard) ? `<button style="background:none;border:none;color:var(--sky-dark);font-weight:800;font-size:12px;cursor:pointer" onclick="unlockAll()">Mở khóa hết 🔓</button>` : ""}
           </div>
           <div class="diff-grid">
@@ -1176,24 +1130,21 @@
             }).join("")}
           </div>
 
-          <!-- 2. Topics -->
-          <div style="font-weight:900;font-size:14.5px">2. Chủ đề yêu thích</div>
+          <div style="font-weight:900;font-size:14.5px">2. Chọn chủ đề từ vựng</div>
           <div class="topic-strip">
             ${TOPICS.map(t => `<button class="chip ${state.topic === t.id ? "active" : ""}" onclick="setTopic('${t.id}')">${t.label}</button>`).join("")}
           </div>
 
-          <!-- 3D Flashcards Banner -->
           <button class="game-tile" style="flex-direction:row;align-items:center;padding:12px 14px;background:linear-gradient(135deg,#FDF4FF,#FCE7F3);border-color:#FBCFE8;box-shadow:0 4px 0 #F9A8D4" onclick="startFlashcards()">
             <div class="game-badge" style="background:#fff">🃏</div>
             <div style="flex:1">
-              <div style="font-weight:900;font-size:15.5px;color:var(--pink-dark)">Thẻ Từ 3D Song Ngữ</div>
-              <div style="font-size:12px;color:#64748B;font-weight:700">Lật thẻ 3D • Câu ví dụ • Nghe đọc 🐢 Chậm / 🐇 Chuẩn</div>
+              <div style="font-weight:900;font-size:15px;color:var(--pink-dark)">Thẻ Từ 3D Song Ngữ</div>
+              <div style="font-size:11.5px;color:#64748B;font-weight:700">Lật thẻ 3D • Câu ví dụ • Nghe 🐢 Chậm / 🐇 Chuẩn</div>
             </div>
             <span style="font-size:18px;color:var(--pink-dark);font-weight:900">▶</span>
           </button>
 
-          <!-- 3. 4 Mini-Games Grid -->
-          <div style="font-weight:900;font-size:14.5px">3. Khu Vườn Trò Chơi (4 Game)</div>
+          <div style="font-weight:900;font-size:14.5px">3. Chọn trò chơi (4 Mini-Games)</div>
           <div class="games-grid">
             <button class="game-tile" onclick="startScramble()">
               <div class="game-badge" style="background:#E0F2FE">🔤</div>
@@ -1221,13 +1172,104 @@
       refreshAllPingoSprites();
     }
 
-    window.setDiff = d => { state.diff = d; renderHome(); };
-    window.setTopic = t => { state.topic = t; renderHome(); };
-    window.unlockAll = () => { stats.unlockMedium = true; stats.unlockHard = true; saveStats(); renderHome(); };
+    // TAB 4: BẢNG VÀNG THÀNH TÍCH (ACHIEVEMENTS & VOCAB PROGRESS)
+    function renderAwardsTab() {
+      const vals = Object.values(stats.progress);
+      const masteredList = WORDS.filter(w => { const p = stats.progress[w.id]; return p && p.ok >= 2 && p.ok >= p.wrong; });
+      const weakList = WORDS.filter(w => { const p = stats.progress[w.id]; return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)); });
+
+      const badges = [
+        { icon: "🌟", title: "Khởi Đầu Vui", unlocked: stats.games >= 1 },
+        { icon: "🔥", title: "Combo 5 Đúng", unlocked: stats.streak >= 5 },
+        { icon: "💖", title: "Bạn Thân Pingo", unlocked: stats.petLv >= 2 },
+        { icon: "📚", title: "Thuộc 5 Từ", unlocked: masteredList.length >= 5 },
+        { icon: "👑", title: "10 Sao Vàng", unlocked: stats.stars >= 10 },
+        { icon: "🎓", title: "Mở Cấp Khó", unlocked: stats.unlockHard }
+      ];
+
+      document.getElementById("app").innerHTML = `
+        ${renderTopHeader()}
+        <div class="content">
+          <div style="background:#fff;border-radius:24px;padding:15px;border:2.5px solid #FEF3C7;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px">
+            <div><div style="font-size:20px;font-weight:900;color:var(--sky-dark)">${stats.games}</div><div style="font-size:11px;color:var(--muted);font-weight:800">Ván đã chơi</div></div>
+            <div><div style="font-size:20px;font-weight:900;color:var(--mint-dark)">${masteredList.length}</div><div style="font-size:11px;color:var(--muted);font-weight:800">Từ đã thuộc</div></div>
+            <div><div style="font-size:20px;font-weight:900;color:var(--coral-dark)">${weakList.length}</div><div style="font-size:11px;color:var(--muted);font-weight:800">Từ cần ôn</div></div>
+          </div>
+
+          <div style="font-weight:900;font-size:14.5px">🏅 Bộ Sưu Tập Huy Hiệu Của ${stats.kidName}</div>
+          <div class="hat-grid">
+            ${badges.map(b => `
+              <div class="hat-item" style="opacity:${b.unlocked ? 1 : 0.45};border-color:${b.unlocked ? "#FDE68A" : "#E2E8F0"};background:${b.unlocked ? "#FFFBEB" : "#F8FAFC"}">
+                <div style="font-size:28px">${b.icon}</div>
+                <div style="margin-top:4px">${b.title}</div>
+                <div style="font-size:10.5px;margin-top:2px;color:${b.unlocked ? "var(--mint-dark)" : "var(--muted)"}">${b.unlocked ? "✅ Đã đạt" : "🔒 Chưa mở"}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          ${weakList.length > 0 ? `
+            <div style="font-weight:900;font-size:14px;color:var(--coral-dark)">🔁 Chạm để nghe lại từ cần ôn (${weakList.length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${weakList.map(w => `<button class="chip" onclick="speak('${w.en}')">${w.emoji} ${w.en} (${w.vi}) 🔊</button>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // --- GAME HELPERS ---
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function getPool() {
+      const byTopic = state.topic === "ALL" ? WORDS : WORDS.filter(w => w.topic === state.topic);
+      const byDiff = byTopic.filter(w => w.diff === state.diff);
+      return byDiff.length >= 4 ? byDiff : byTopic;
+    }
+    function selectAdaptiveWords(pool, count) {
+      return shuffle(pool).sort((a, b) => {
+        const pa = stats.progress[a.id], pb = stats.progress[b.id];
+        return (pb ? pb.wrong * 3 - pb.ok : 1) - (pa ? pa.wrong * 3 - pa.ok : 1);
+      }).slice(0, count);
+    }
+    function recordWord(wordId, isCorrect) {
+      if (isCorrect) { playCorrectSound(); stats.streak++; stats.treats++; stats.dailyCorrect++; }
+      else { playWrongSound(); stats.streak = 0; }
+      const p = stats.progress[wordId] || { ok: 0, wrong: 0 };
+      if (isCorrect) p.ok++; else p.wrong++;
+      stats.progress[wordId] = p;
+      saveStats();
+    }
+    function calcStars(ok, total) {
+      if (total <= 0) return 0;
+      const r = ok / total;
+      return r >= 0.9 ? 3 : r >= 0.7 ? 2 : r >= 0.4 ? 1 : 0;
+    }
+    function finishGame(starsEarned) {
+      stats.stars += starsEarned;
+      stats.games += 1;
+      stats.petXp = Math.min(100, stats.petXp + starsEarned * 12);
+      if (stats.petXp >= 100) { stats.petLv++; stats.petXp = 10; }
+      if (state.diff === "EASY" && starsEarned >= 2) stats.unlockMedium = true;
+      if (state.diff === "MEDIUM" && starsEarned >= 2) stats.unlockHard = true;
+      saveStats();
+      if (starsEarned >= 2) { playVictorySound(); launchConfetti(); setPingoMood("excited", 3500); }
+    }
+    function isUnlocked(d) {
+      return d === "EASY" || (d === "MEDIUM" && stats.unlockMedium) || (d === "HARD" && stats.unlockHard);
+    }
+    window.setDiff = d => { state.diff = d; renderGamesTab(); };
+    window.setTopic = t => { state.topic = t; renderGamesTab(); };
+    window.unlockAll = () => { stats.unlockMedium = true; stats.unlockHard = true; saveStats(); renderGamesTab(); };
+    window.goBackFromGame = () => { switchMainTab("GAMES"); };
 
     // --- 0. 3D FLASHCARDS ---
     window.startFlashcards = function() {
-      stopAllLoops();
+      if (timerId) clearInterval(timerId);
+      setBottomNavVisible(false);
+      document.getElementById("mascot").style.display = "block";
       currentScreen = "FLASHCARDS";
       const base = getPool();
       let weakOnly = false, idx = 0, flipped = false;
@@ -1235,11 +1277,7 @@
         const weak = base.filter(w => { const p = stats.progress[w.id]; return p && (p.wrong > p.ok || (p.wrong > 0 && p.ok < 2)); });
         return (weakOnly && weak.length) ? weak : base;
       }
-      currentHintFn = () => {
-        const w = getCards()[idx];
-        showMascotBubble(`💡 Ví dụ: "${w.exEn}" (${w.exVi})`);
-        speak(w.exEn);
-      };
+      currentHintFn = () => { const w = getCards()[idx]; showMascotBubble(`💡 Ví dụ: "${w.exEn}" (${w.exVi})`); speak(w.exEn); };
       window._fcFlip = () => { flipped = !flipped; speak(getCards()[idx].en); draw(); };
       window._fcFilter = v => { weakOnly = v; idx = 0; flipped = false; draw(); };
       window._fcMove = d => { const cs = getCards(); idx = (idx + d + cs.length) % cs.length; flipped = false; speak(cs[idx].en); draw(); };
@@ -1251,7 +1289,7 @@
         document.getElementById("app").innerHTML = `
           <div class="topbar">
             <div style="display:flex;align-items:center;gap:10px">
-              <button class="back-btn" onclick="goHome()">←</button>
+              <button class="back-btn" onclick="goBackFromGame()">←</button>
               <div><div style="font-weight:900;font-size:16px">🃏 Thẻ Từ 3D Song Ngữ</div><div style="font-size:12px;opacity:0.9">Thẻ ${idx + 1} / ${cs.length}</div></div>
             </div>
           </div>
@@ -1265,13 +1303,13 @@
             <div class="scene-3d" onclick="_fcFlip()">
               <div class="card-3d ${flipped ? "is-flipped" : ""}">
                 <div class="card-face">
-                  <div style="font-size:80px">${w.emoji}</div>
+                  <div style="font-size:78px">${w.emoji}</div>
                   <div style="font-size:32px;font-weight:900;color:var(--sky-dark);margin-top:8px">${w.en}</div>
                   <div style="font-size:18px;font-weight:800;color:var(--purple-dark);margin-top:4px">${w.ipa}</div>
-                  <div style="font-size:12px;color:var(--muted);margin-top:14px;font-weight:700">👆 Chạm để lật mặt sau xem nghĩa & câu ví dụ</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:12px;font-weight:700">👆 Chạm lật thẻ xem nghĩa & câu ví dụ</div>
                 </div>
                 <div class="card-face back">
-                  <div style="font-size:48px">${w.emoji}</div>
+                  <div style="font-size:46px">${w.emoji}</div>
                   <div style="font-size:26px;font-weight:900;color:var(--mint-dark);margin-top:6px">${w.vi}</div>
                   <div style="font-size:14px;font-weight:800;color:var(--ink);margin-top:12px">"${w.exEn}"</div>
                   <div style="font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:700">${w.exVi}</div>
@@ -1289,13 +1327,14 @@
           </div>
         `;
       }
-      speak(base[0].en);
-      draw();
+      speak(base[0].en); draw();
     };
 
     // --- 1. CANDY WORD SCRAMBLE ---
     window.startScramble = function() {
-      stopAllLoops();
+      if (timerId) clearInterval(timerId);
+      setBottomNavVisible(false);
+      document.getElementById("mascot").style.display = "block";
       currentScreen = "SCRAMBLE";
       const qs = selectAdaptiveWords(getPool(), 5);
       let idx = 0, ok = 0, sec = DIFFS[state.diff].limit, feedback = null, finished = false, timeUp = false;
@@ -1305,8 +1344,7 @@
         if (feedback !== null) return;
         const w = qs[idx], emptyIdx = slots.findIndex(s => s === null);
         if (emptyIdx >= 0) {
-          const needed = w.en[emptyIdx];
-          const t = tiles.find(x => x.c === needed && !x.used);
+          const needed = w.en[emptyIdx], t = tiles.find(x => x.c === needed && !x.used);
           if (t) {
             t.used = true; slots[emptyIdx] = t;
             playCuteChirp(); setPingoMood("excited", 1500);
@@ -1318,8 +1356,7 @@
 
       function initQ() {
         feedback = null; currentWordObj = qs[idx];
-        const w = qs[idx].en;
-        let chars = w.split("");
+        const w = qs[idx].en; let chars = w.split("");
         if (state.diff === "HARD") {
           const extra = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(c => !chars.includes(c));
           chars.push(extra[Math.floor(Math.random() * extra.length)], extra[Math.floor(Math.random() * extra.length)]);
@@ -1336,8 +1373,7 @@
       if (sec !== null) {
         timerId = setInterval(() => {
           sec--;
-          if (sec === 10) { moveMascotTo(150, 110); showMascotBubble("⏰ Cố lên bé ơi! Còn 10 giây nữa thôi!"); }
-          if (sec <= 0) { stopAllLoops(); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
+          if (sec <= 0) { clearInterval(timerId); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
           draw();
         }, 1000);
       }
@@ -1348,13 +1384,12 @@
       window._scrCheck = () => {
         const ans = slots.map(s => s ? s.c : "").join("");
         feedback = ans === qs[idx].en;
-        recordWord(qs[idx].id, feedback);
-        reactToAnswer(feedback, qs[idx]);
+        recordWord(qs[idx].id, feedback); reactToAnswer(feedback, qs[idx]);
         if (feedback) { ok++; speak(qs[idx].en); }
         draw();
         setTimeout(() => {
           if (idx + 1 < qs.length) { idx++; initQ(); }
-          else { stopAllLoops(); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
+          else { if (timerId) clearInterval(timerId); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
         }, 900);
       };
 
@@ -1363,18 +1398,18 @@
         document.getElementById("app").innerHTML = `
           <div class="topbar">
             <div style="display:flex;align-items:center;gap:10px">
-              <button class="back-btn" onclick="goHome()">←</button>
+              <button class="back-btn" onclick="goBackFromGame()">←</button>
               <div><div style="font-weight:900;font-size:16px">🔤 Ghép Từ Kẹo (${DIFFS[state.diff].short})</div><div style="font-size:12px;opacity:0.9">Câu ${idx + 1}/${qs.length} • Đúng: ${ok} • 🔥 ${stats.streak}</div></div>
             </div>
-            ${sec !== null ? `<div class="pill-badge" style="color:${sec <= 10 ? "var(--coral-dark)" : "var(--ink)"}">⏱ ${sec}s</div>` : ""}
+            ${sec !== null ? `<div class="pill-badge" style="color:var(--ink)">⏱ ${sec}s</div>` : ""}
           </div>
           <div class="content" style="justify-content:space-between">
-            <div style="background:#fff;border-radius:26px;padding:18px;text-align:center;border:2.5px solid #E0F2FE;box-shadow:0 6px 16px rgba(0,0,0,0.05)">
-              <div style="font-size:68px;line-height:1.1">${w.emoji}</div>
+            <div style="background:#fff;border-radius:26px;padding:18px;text-align:center;border:2.5px solid #E0F2FE">
+              <div style="font-size:66px;line-height:1.1">${w.emoji}</div>
               <div style="font-size:21px;font-weight:900;margin:6px 0">${w.vi}</div>
               <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
                 <button class="btn-3d btn-white" style="padding:7px 12px;font-size:12.5px" onclick="speak('${w.en}')">🔊 Nghe từ</button>
-                <button class="btn-3d btn-pink" style="padding:7px 12px;font-size:12.5px" onclick="currentHintFn()">✨ Nhờ Pingo gợi ý</button>
+                <button class="btn-3d btn-pink" style="padding:7px 12px;font-size:12.5px" onclick="triggerHint()">✨ Gợi ý 1 chữ</button>
               </div>
             </div>
             <div class="slots">${slots.map((s, si) => `<div class="slot ${s ? "filled" : ""} ${feedback === true ? "ok" : feedback === false ? "bad" : ""}" onclick="_scrUnpick(${si})">${s ? s.c : ""}</div>`).join("")}</div>
@@ -1384,16 +1419,18 @@
               <button class="btn-3d btn-mint" style="flex:2" ${!allFilled || feedback !== null ? "disabled" : ""} onclick="_scrCheck()">Kiểm tra ✨</button>
             </div>
           </div>
-          ${finished ? renderResultModal(calcStars(ok, qs.length), `Bé ghép đúng ${ok}/${qs.length} từ • Nhận +${ok} 🍓 cho Pingo!`, timeUp, "startScramble") : ""}
+          ${finished ? renderResultModal(calcStars(ok, qs.length), `Bé ghép đúng ${ok}/${qs.length} từ • +${ok} 🍓 cho Pingo!`, timeUp, "startScramble") : ""}
         `;
       }
-      window.currentHintFn = () => currentHintFn && currentHintFn();
       initQ();
     };
+    window.triggerHint = () => { if (currentHintFn) currentHintFn(); };
 
-    // --- 2. MEMORY PICTURE MATCHING ---
+    // --- 2. MEMORY MATCHING ---
     window.startMatching = function() {
-      stopAllLoops();
+      if (timerId) clearInterval(timerId);
+      setBottomNavVisible(false);
+      document.getElementById("mascot").style.display = "block";
       currentScreen = "MATCHING";
       const pairCount = state.diff === "EASY" ? 2 : state.diff === "MEDIUM" ? 6 : 8;
       const cols = state.diff === "EASY" ? 2 : state.diff === "MEDIUM" ? 3 : 4;
@@ -1405,17 +1442,12 @@
       });
       cards = shuffle(cards);
       let first = null, locked = false, moves = 0, sec = DIFFS[state.diff].limit, finished = false, timeUp = false;
-
-      currentHintFn = () => {
-        const u = cards.find(c => !c.matched);
-        if (u) { showMascotBubble(`💡 Pingo bật mí: Hãy tìm cặp của "${u.en}" nha!`); speak(u.en); }
-      };
+      currentHintFn = () => { const u = cards.find(c => !c.matched); if (u) { showMascotBubble(`💡 Hãy tìm cặp của "${u.en}" nha!`); speak(u.en); } };
 
       if (sec !== null) {
         timerId = setInterval(() => {
           sec--;
-          if (sec === 10) showMascotBubble("⏰ Còn 10 giây thôi, nhanh tay nào bé ơi!");
-          if (sec <= 0) { stopAllLoops(); timeUp = true; finished = true; finishGame(calcStars(cards.filter(c => c.matched).length / 2, pairCount)); }
+          if (sec <= 0) { clearInterval(timerId); timeUp = true; finished = true; finishGame(calcStars(cards.filter(c => c.matched).length / 2, pairCount)); }
           draw();
         }, 1000);
       }
@@ -1425,20 +1457,13 @@
         cards[i].flipped = true; beep(520, 0.05);
         if (first === null) { first = i; draw(); return; }
         moves++;
-        const a = cards[first], b = cards[i];
-        locked = true; draw();
-        const wObj = WORDS.find(x => x.id === a.wid);
-        if (wObj) currentWordObj = wObj;
+        const a = cards[first], b = cards[i]; locked = true; draw();
+        const wObj = WORDS.find(x => x.id === a.wid); if (wObj) currentWordObj = wObj;
         if (a.wid === b.wid) {
-          recordWord(a.wid, true);
-          if (wObj) reactToAnswer(true, wObj);
-          speak(a.en);
+          recordWord(a.wid, true); if (wObj) reactToAnswer(true, wObj); speak(a.en);
           setTimeout(() => {
             a.matched = b.matched = true; first = null; locked = false;
-            if (cards.every(c => c.matched)) {
-              stopAllLoops(); finished = true;
-              finishGame(moves <= pairCount + 2 ? 3 : moves <= pairCount * 2 ? 2 : 1);
-            }
+            if (cards.every(c => c.matched)) { if (timerId) clearInterval(timerId); finished = true; finishGame(moves <= pairCount + 2 ? 3 : moves <= pairCount * 2 ? 2 : 1); }
             draw();
           }, 360);
         } else {
@@ -1453,13 +1478,12 @@
         document.getElementById("app").innerHTML = `
           <div class="topbar">
             <div style="display:flex;align-items:center;gap:10px">
-              <button class="back-btn" onclick="goHome()">←</button>
+              <button class="back-btn" onclick="goBackFromGame()">←</button>
               <div><div style="font-weight:900;font-size:16px">🧩 Lật Thẻ Trí Nhớ (${DIFFS[state.diff].short})</div><div style="font-size:12px;opacity:0.9">Đã ghép: ${matchedPairs}/${pairCount} • Lượt: ${moves}</div></div>
             </div>
-            ${sec !== null ? `<div class="pill-badge">⏱ ${sec}s</div>` : ""}
+            ${sec !== null ? `<div class="pill-badge" style="color:var(--ink)">⏱ ${sec}s</div>` : ""}
           </div>
           <div class="content">
-            <div style="font-size:12.5px;color:var(--muted);text-align:center;font-weight:700">Lật 2 thẻ ngôi sao để ghép hình ảnh với từ vựng!</div>
             <div class="match-grid" style="grid-template-columns:repeat(${cols}, 1fr)">
               ${cards.map((c, i) => `
                 <button class="mem-card ${c.matched ? "matched" : c.flipped ? "flipped" : ""}" onclick="_flip(${i})">
@@ -1474,9 +1498,11 @@
       draw();
     };
 
-    // --- 3. PHONETICS IPA LAB ---
+    // --- 3. PHONETICS IPA ---
     window.startPhonetics = function() {
-      stopAllLoops();
+      if (timerId) clearInterval(timerId);
+      setBottomNavVisible(false);
+      document.getElementById("mascot").style.display = "block";
       currentScreen = "PHONETICS";
       const targets = selectAdaptiveWords(getPool(), 6);
       const optCount = state.diff === "EASY" ? 2 : 4;
@@ -1488,17 +1514,12 @@
         return { target: t, options: shuffle([t, ...dist]) };
       });
       let idx = 0, ok = 0, picked = null, sec = DIFFS[state.diff].limit, finished = false, timeUp = false;
-
-      currentHintFn = () => {
-        const q = qs[idx];
-        showMascotBubble(`💡 Pingo bật mí: Từ này nghĩa là "${q.target.vi}" ${q.target.emoji}!`);
-        speak(q.target.en, 0.6);
-      };
+      currentHintFn = () => { const q = qs[idx]; showMascotBubble(`💡 Nghĩa là "${q.target.vi}" ${q.target.emoji}!`); speak(q.target.en, 0.6); };
 
       if (sec !== null) {
         timerId = setInterval(() => {
           sec--;
-          if (sec <= 0) { stopAllLoops(); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
+          if (sec <= 0) { clearInterval(timerId); timeUp = true; finished = true; finishGame(calcStars(ok, qs.length)); }
           draw();
         }, 1000);
       }
@@ -1507,15 +1528,13 @@
         if (picked !== null) return;
         picked = id;
         const q = qs[idx], isCorrect = id === q.target.id;
-        recordWord(q.target.id, isCorrect);
-        reactToAnswer(isCorrect, q.target);
+        recordWord(q.target.id, isCorrect); reactToAnswer(isCorrect, q.target);
         if (isCorrect) ok++;
-        const opt = q.options.find(o => o.id === id);
-        if (opt) speak(opt.en);
+        const opt = q.options.find(o => o.id === id); if (opt) speak(opt.en);
         draw();
         setTimeout(() => {
           if (idx + 1 < qs.length) { idx++; picked = null; speak(qs[idx].target.en); draw(); }
-          else { stopAllLoops(); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
+          else { if (timerId) clearInterval(timerId); finished = true; finishGame(calcStars(ok, qs.length)); draw(); }
         }, 950);
       };
 
@@ -1524,15 +1543,15 @@
         document.getElementById("app").innerHTML = `
           <div class="topbar">
             <div style="display:flex;align-items:center;gap:10px">
-              <button class="back-btn" onclick="goHome()">←</button>
+              <button class="back-btn" onclick="goBackFromGame()">←</button>
               <div><div style="font-weight:900;font-size:16px">🔊 Giải Mã IPA (${DIFFS[state.diff].short})</div><div style="font-size:12px;opacity:0.9">Câu ${idx + 1}/${qs.length} • Đúng: ${ok}</div></div>
             </div>
-            ${sec !== null ? `<div class="pill-badge">⏱ ${sec}s</div>` : ""}
+            ${sec !== null ? `<div class="pill-badge" style="color:var(--ink)">⏱ ${sec}s</div>` : ""}
           </div>
           <div class="content">
             <div class="ipa-box">
-              <div style="font-size:12.5px;color:var(--muted);font-weight:800">Nghe phát âm & nhìn phiên âm quốc tế IPA:</div>
-              <div style="font-size:34px;font-weight:900;color:var(--purple-dark);margin:10px 0">${q.target.ipa}</div>
+              <div style="font-size:12px;color:var(--muted);font-weight:800">Nghe phát âm & nhìn phiên âm quốc tế IPA:</div>
+              <div style="font-size:32px;font-weight:900;color:var(--purple-dark);margin:8px 0">${q.target.ipa}</div>
               <div style="display:flex;gap:8px;justify-content:center">
                 <button class="btn-3d btn-yellow" style="padding:8px 14px;font-size:13px" onclick="speak('${q.target.en}', 0.88)">🔊 Nghe chuẩn</button>
                 <button class="btn-3d btn-purple" style="padding:8px 14px;font-size:13px" onclick="speak('${q.target.en}', 0.55)">🐢 Nghe chậm</button>
@@ -1546,7 +1565,7 @@
                     <div style="display:flex;align-items:center;gap:12px">
                       ${state.diff === "EASY" ? `<span style="font-size:28px">${o.emoji}</span>` : ""}
                       <div>
-                        <div style="font-size:19px;font-weight:900;color:var(--sky-dark)">${o.en}</div>
+                        <div style="font-size:18px;font-weight:900;color:var(--sky-dark)">${o.en}</div>
                         ${picked !== null ? `<div style="font-size:12px;color:var(--muted);font-weight:700">${o.ipa} • ${o.vi}</div>` : ""}
                       </div>
                     </div>
@@ -1559,45 +1578,31 @@
           ${finished ? renderResultModal(calcStars(ok, qs.length), `Bé giải mã đúng ${ok}/${qs.length} phiên âm IPA!`, timeUp, "startPhonetics") : ""}
         `;
       }
-      speak(qs[0].target.en);
-      draw();
+      speak(qs[0].target.en); draw();
     };
 
-    // --- 4. NEW BONUS GAME: BUBBLE POP LISTENING! ---
+    // --- 4. BUBBLE POP ---
     window.startBubblePop = function() {
-      stopAllLoops();
+      if (timerId) clearInterval(timerId);
+      setBottomNavVisible(false);
+      document.getElementById("mascot").style.display = "block";
       currentScreen = "BUBBLE";
       const rounds = selectAdaptiveWords(getPool(), 6);
       let idx = 0, ok = 0, locked = false, finished = false;
-      const BUBBLE_COLORS = [
-        "rgba(255, 182, 219, 0.82)",
-        "rgba(147, 226, 255, 0.82)",
-        "rgba(167, 243, 208, 0.85)",
-        "rgba(253, 230, 138, 0.85)",
-        "rgba(221, 214, 254, 0.85)"
-      ];
+      const BUBBLE_COLORS = ["rgba(255,182,219,0.85)", "rgba(147,226,255,0.85)", "rgba(167,243,208,0.85)", "rgba(253,230,138,0.85)", "rgba(221,214,254,0.85)"];
 
       function buildRound() {
         locked = false;
-        const target = rounds[idx];
-        currentWordObj = target;
+        const target = rounds[idx]; currentWordObj = target;
         const count = state.diff === "EASY" ? 3 : 5;
-        const distractors = shuffle(WORDS.filter(w => w.id !== target.id)).slice(0, count - 1);
-        const items = shuffle([target, ...distractors]);
-        const positions = [
-          { x: 18, y: 30 }, { x: 225, y: 35 },
-          { x: 118, y: 145 },
-          { x: 22, y: 255 }, { x: 228, y: 255 }
-        ];
-        currentHintFn = () => {
-          showMascotBubble(`💡 Chạm vào quả bóng "${target.en}" (${target.emoji} ${target.vi}) nha!`);
-          speak(target.en);
-        };
+        const items = shuffle([target, ...shuffle(WORDS.filter(w => w.id !== target.id)).slice(0, count - 1)]);
+        const positions = [{ x: 18, y: 24 }, { x: 222, y: 28 }, { x: 116, y: 132 }, { x: 20, y: 240 }, { x: 224, y: 240 }];
+        currentHintFn = () => { showMascotBubble(`💡 Chạm quả bóng "${target.en}" (${target.emoji} ${target.vi}) nha!`); speak(target.en); };
 
         document.getElementById("app").innerHTML = `
           <div class="topbar">
             <div style="display:flex;align-items:center;gap:10px">
-              <button class="back-btn" onclick="goHome()">←</button>
+              <button class="back-btn" onclick="goBackFromGame()">←</button>
               <div><div style="font-weight:900;font-size:16px">🎈 Đập Bong Bóng Từ Vựng</div><div style="font-size:12px;opacity:0.9">Vòng ${idx + 1}/${rounds.length} • Đúng: ${ok}</div></div>
             </div>
           </div>
@@ -1605,11 +1610,11 @@
             <div style="background:#fff;border-radius:22px;padding:12px 14px;border:2.5px solid #E9D5FF;display:flex;align-items:center;justify-content:space-between;gap:10px">
               <div>
                 <div style="font-size:12px;color:var(--muted);font-weight:800">Nghe & đập quả bóng có nghĩa:</div>
-                <div style="font-size:20px;font-weight:900;color:var(--purple-dark)">"${target.vi}" (${target.ipa})</div>
+                <div style="font-size:19px;font-weight:900;color:var(--purple-dark)">"${target.vi}" (${target.ipa})</div>
               </div>
               <button class="btn-3d btn-purple" style="padding:8px 12px;font-size:13px" onclick="speak('${target.en}')">🔊 Nghe</button>
             </div>
-            <div class="bubble-arena" id="bubbleArena">
+            <div class="bubble-arena">
               ${items.map((item, i) => {
                 const pos = positions[i % positions.length];
                 return `
@@ -1629,23 +1634,15 @@
       window._popBubble = id => {
         if (locked || finished) return;
         locked = true;
-        const target = rounds[idx];
-        const el = document.getElementById("bub-" + id);
-        const isCorrect = id === target.id;
-        if (el) {
-          el.style.transform = isCorrect ? "scale(1.35)" : "scale(0.8)";
-          el.style.opacity = "0";
-          if (isCorrect) spawnHearts(el.offsetLeft + 10, el.offsetTop + 130, ["🫧", "✨", "🍓", "⭐"]);
-        }
-        recordWord(target.id, isCorrect);
-        reactToAnswer(isCorrect, target);
+        const target = rounds[idx], el = document.getElementById("bub-" + id), isCorrect = id === target.id;
+        if (el) { el.style.transform = "scale(1.35)"; el.style.opacity = "0"; if (isCorrect) spawnHearts(el.offsetLeft + 20, el.offsetTop + 140, ["🫧", "✨", "🍓", "⭐"]); }
+        recordWord(target.id, isCorrect); reactToAnswer(isCorrect, target);
         if (isCorrect) { ok++; speak(target.en); }
         setTimeout(() => {
           if (idx + 1 < rounds.length) { idx++; buildRound(); }
           else { finished = true; finishGame(calcStars(ok, rounds.length)); buildRound(); }
         }, 850);
       };
-
       buildRound();
     };
 
@@ -1659,7 +1656,7 @@
             <div style="font-size:21px;font-weight:900;margin:8px 0;color:var(--pink-dark)">${title}</div>
             <div style="font-size:13.5px;color:#475569;font-weight:700;margin-bottom:16px">${text}</div>
             <div style="display:flex;gap:10px">
-              <button class="btn-3d btn-white" style="flex:1" onclick="goHome()">🏠 Trang chủ</button>
+              <button class="btn-3d btn-white" style="flex:1" onclick="switchMainTab('HOME')">🏠 Trang chủ</button>
               <button class="btn-3d btn-mint" style="flex:1" onclick="${replayFn}()">🔄 Chơi lại</button>
             </div>
           </div>
@@ -1667,29 +1664,20 @@
       `;
     }
 
-    // --- PINGO AI TUTOR CHAT & MICROPHONE VOICE STUDIO ---
+    // --- PINGO AI CHAT & MICROPHONE ---
     function updateAiModeLabel() {
       const lbl = document.getElementById("aiModeLabel");
       if (lbl) lbl.textContent = geminiKey ? "Gemini AI đã kết nối ✨" : "Gia sư nhí thông minh (Offline)";
     }
-    window.openPingoChat = () => {
-      document.getElementById("chatPanel").classList.add("open");
-      updateAiModeLabel();
-      refreshAllPingoSprites();
-      renderChat();
-    };
+    window.openPingoChat = () => { document.getElementById("chatPanel").classList.add("open"); updateAiModeLabel(); refreshAllPingoSprites(); renderChat(); };
     window.closePingoChat = () => document.getElementById("chatPanel").classList.remove("open");
-    window.toggleAiKeyBox = () => {
-      const box = document.getElementById("aiKeyBox");
-      box.style.display = box.style.display === "none" ? "block" : "none";
-      document.getElementById("geminiKeyInput").value = geminiKey;
-    };
+    window.toggleAiKeyBox = () => { const box = document.getElementById("aiKeyBox"); box.style.display = box.style.display === "none" ? "block" : "none"; document.getElementById("geminiKeyInput").value = geminiKey; };
     window.saveGeminiKey = () => {
       geminiKey = document.getElementById("geminiKeyInput").value.trim();
       try { localStorage.setItem("pingo_gemini_key", geminiKey); } catch {}
       document.getElementById("aiKeyBox").style.display = "none";
       updateAiModeLabel();
-      addChat("pingo", geminiKey ? "✨ Đã kết nối Gemini AI! Bé hỏi Pingo câu gì cũng được nha!" : "Đã chuyển về chế độ Gia sư Offline thông minh.");
+      addChat("pingo", geminiKey ? "✨ Đã kết nối Gemini AI!" : "Đã chuyển về Gia sư Offline thông minh.");
     };
     function renderChat() {
       const box = document.getElementById("chatMsgs");
@@ -1698,100 +1686,50 @@
       box.scrollTop = box.scrollHeight;
     }
     function addChat(who, text) { chatHistory.push({ who, text }); renderChat(); }
-
     function offlineAiReply(query) {
       const q = query.trim().toLowerCase();
       const matched = WORDS.find(w => q.includes(w.en.toLowerCase()) || q.includes(w.vi.toLowerCase()));
-      if (matched) {
-        speak(matched.en);
-        return `🐧 Từ ${matched.en} (${matched.ipa}) ${matched.emoji} nghĩa là "${matched.vi}". Ví dụ: "${matched.exEn}" (${matched.exVi})`;
-      }
-      if (q.includes("chào") || q.includes("hello") || q.includes("hi")) {
-        speak("Hello sweetie! Let's play and learn English!");
-        return "🐧 Hello bé yêu! Hôm nay bé muốn đút kẹo 🍓 cho Pingo hay chơi Đập Bong Bóng Từ Vựng nè?";
-      }
-      if (currentWordObj) {
-        speak(currentWordObj.en);
-        return `🐧 Từ đang học là ${currentWordObj.en} (${currentWordObj.ipa}) = "${currentWordObj.vi}" ${currentWordObj.emoji}. Ví dụ: "${currentWordObj.exEn}"`;
-      }
-      return "🐧 Bé gõ bất kỳ từ nào (vd: CAT, RABBIT, BANANA, SHEEP...) để Pingo giải thích, đọc mẫu và đặt câu ví dụ nhé!";
+      if (matched) { speak(matched.en); return `🐧 Từ ${matched.en} (${matched.ipa}) ${matched.emoji} nghĩa là "${matched.vi}". Ví dụ: "${matched.exEn}" (${matched.exVi})`; }
+      if (currentWordObj) { speak(currentWordObj.en); return `🐧 Từ đang học là ${currentWordObj.en} (${currentWordObj.ipa}) = "${currentWordObj.vi}" ${currentWordObj.emoji}. Ví dụ: "${currentWordObj.exEn}"`; }
+      return "🐧 Bé gõ từ bất kỳ (vd: CAT, RABBIT, BANANA, SHEEP...) để Pingo dịch nghĩa, đọc mẫu và đặt câu ví dụ nhé!";
     }
-
     async function askPingoAi(userText) {
       addChat("kid", userText);
       if (!geminiKey) { addChat("pingo", offlineAiReply(userText)); return; }
       addChat("pingo", "🐧 Pingo đang suy nghĩ...");
       try {
-        const ctx = currentWordObj ? `Từ hiện tại bé đang học: ${currentWordObj.en} (${currentWordObj.ipa}, nghĩa: ${currentWordObj.vi}).` : "";
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Bạn là Linh Thú Cánh Cụt Pingo siêu đáng yêu, gia sư tiếng Anh cho trẻ em Việt Nam. Xưng Pingo - gọi bé, dùng emoji dễ thương, trả lời ngắn gọn 2-3 câu. ${ctx} Bé hỏi: ${userText}` }] }]
-          })
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `Bạn là Linh Thú Cánh Cụt Pingo dễ thương dạy tiếng Anh cho bé ${stats.kidName}. Trả lời ngắn gọn 2-3 câu. Bé hỏi: ${userText}` }] }] })
         });
-        const data = await res.json();
-        chatHistory.pop();
+        const data = await res.json(); chatHistory.pop();
         addChat("pingo", data?.candidates?.[0]?.content?.parts?.[0]?.text || offlineAiReply(userText));
-      } catch {
-        chatHistory.pop();
-        addChat("pingo", offlineAiReply(userText));
-      }
+      } catch { chatHistory.pop(); addChat("pingo", offlineAiReply(userText)); }
     }
-
-    window.sendChat = () => {
-      const inp = document.getElementById("chatInput"), val = inp.value.trim();
-      if (!val) return;
-      inp.value = "";
-      askPingoAi(val);
-    };
-
+    window.sendChat = () => { const inp = document.getElementById("chatInput"), val = inp.value.trim(); if (!val) return; inp.value = ""; askPingoAi(val); };
     window.quickAsk = type => {
-      if (type === "hint") {
-        if (currentHintFn) { currentHintFn(); addChat("pingo", "💡 Pingo vừa giúp bé gợi ý ngay trên màn hình game đó!"); }
-        else addChat("pingo", "🐧 Bé hãy vào 1 trong 4 trò chơi để Pingo gợi ý trực tiếp nha!");
-      } else if (type === "explain") {
-        const w = currentWordObj || WORDS[Math.floor(Math.random() * WORDS.length)];
-        speak(w.en);
-        addChat("pingo", `📖 "${w.en}" ${w.emoji} phiên âm là ${w.ipa}, nghĩa là "${w.vi}".`);
-      } else if (type === "example") {
-        const w = currentWordObj || WORDS[0];
-        speak(w.exEn);
-        addChat("pingo", `📝 Câu ví dụ: "${w.exEn}" (${w.exVi})`);
-      }
+      if (type === "hint") { if (currentHintFn) { currentHintFn(); addChat("pingo", "💡 Pingo vừa gợi ý trên màn hình game cho bé đó!"); } else addChat("pingo", "🐧 Bé vào mục Trò chơi để Pingo gợi ý nha!"); }
+      else if (type === "explain") { const w = currentWordObj || WORDS[Math.floor(Math.random() * WORDS.length)]; speak(w.en); addChat("pingo", `📖 "${w.en}" ${w.emoji} (${w.ipa}) nghĩa là "${w.vi}".`); }
+      else if (type === "example") { const w = currentWordObj || WORDS[0]; speak(w.exEn); addChat("pingo", `📝 "${w.exEn}" (${w.exVi})`); }
     };
-
     window.startVoiceCheck = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        addChat("pingo", "🎤 Trình duyệt này chưa bật nhận diện giọng nói. Bé mở trên Chrome hoặc Edge để đọc vào micro nhé!");
-        return;
-      }
-      const rec = new SR();
-      rec.lang = "en-US";
-      rec.interimResults = false;
+      if (!SR) { addChat("pingo", "🎤 Mở trên Chrome/Edge/Safari để dùng micro tập nói nhé!"); return; }
+      const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
       const targetWord = currentWordObj ? currentWordObj.en : "APPLE";
-      addChat("pingo", `🎤 Pingo đang vểnh tai nghe... Bé hãy đọc to từ "${targetWord}" nhé!`);
+      addChat("pingo", `🎤 Pingo đang nghe... Bé đọc to từ "${targetWord}" đi!`);
       rec.onresult = e => {
         const spoken = (e.results[0][0].transcript || "").trim().toUpperCase();
         addChat("kid", `🗣️ "${spoken}"`);
-        if (spoken.includes(targetWord)) {
-          playVictorySound();
-          stats.treats++; saveStats();
-          setPingoMood("excited", 2500);
-          addChat("pingo", `🌟 Đỉnh quá! Bé phát âm chuẩn từ "${targetWord}" rồi! Pingo thưởng bé +1 🍓!`);
-        } else {
-          playWrongSound();
-          speak(targetWord, 0.7);
-          addChat("pingo", `🐧 Pingo nghe được "${spoken}". Bé nghe Pingo đọc chậm từ "${targetWord}" rồi thử lại nha!`);
-        }
+        if (spoken.includes(targetWord)) { playVictorySound(); stats.treats++; saveStats(); setPingoMood("excited", 2500); addChat("pingo", `🌟 Chuẩn quá! Bé đọc đúng từ "${targetWord}" rồi! +1 🍓!`); }
+        else { playWrongSound(); speak(targetWord, 0.7); addChat("pingo", `🐧 Pingo nghe được "${spoken}". Nghe Pingo đọc chậm từ "${targetWord}" rồi thử lại nha!`); }
       };
-      rec.onerror = () => addChat("pingo", "🎤 Pingo chưa nghe rõ, bé bấm nút 🎤 đọc to lại nha!");
+      rec.onerror = () => addChat("pingo", "🎤 Pingo chưa nghe rõ, bé bấm 🎤 nói lại nha!");
       rec.start();
     };
 
     window.speak = speak;
-    renderHome();
+    switchMainTab("HOME");
   </script>
 </body>
 </html>

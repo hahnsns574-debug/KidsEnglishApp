@@ -1,0 +1,19 @@
+{
+  "name": "Kids Wonderland • Học Tiếng Anh Cùng Pingo AI",
+  "short_name": "Kids English",
+  "description": "Ứng dụng học tiếng Anh qua trò chơi cho trẻ em cùng Linh Thú Cánh Cụt Pingo AI",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFDF7",
+  "theme_color": "#38BDF8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

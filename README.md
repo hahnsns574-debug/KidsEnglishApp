@@ -1,31 +1,24 @@
-# Kids English Fun 🎈 — Ứng dụng hỗ trợ học tiếng Anh cho trẻ em (kèm Pingo AI 🐧)
+# 🌈 Kids Wonderland — App Học Tiếng Anh Cho Bé & Linh Thú Pingo AI 🐧
 
-Dự án bao gồm:
-1. **Ứng dụng Android gốc (`app/`)**: Lập trình bằng **Kotlin + Jetpack Compose (Material 3)** theo kiến trúc tách lớp (`model`, `data`, `domain`, `audio`, `ui`).
-2. **Bản Web tương tác (`web-demo/`)**: Chạy trực tiếp trên trình duyệt máy tính / điện thoại hoặc triển khai tự động lên **GitHub Pages**.
+> ### 🚀 MỞ GIAO DIỆN TRANG CHỦ & DÙNG NGAY TRÊN ĐIỆN THOẠI / MÁY TÍNH:
+> - 🌐 **Link mở App trực tiếp (Trang chủ + 4 Tab + Linh thú Pingo):** [**👉 BẤM VÀO ĐÂY ĐỂ MỞ APP (hahnsns574-debug.github.io/KidsEnglishApp)**](https://hahnsns574-debug.github.io/KidsEnglishApp/)
+> - 📦 **Tải file cài đặt `.APK` cho điện thoại Android:** [**👉 Tải KidsWonderland-Android.apk tại GitHub Releases**](https://github.com/hahnsns574-debug/KidsEnglishApp/releases)
 
----
+### 📱 Quét mã QR bằng Camera Điện Thoại (iPhone & Android)
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fhahnsns574-debug.github.io%2FKidsEnglishApp%2F" width="170" alt="QR Mở App Kids Wonderland" />
 
-## Tính năng nổi bật
-- **Linh vật Pingo AI 🐧 (Gia sư nhí di động)**:
-  - Tự động di chuyển trên màn hình, bay đến cổ vũ khi bé làm đúng, nhắc phiên âm IPA khi sai hoặc sắp hết giờ, đồng thời hỗ trợ kéo thả tự do.
-  - Khung **Chat hỏi đáp thông minh** (giải nghĩa từ, phát âm, câu ví dụ, gợi ý theo màn chơi) hoạt động cả **Offline** và kết nối **Gemini API**.
-  - **Luyện phát âm qua Micro (`🎤 Tập nói`)**: Nghe giọng đọc tiếng Anh của bé và chấm điểm/nhận xét trực tiếp.
-- **Chế độ Học thẻ từ (Flashcards)**: Lật thẻ 2 mặt, phát âm chuẩn Mỹ (`en-US`), lọc riêng danh sách **Từ hay sai**.
-- **3 Mini-game theo 3 cấp độ (Dễ → Trung bình → Khó)**:
-  1. **Ghép từ (Word Scramble)**: Thuật toán xáo trộn *Fisher-Yates*, gợi ý chữ đầu ở mức Dễ, thêm chữ nhiễu & đếm ngược 60s ở mức Khó.
-  2. **Ghép hình (Picture Matching)**: Lật thẻ ghép cặp hình ảnh – từ vựng trên lưới `2×2`, `3×4`, `4×4`.
-  3. **Xác định phiên âm (Phonetics Quiz)**: Đọc ký hiệu IPA & nghe phát âm để chọn từ đúng, ưu tiên cặp âm gần giống (*minimal pairs* như `sheep` `/ʃiːp/` vs `ship` `/ʃɪp/`) ở mức Khó.
-- **Học thích ứng (Adaptive Learning)**: Tự động tăng tần suất xuất hiện của những từ bé trả lời sai và mở khóa cấp độ tiếp theo khi đạt $\ge 70\%$ ($\ge 2$ sao).
+- **Trên Android (Chrome):** Quét mã QR → bấm **📲 Cài App** trên Trang chủ (hoặc tải file `.APK` ở trên).
+- **Trên iPhone / iPad (Safari):** Quét mã QR → bấm nút **Chia sẻ (⬆️) → Thêm vào Màn hình chính** để dùng tràn màn hình như App AppStore (hỗ trợ chơi cả khi tắt mạng).
 
 ---
 
-## Cách chạy dự án
-
-### 1. Chạy ứng dụng Android
-1. Mở **Android Studio** → **Open** → chọn thư mục `KidsEnglishApp`.
-2. Đợi Gradle đồng bộ (JDK 17, Android SDK 35) và bấm **Run ▶**.
-
-### 2. Chạy bản Web hoặc đưa lên GitHub Pages
-- **Chạy ngay trên máy**: Mở `web-demo/index.html` bằng Chrome hoặc Edge.
-- **Triển khai GitHub Pages tự động**: Dự án đã có sẵn `.github/workflows/pages.yml`. Sau khi đẩy code lên GitHub, vào **Settings → Pages → Build and deployment → Source: GitHub Actions** để nhận đường dẫn web online miễn phí.
+## ✨ Giao diện 4 Tab chuẩn App Di Động
+1. **🏠 Trang chủ:** Chào tên bé, theo dõi Chuỗi đúng `🔥`, Kẹo dâu `🍓`, Sao vàng `⭐`, Nhiệm vụ hàng ngày mở rương quà `🎁`, lối tắt học nhanh và nút cài App lên điện thoại.
+2. **🐧 Linh thú Pingo Chibi:** Linh thú cánh cụt hoạt hình chớp mắt long lanh, vẫy cánh, xoa đầu thả tim `💕`, đút kẹo dâu tiến hóa `🍓`, tắm bong bóng `🫧` và tủ đồ thay 6 mũ xinh (`🎀`, `👑`, `🍓`, `🎓`, `🌟`).
+3. **🎮 Trò chơi (3 cấp độ Dễ → Vừa → Khó, 8 chủ đề):**
+   - **🃏 Thẻ Từ 3D Song Ngữ** (lật thẻ 3D, câu ví dụ, nghe `🐇 Đọc chuẩn` & `🐢 Đọc chậm`)
+   - **🔤 Ghép Từ Kẹo** (Fisher-Yates shuffle + Pingo tặng chữ cái gợi ý)
+   - **🧩 Lật Thẻ Trí Nhớ** (ghép cặp hình ảnh – từ vựng)
+   - **🔊 Giải Mã Phiên Âm IPA** (luyện nghe & phân biệt cặp âm gần giống *minimal pairs*)
+   - **🎈 Đập Bong Bóng Từ Vựng** (nghe phát âm & chạm nổ bóng xà phòng)
+4. **🏆 Thành tích & Gia sư AI `🎤`:** Sưu tập 6 huy hiệu danh dự, ôn tập từ hay sai theo thuật toán *Adaptive Learning* và luyện phát âm qua Micro cùng Pingo AI.
