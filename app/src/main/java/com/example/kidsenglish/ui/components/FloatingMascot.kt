@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import com.example.kidsenglish.R
 import com.example.kidsenglish.data.VocabularyRepository
 import com.example.kidsenglish.domain.PingoAiTutor
+import com.example.kidsenglish.model.PetHat
 import com.example.kidsenglish.ui.theme.DeepBlue
 import com.example.kidsenglish.ui.theme.SkyBlue
 import com.example.kidsenglish.ui.theme.WarmOrange
@@ -85,6 +86,8 @@ private data class ChatMsg(val isPingo: Boolean, val text: String)
 fun FloatingMascotOverlay(
     hintMessage: String,
     reactionTrigger: Int,
+    selectedHat: PetHat = PetHat.BOW,
+    petLevel: Int = 1,
     onTapMascot: () -> Unit,
     onSpeak: (String) -> Unit
 ) {
@@ -268,25 +271,21 @@ fun FloatingMascotOverlay(
                 }
             }
 
-            Surface(
-                shape = CircleShape,
-                shadowElevation = 8.dp,
-                border = BorderStroke(3.dp, Color.White),
+            Box(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(78.dp)
                     .clickable {
                         showBubble = true
                         showChatDialog = true
                         onTapMascot()
-                    }
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.penguin_mascot),
-                    contentDescription = "Pingo AI Mascot",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape)
+                ChibiPingoAvatar(
+                    hat = selectedHat,
+                    petLevel = petLevel,
+                    size = 76.dp,
+                    isExcited = showBubble
                 )
             }
         }

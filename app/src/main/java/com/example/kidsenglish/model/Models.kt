@@ -6,27 +6,27 @@ enum class DifficultyLevel(
     val timeLimitSeconds: Int?
 ) {
     EASY(
-        labelVi = "Dễ",
-        descriptionVi = "Từ ngắn, có gợi ý, không giới hạn thời gian",
+        labelVi = "🌱 Dễ",
+        descriptionVi = "Từ ngắn, có gợi ý chữ đầu, thong thả học vui",
         timeLimitSeconds = null
     ),
     MEDIUM(
-        labelVi = "Trung bình",
-        descriptionVi = "Từ vừa, nhiều lựa chọn hơn",
+        labelVi = "🌟 Vừa",
+        descriptionVi = "Từ 5–6 chữ, thử thách trí nhớ & phản xạ",
         timeLimitSeconds = null
     ),
     HARD(
-        labelVi = "Khó",
-        descriptionVi = "Từ dài/âm gần giống, có chữ nhiễu & đếm ngược",
+        labelVi = "👑 Khó",
+        descriptionVi = "Từ dài/âm gần giống, có chữ nhiễu & đếm ngược 60s",
         timeLimitSeconds = 60
     )
 }
 
 enum class Topic(val labelVi: String, val emoji: String) {
-    ALL("Tất cả", "🌟"),
-    ANIMALS("Động vật", "🐾"),
-    FRUITS("Hoa quả", "🍎"),
-    COLORS("Màu sắc", "🎨"),
+    ALL("Tất cả", "🌈"),
+    ANIMALS("Thú cưng", "🐾"),
+    FRUITS("Trái cây", "🍓"),
+    COLORS("Sắc màu", "🎨"),
     OBJECTS("Đồ vật", "🎒"),
     FAMILY("Gia đình", "👨‍👩‍👧"),
     NUMBERS("Số đếm", "🔢"),
@@ -35,20 +35,34 @@ enum class Topic(val labelVi: String, val emoji: String) {
 
 enum class GameType(val titleVi: String, val subtitleVi: String, val emoji: String) {
     WORD_SCRAMBLE(
-        titleVi = "Ghép từ",
-        subtitleVi = "Sắp xếp chữ cái tạo thành từ đúng",
+        titleVi = "Ghép Từ Kẹo",
+        subtitleVi = "Xếp viên kẹo chữ cái tạo từ đúng",
         emoji = "🔤"
     ),
     PICTURE_MATCHING(
-        titleVi = "Ghép hình",
-        subtitleVi = "Lật thẻ ghép cặp hình ảnh và từ vựng",
+        titleVi = "Lật Thẻ Trí Nhớ",
+        subtitleVi = "Lật thẻ ngôi sao ghép hình và từ",
         emoji = "🧩"
     ),
     PHONETICS_QUIZ(
-        titleVi = "Xác định phiên âm",
-        subtitleVi = "Nghe phát âm & đọc IPA để chọn từ đúng",
+        titleVi = "Giải Mã IPA",
+        subtitleVi = "Nghe phát âm & đọc IPA chọn từ",
         emoji = "🔊"
+    ),
+    BUBBLE_POP(
+        titleVi = "Đập Bong Bóng",
+        subtitleVi = "Nghe Pingo đọc & chạm nổ bóng bay!",
+        emoji = "🎈"
     )
+}
+
+enum class PetHat(val labelVi: String, val icon: String, val costStars: Int) {
+    BOW("Nơ Hồng Xinh", "🎀", 0),
+    SNOW("Tóc Chỏm Tuyết", "❄️", 0),
+    CROWN("Vương Miện Vàng", "👑", 3),
+    BERRY("Mũ Dâu Ngọt", "🍓", 5),
+    GRAD("Mũ Bác Học", "🎓", 8),
+    HALO("Sao Thiên Thần", "🌟", 12)
 }
 
 data class WordItem(
@@ -72,8 +86,14 @@ data class WordProgress(
 }
 
 data class UserStats(
-    val totalStars: Int = 0,
+    val totalStars: Int = 2,
     val gamesPlayed: Int = 0,
+    val streak: Int = 0,
+    val treats: Int = 3,
+    val petXp: Int = 20,
+    val petLevel: Int = 1,
+    val selectedHat: PetHat = PetHat.BOW,
+    val ownedHats: Set<PetHat> = setOf(PetHat.BOW, PetHat.SNOW),
     val unlockedMedium: Boolean = false,
     val unlockedHard: Boolean = false,
     val wordProgress: Map<String, WordProgress> = emptyMap()
@@ -83,6 +103,13 @@ data class UserStats(
         DifficultyLevel.MEDIUM -> unlockedMedium
         DifficultyLevel.HARD -> unlockedHard
     }
+
+    val petTitleVi: String
+        get() = when {
+            petLevel >= 3 -> "👑 Hoàng Tử Băng Giá"
+            petLevel == 2 -> "✨ Linh Thú Sao Băng"
+            else -> "🐣 Cánh Cụt Bé Bỏng"
+        }
 
     val masteredWordsCount: Int
         get() = wordProgress.values.count { it.correctCount >= 2 && it.correctCount >= it.wrongCount }

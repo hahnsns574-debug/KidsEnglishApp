@@ -22,6 +22,7 @@ import com.example.kidsenglish.model.DifficultyLevel
 import com.example.kidsenglish.model.GameType
 import com.example.kidsenglish.model.Topic
 import com.example.kidsenglish.ui.components.FloatingMascotOverlay
+import com.example.kidsenglish.ui.screens.BubblePopScreen
 import com.example.kidsenglish.ui.screens.FlashcardsScreen
 import com.example.kidsenglish.ui.screens.HomeScreen
 import com.example.kidsenglish.ui.screens.PhoneticsQuizScreen
@@ -52,10 +53,10 @@ class MainActivity : ComponentActivity() {
                 val recordWord: (String, Boolean) -> Unit = { wordId, isCorrect ->
                     if (isCorrect) {
                         soundEffects.playCorrect()
-                        reactionMessage = "🎉 Tuyệt vời! Bé giỏi quá!"
+                        reactionMessage = "🎉 Tuyệt đỉnh! Bé nhận +1 🍓 cho Pingo!"
                     } else {
                         soundEffects.playWrong()
-                        reactionMessage = "🐧 Không sao đâu! Bé thử lại hoặc hỏi Pingo nhé!"
+                        reactionMessage = "🐧 Cố lên bé yêu! Chạm vào Pingo để hỏi bài nhé!"
                     }
                     reactionTrigger++
                     userStats = progressManager.recordWordResult(wordId, isCorrect)
@@ -69,88 +70,112 @@ class MainActivity : ComponentActivity() {
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route ?: "home"
                 val mascotHint = when (currentRoute) {
-                    "word_scramble" -> "💡 Kéo Pingo đi chơi hoặc bấm Nghe phát âm để ghép từ nhé!"
-                    "picture_matching" -> "💡 Lật 2 thẻ giống nhau! Pingo sẽ đọc to từ khi bé ghép đúng!"
-                    "phonetics_quiz" -> "💡 Nghe thật kỹ phát âm và nhìn ký hiệu IPA nhé!"
+                    "word_scramble" -> "💡 Xếp các viên kẹo chữ cái để nhận 🍓 cho Pingo nhé!"
+                    "picture_matching" -> "💡 Lật 2 thẻ ngôi sao khớp nhau nha!"
+                    "phonetics_quiz" -> "💡 Nghe kỹ phát âm và nhìn ký hiệu IPA nhé!"
+                    "bubble_pop" -> "💡 Nghe Pingo đọc và chạm nổ quả bóng đúng nghĩa nhé!"
                     "flashcards" -> "💡 Chạm vào thẻ để lật xem nghĩa tiếng Việt nha!"
-                    else -> "🐧 Kéo Pingo đi khắp màn hình hoặc chọn một trò chơi nhé!"
+                    else -> "🐧 Xoa đầu hoặc đút 🍓 để Linh Thú Pingo tiến hóa nhé!"
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     NavHost(navController = navController, startDestination = "home") {
-                    composable("home") {
-                        HomeScreen(
-                            stats = userStats,
-                            selectedDifficulty = selectedDifficulty,
-                            selectedTopic = selectedTopic,
-                            onSelectDifficulty = { selectedDifficulty = it },
-                            onSelectTopic = { selectedTopic = it },
-                            onUnlockAll = { userStats = progressManager.unlockAllLevels() },
-                            onOpenFlashcards = { navController.navigate("flashcards") },
-                            onSpeakGreeting = { ttsManager.speak(it) },
-                            onStartGame = { gameType ->
-                                val route = when (gameType) {
-                                    GameType.WORD_SCRAMBLE -> "word_scramble"
-                                    GameType.PICTURE_MATCHING -> "picture_matching"
-                                    GameType.PHONETICS_QUIZ -> "phonetics_quiz"
+                        composable("home") {
+                            HomeScreen(
+                                stats = userStats,
+                                selectedDifficulty = selectedDifficulty,
+                                selectedTopic = selectedTopic,
+                                onSelectDifficulty = { selectedDifficulty = it },
+                                onSelectTopic = { selectedTopic = it },
+                                onUnlockAll = { userStats = progressManager.unlockAllLevels() },
+                                onFeedPet = {
+                                    soundEffects.playCorrect()
+                                    userStats = progressManager.feedPet()
+                                },
+                                onSelectHat = { hat ->
+                                    soundEffects.playCorrect()
+                                    userStats = progressManager.selectOrBuyHat(hat)
+                                },
+                                onOpenFlashcards = { navController.navigate("flashcards") },
+                                onSpeakGreeting = { ttsManager.speak(it) },
+                                onStartGame = { gameType ->
+                                    val route = when (gameType) {
+                                        GameType.WORD_SCRAMBLE -> "word_scramble"
+                                        GameType.PICTURE_MATCHING -> "picture_matching"
+                                        GameType.PHONETICS_QUIZ -> "phonetics_quiz"
+                                        GameType.BUBBLE_POP -> "bubble_pop"
+                                    }
+                                    navController.navigate(route)
                                 }
-                                navController.navigate(route)
-                            }
-                        )
-                    }
+                            )
+                        }
 
-                    composable("flashcards") {
-                        FlashcardsScreen(
-                            difficulty = selectedDifficulty,
-                            topic = selectedTopic,
-                            wordProgress = userStats.wordProgress,
-                            onSpeak = { ttsManager.speak(it) },
-                            onBack = { navController.popBackStack() }
-                        )
-                    }
+                        composable("flashcards") {
+                            FlashcardsScreen(
+                                difficulty = selectedDifficulty,
+                                topic = selectedTopic,
+                                wordProgress = userStats.wordProgress,
+                                onSpeak = { ttsManager.speak(it) },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
 
-                    composable("word_scramble") {
-                        WordScrambleScreen(
-                            difficulty = selectedDifficulty,
-                            topic = selectedTopic,
-                            wordProgress = userStats.wordProgress,
-                            onSpeak = { ttsManager.speak(it) },
-                            onWordResult = recordWord,
-                            onFinishStars = finishGame,
-                            onBack = { navController.popBackStack() }
-                        )
-                    }
+                        composable("word_scramble") {
+                            WordScrambleScreen(
+                                difficulty = selectedDifficulty,
+                                topic = selectedTopic,
+                                wordProgress = userStats.wordProgress,
+                                onSpeak = { ttsManager.speak(it) },
+                                onWordResult = recordWord,
+                                onFinishStars = finishGame,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
 
-                    composable("picture_matching") {
-                        PictureMatchingScreen(
-                            difficulty = selectedDifficulty,
-                            topic = selectedTopic,
-                            onSpeak = { ttsManager.speak(it) },
-                            onWordResult = recordWord,
-                            onFinishStars = finishGame,
-                            onBack = { navController.popBackStack() }
-                        )
-                    }
+                        composable("picture_matching") {
+                            PictureMatchingScreen(
+                                difficulty = selectedDifficulty,
+                                topic = selectedTopic,
+                                onSpeak = { ttsManager.speak(it) },
+                                onWordResult = recordWord,
+                                onFinishStars = finishGame,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
 
-                    composable("phonetics_quiz") {
-                        PhoneticsQuizScreen(
-                            difficulty = selectedDifficulty,
-                            topic = selectedTopic,
-                            wordProgress = userStats.wordProgress,
-                            onSpeak = { ttsManager.speak(it) },
-                            onWordResult = recordWord,
-                            onFinishStars = finishGame,
-                            onBack = { navController.popBackStack() }
-                        )
+                        composable("phonetics_quiz") {
+                            PhoneticsQuizScreen(
+                                difficulty = selectedDifficulty,
+                                topic = selectedTopic,
+                                wordProgress = userStats.wordProgress,
+                                onSpeak = { ttsManager.speak(it) },
+                                onWordResult = recordWord,
+                                onFinishStars = finishGame,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable("bubble_pop") {
+                            BubblePopScreen(
+                                difficulty = selectedDifficulty,
+                                topic = selectedTopic,
+                                wordProgress = userStats.wordProgress,
+                                onSpeak = { ttsManager.speak(it) },
+                                onWordResult = recordWord,
+                                onFinishStars = finishGame,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
                     }
-                }
 
                     FloatingMascotOverlay(
                         hintMessage = reactionMessage.ifBlank { mascotHint },
                         reactionTrigger = reactionTrigger,
+                        selectedHat = userStats.selectedHat,
+                        petLevel = userStats.petLevel,
                         onTapMascot = {
                             soundEffects.playCorrect()
-                            ttsManager.speak("You can do it! Keep going!")
+                            ttsManager.speak("Let's play and shine together!")
                         },
                         onSpeak = { ttsManager.speak(it) }
                     )
