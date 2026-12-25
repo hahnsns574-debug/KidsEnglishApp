@@ -42,11 +42,11 @@ const KW_WORDS = [
 ];
 if (typeof kwMergePdfVocabInto === "function") kwMergePdfVocabInto(KW_WORDS);
 
-// 5 Selectable Storybook Companion Pets ("Đổi linh thú")
+// 5 Selectable Hand-Inked Storybook Companion Pets ("Đổi linh thú")
 const KW_PETS = [
+  { id: "rabbit", name: "Thỏ trắng Mochi", foodName: "cà rốt", desc: "Nhẹ nhàng, nhớ thẻ hình rất siêu", greet: "Hop hop! Let's practice English together!" },
   { id: "penguin", name: "Cánh cụt Pingo", foodName: "cá thưởng", desc: "Chăm chỉ, thích đọc phiên âm chuẩn", greet: "Hello! I am Pingo the penguin!" },
   { id: "fox", name: "Cáo nhỏ Foxy", foodName: "quả mọng", desc: "Nhanh nhẹn, giỏi ghép từ vựng", greet: "Hi there! Foxy is ready to learn!" },
-  { id: "rabbit", name: "Thỏ trắng Mochi", foodName: "cà rốt", desc: "Nhẹ nhàng, nhớ thẻ hình rất siêu", greet: "Hop hop! Let's practice English!" },
   { id: "cat", name: "Mèo vàng Leo", foodName: "bánh cá", desc: "Tinh mắt, thích quét ảnh tìm đồ vật", greet: "Meow! Let's explore new words!" },
   { id: "owl", name: "Cú mèo Ollie", foodName: "hạt dẻ", desc: "Thông thái, chuyên giải thích câu ví dụ", greet: "Hoot hoot! Let's read together!" }
 ];
@@ -65,9 +65,9 @@ const KW_STORAGE_KEY = "pingo_english_clean_v2";
 function kwLoadStats() {
   const def = {
     kidName: "Minh",
-    petType: "penguin",
+    petType: "rabbit",
     stars: 4, games: 0, streak: 0, treats: 3, dailyCorrect: 0, questClaimed: false,
-    petXp: 25, petLv: 1, hat: "scarf", ownedHats: ["scarf", "none"],
+    petXp: 25, petLv: 1, hat: "none", ownedHats: ["none", "scarf"],
     scannedWords: [],
     unlockMedium: false, unlockHard: false, progress: {},
     communityBoard: [
@@ -110,197 +110,204 @@ function kwGetPetStage(lv) {
   return `Cấp ${lv} • ${pet.name}`;
 }
 
-// Clean Storybook Multi-Species Companion SVG Builder (Penguin, Fox, Rabbit, Cat, Owl)
+// Hand-Inked Cozy Storybook Companion SVG Builder (Matches Quiet-Place Picture-Book Style)
 function kwBuildPetSvg(petType, hatId, mood) {
+  const INK = "#423E3A";
+  const CREAM = "#FCFBF7";
+  const outfitColor = (petType === "fox" || petType === "cat" || petType === "owl") ? "#6C8C82" : "#DF8365";
+  const outfitShade = (petType === "fox" || petType === "cat" || petType === "owl") ? "#58766D" : "#C96D51";
+  const pawFill = petType === "penguin" ? "#526D7A" : petType === "fox" ? "#D9825B" : petType === "cat" ? "#E8C68A" : petType === "owl" ? "#9A826F" : CREAM;
+
   let accSvg = "";
   if (hatId === "scarf") {
+    const sc = outfitColor === "#DF8365" ? "#5B8C7D" : "#DF8365";
     accSvg = `
-      <path d="M35,72 Q60,80 85,72" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
-      <rect x="65" y="72" width="9" height="16" rx="4" fill="#EF4444"/>
-      <line x1="66" y1="84" x2="73" y2="84" stroke="#FCA5A5" stroke-width="2"/>
+      <path d="M40,74 Q60,82 80,74" fill="none" stroke="${sc}" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M40,74 Q60,82 80,74" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+      <rect x="65" y="75" width="8.5" height="15" rx="3.5" fill="${sc}" stroke="${INK}" stroke-width="2"/>
     `;
   } else if (hatId === "beanie") {
     accSvg = `
-      <path d="M35,31 C37,14 83,14 85,31 Z" fill="#F59E0B"/>
-      <rect x="33" y="28" width="54" height="6.5" rx="3.2" fill="#D97706"/>
-      <circle cx="60" cy="14" r="5.5" fill="#FDE68A"/>
+      <path d="M38,37 C40,21 80,21 82,37 Z" fill="#D99B52" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="36" y="34" width="48" height="6" rx="3" fill="#C4853C" stroke="${INK}" stroke-width="2"/>
+      <circle cx="60" cy="20" r="4.8" fill="#FBF1E3" stroke="${INK}" stroke-width="2"/>
     `;
   } else if (hatId === "glasses") {
     accSvg = `
-      <circle cx="44" cy="51" r="10.5" fill="none" stroke="#334155" stroke-width="2.2"/>
-      <circle cx="76" cy="51" r="10.5" fill="none" stroke="#334155" stroke-width="2.2"/>
-      <line x1="54.5" y1="51" x2="65.5" y2="51" stroke="#334155" stroke-width="2.2"/>
+      <circle cx="47" cy="55" r="7.5" fill="rgba(255,255,255,0.22)" stroke="${INK}" stroke-width="2"/>
+      <circle cx="73" cy="55" r="7.5" fill="rgba(255,255,255,0.22)" stroke="${INK}" stroke-width="2"/>
+      <line x1="54.5" y1="55" x2="65.5" y2="55" stroke="${INK}" stroke-width="2"/>
     `;
   } else if (hatId === "beret") {
     accSvg = `
-      <ellipse cx="62" cy="23" rx="23" ry="8.5" transform="rotate(-8 62 23)" fill="#0EA5E9"/>
-      <rect x="59" y="12" width="4" height="5" rx="2" fill="#0284C7"/>
+      <ellipse cx="62" cy="31" rx="20" ry="7.5" transform="rotate(-7 62 31)" fill="#6C8C82" stroke="${INK}" stroke-width="2.2"/>
+      <line x1="60" y1="21" x2="61" y2="25" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
     `;
   } else if (hatId === "grad") {
     accSvg = `
-      <polygon points="60,11 34,19 60,27 86,19" fill="#1E293B"/>
-      <rect x="46" y="22" width="28" height="6.5" rx="3" fill="#334155"/>
-      <line x1="81" y1="20" x2="84" y2="30" stroke="#F59E0B" stroke-width="2"/>
-      <circle cx="84" cy="31" r="2.4" fill="#F59E0B"/>
+      <polygon points="60,18 37,25 60,32 83,25" fill="#423E3A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="48" y="28" width="24" height="5.5" rx="2.5" fill="#57534E"/>
+      <line x1="79" y1="26" x2="82" y2="35" stroke="#D99B52" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="82" cy="36" r="2.2" fill="#D99B52"/>
     `;
   }
 
   const eyesSvg = mood === "excited" ? `
     <g class="p-eyes">
-      <path d="M38,52 Q44,45 50,52" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
-      <path d="M70,52 Q76,45 82,52" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M43,55 Q47,50 51,55" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M69,55 Q73,50 77,55" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
     </g>` : `
     <g class="p-eyes">
-      <circle cx="44" cy="51" r="6" fill="#1E293B"/>
-      <circle cx="76" cy="51" r="6" fill="#1E293B"/>
-      <circle cx="42" cy="49" r="2.2" fill="#FFFFFF"/>
-      <circle cx="74" cy="49" r="2.2" fill="#FFFFFF"/>
+      <circle cx="47" cy="55" r="2.8" fill="${INK}"/>
+      <circle cx="73" cy="55" r="2.8" fill="${INK}"/>
     </g>`;
 
-  // 1. FOX (Cáo nhỏ Foxy)
-  if (petType === "fox") {
-    return `
-      <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
-        <!-- Fluffy Tail -->
-        <ellipse cx="94" cy="86" rx="16" ry="9" transform="rotate(-28 94 86)" fill="#EA580C"/>
-        <circle cx="105" cy="79" r="6" fill="#FFF7ED"/>
-        <!-- Fox Pointed Ears -->
-        <polygon points="27,42 32,14 50,31" fill="#EA580C"/>
-        <polygon points="31,38 34,20 46,32" fill="#FED7AA"/>
-        <polygon points="93,42 88,14 70,31" fill="#EA580C"/>
-        <polygon points="89,38 86,20 74,32" fill="#FED7AA"/>
-        <!-- Paws & Arms -->
-        <ellipse cx="45" cy="107" rx="10" ry="5" fill="#7C2D12"/>
-        <ellipse cx="75" cy="107" rx="10" ry="5" fill="#7C2D12"/>
-        <ellipse class="p-wing-l" cx="23" cy="70" rx="8" ry="16" transform="rotate(20 23 70)" fill="#EA580C"/>
-        <ellipse class="p-wing-r" cx="97" cy="70" rx="8" ry="16" transform="rotate(-20 97 70)" fill="#EA580C"/>
-        <!-- Body & Cream Belly -->
-        <ellipse cx="60" cy="66" rx="35" ry="41" fill="#EA580C"/>
-        <ellipse cx="60" cy="78" rx="22" ry="25" fill="#FFF7ED"/>
-        <!-- Cream Cheek Fur -->
-        <ellipse cx="38" cy="58" rx="16" ry="11" fill="#FFF7ED"/>
-        <ellipse cx="82" cy="58" rx="16" ry="11" fill="#FFF7ED"/>
-        <ellipse cx="60" cy="60" rx="18" ry="11" fill="#FFF7ED"/>
-        <ellipse cx="34" cy="60" rx="5" ry="3" fill="#FCA5A5" opacity="0.7"/>
-        <ellipse cx="86" cy="60" rx="5" ry="3" fill="#FCA5A5" opacity="0.7"/>
-        ${eyesSvg}
-        <g class="p-beak">
-          <circle cx="60" cy="57" r="4.2" fill="#1E293B"/>
-          <path d="M55,62 Q60,66 65,62" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
-        </g>
-        ${accSvg}
-      </svg>`;
-  }
+  const cheeksSvg = `
+    <ellipse cx="40.5" cy="60.5" rx="4.4" ry="2.5" fill="#EDA698" opacity="0.72"/>
+    <ellipse cx="79.5" cy="60.5" rx="4.4" ry="2.5" fill="#EDA698" opacity="0.72"/>
+  `;
 
-  // 2. RABBIT (Thỏ trắng Mochi)
+  // Shared Cozy Hand-Inked Sweater / Dress Body (just like the bunny in the reference mockup!)
+  const cozyOutfitSvg = `
+    <!-- Soft Ground Shadow -->
+    <ellipse cx="60" cy="112" rx="24" ry="4.5" fill="#423E3A" opacity="0.12"/>
+    <!-- Little Storybook Feet -->
+    <ellipse cx="49" cy="107" rx="7.5" ry="4.5" fill="${petType === "penguin" || petType === "owl" ? "#E2A45B" : pawFill}" stroke="${INK}" stroke-width="2.3"/>
+    <ellipse cx="71" cy="107" rx="7.5" ry="4.5" fill="${petType === "penguin" || petType === "owl" ? "#E2A45B" : pawFill}" stroke="${INK}" stroke-width="2.3"/>
+    <!-- Left & Right Little Sleeves + Paws -->
+    <g class="p-wing-l">
+      <path d="M41,76 C31,79 27,88 31,94 C35,98 41,94 43,87 Z" fill="${outfitColor}" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+      <circle cx="31.5" cy="93.5" r="4.2" fill="${pawFill}" stroke="${INK}" stroke-width="2.2"/>
+    </g>
+    <g class="p-wing-r">
+      <path d="M79,76 C89,79 93,88 89,94 C85,98 79,94 77,87 Z" fill="${outfitColor}" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+      <circle cx="88.5" cy="93.5" r="4.2" fill="${pawFill}" stroke="${INK}" stroke-width="2.2"/>
+    </g>
+    <!-- Cozy A-line Storybook Sweater / Dress -->
+    <path d="M41,74 L36,102 Q60,108 84,102 L79,74 Z" fill="${outfitColor}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Tiny Decorative Hem & Pocket Detail -->
+    <path d="M37.5,97 Q60,102 82.5,97" fill="none" stroke="${outfitShade}" stroke-width="1.6" opacity="0.6"/>
+    <!-- Cream Peter-Pan Collar -->
+    <path d="M46,74 Q53,82 60,76 Q67,82 74,74" fill="${CREAM}" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  `;
+
+  // 1. RABBIT (Thỏ trắng Mochi — Exact Storybook Bunny from Reference Image!)
   if (petType === "rabbit") {
     return `
       <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
-        <!-- Long Bunny Ears -->
-        <ellipse cx="44" cy="21" rx="8.5" ry="20" transform="rotate(-8 44 21)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
-        <ellipse cx="44" cy="22" rx="4.5" ry="13" transform="rotate(-8 44 22)" fill="#FBCFE8"/>
-        <ellipse cx="76" cy="21" rx="8.5" ry="20" transform="rotate(8 76 21)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
-        <ellipse cx="76" cy="22" rx="4.5" ry="13" transform="rotate(8 76 22)" fill="#FBCFE8"/>
-        <!-- Feet & Arms -->
-        <ellipse cx="45" cy="107" rx="11" ry="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
-        <ellipse cx="75" cy="107" rx="11" ry="5" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
-        <ellipse class="p-wing-l" cx="23" cy="70" rx="8" ry="15" transform="rotate(18 23 70)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
-        <ellipse class="p-wing-r" cx="97" cy="70" rx="8" ry="15" transform="rotate(-18 97 70)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
-        <!-- Plump White Bunny Body -->
-        <ellipse cx="60" cy="67" rx="35" ry="40" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
-        <ellipse cx="60" cy="79" rx="20" ry="22" fill="#FDF2F8"/>
-        <ellipse cx="34" cy="59" rx="6" ry="3.5" fill="#F9A8D4" opacity="0.75"/>
-        <ellipse cx="86" cy="59" rx="6" ry="3.5" fill="#F9A8D4" opacity="0.75"/>
+        <!-- Tall Gentle Upright Bunny Ears -->
+        <path d="M44,37 C41,11 55,9 55,35 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M46.5,33 C45.5,18 52.5,17 52.5,32" fill="none" stroke="#EDA698" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+        <path d="M76,37 C79,11 65,9 65,35 Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M73.5,33 C74.5,18 67.5,17 67.5,32" fill="none" stroke="#EDA698" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+        ${cozyOutfitSvg}
+        <!-- Round Cream Storybook Bunny Head -->
+        <ellipse cx="60" cy="54" rx="26.5" ry="22.5" fill="${CREAM}" stroke="${INK}" stroke-width="2.5"/>
+        ${cheeksSvg}
         ${eyesSvg}
+        <!-- Classic Minimalist Bunny Cross/W Mouth -->
         <g class="p-beak">
-          <ellipse cx="60" cy="57" rx="4" ry="3" fill="#F472B6"/>
-          <path d="M56,61 Q60,65 64,61" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M57.5,58 L62.5,62 M62.5,58 L57.5,62" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
         </g>
         ${accSvg}
       </svg>`;
   }
 
-  // 3. CAT (Mèo vàng Leo)
+  // 2. FOX (Cáo nhỏ Foxy — Hand-Inked Autumn Storybook Fox)
+  if (petType === "fox") {
+    return `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
+        <!-- Fluffy Tail Peeking Behind -->
+        <path d="M78,94 C98,96 108,82 100,72 C93,65 82,78 78,88 Z" fill="#D9825B" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M97,73 C102,75 103,81 98,84 C95,80 94,76 97,73 Z" fill="${CREAM}"/>
+        <!-- Pointed Fox Ears -->
+        <polygon points="36,44 37,18 53,34" fill="#D9825B" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="37,18 42,27 36.5,27" fill="${INK}"/>
+        <polygon points="84,44 83,18 67,34" fill="#D9825B" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="83,18 78,27 83.5,27" fill="${INK}"/>
+        ${cozyOutfitSvg}
+        <!-- Rounded Fox Head with Cream Cheeks -->
+        <ellipse cx="60" cy="54" rx="26.5" ry="22" fill="#D9825B" stroke="${INK}" stroke-width="2.5"/>
+        <path d="M35,58 Q46,52 60,60 Q74,52 85,58 C82,70 72,76 60,76 C48,76 38,70 35,58 Z" fill="${CREAM}"/>
+        <ellipse cx="60" cy="54" rx="26.5" ry="22" fill="none" stroke="${INK}" stroke-width="2.5"/>
+        ${cheeksSvg}
+        ${eyesSvg}
+        <g class="p-beak">
+          <circle cx="60" cy="58.5" r="2.6" fill="${INK}"/>
+          <path d="M56.5,62.5 Q60,65 63.5,62.5" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        ${accSvg}
+      </svg>`;
+  }
+
+  // 3. CAT (Mèo vàng Leo — Hand-Inked Honey Storybook Cat)
   if (petType === "cat") {
     return `
       <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
-        <!-- Cat Tail -->
-        <path d="M90,92 Q108,84 104,66" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
-        <!-- Cat Ears -->
-        <polygon points="28,44 31,18 50,32" fill="#F59E0B"/>
-        <polygon points="32,40 34,24 46,33" fill="#FDE68A"/>
-        <polygon points="92,44 89,18 70,32" fill="#F59E0B"/>
-        <polygon points="88,40 86,24 74,33" fill="#FDE68A"/>
-        <!-- Paws -->
-        <ellipse cx="45" cy="107" rx="10" ry="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
-        <ellipse cx="75" cy="107" rx="10" ry="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
-        <ellipse class="p-wing-l" cx="23" cy="70" rx="8" ry="15" transform="rotate(20 23 70)" fill="#F59E0B"/>
-        <ellipse class="p-wing-r" cx="97" cy="70" rx="8" ry="15" transform="rotate(-20 97 70)" fill="#F59E0B"/>
-        <!-- Body -->
-        <ellipse cx="60" cy="66" rx="35" ry="41" fill="#FBBF24"/>
-        <ellipse cx="60" cy="77" rx="22" ry="25" fill="#FFFBEB"/>
-        <!-- Forehead Tabby Stripes -->
-        <line x1="55" y1="30" x2="55" y2="37" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="60" y1="28" x2="60" y2="37" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="65" y1="30" x2="65" y2="37" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- Whiskers & Cheeks -->
-        <line x1="20" y1="56" x2="33" y2="57" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="20" y1="62" x2="33" y2="61" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="87" y1="57" x2="100" y2="56" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
-        <line x1="87" y1="61" x2="100" y2="62" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
-        <ellipse cx="36" cy="60" rx="5" ry="3" fill="#FCA5A5" opacity="0.7"/>
-        <ellipse cx="84" cy="60" rx="5" ry="3" fill="#FCA5A5" opacity="0.7"/>
+        <!-- Curled Tail -->
+        <path d="M81,96 Q102,94 99,78" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M81,96 Q102,94 99,78" fill="none" stroke="#E8C68A" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Soft Cat Ears -->
+        <polygon points="36,44 38,21 53,34" fill="#E8C68A" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="40,40 41,28 49,35" fill="#F2BEB3"/>
+        <polygon points="84,44 82,21 67,34" fill="#E8C68A" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="80,40 79,28 71,35" fill="#F2BEB3"/>
+        ${cozyOutfitSvg}
+        <!-- Round Honey Cat Head -->
+        <ellipse cx="60" cy="54" rx="26.5" ry="22" fill="#E8C68A" stroke="${INK}" stroke-width="2.5"/>
+        <!-- Gentle Forehead Stripes -->
+        <line x1="56" y1="34" x2="56" y2="39" stroke="#C09352" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="60" y1="33" x2="60" y2="40" stroke="#C09352" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="64" y1="34" x2="64" y2="39" stroke="#C09352" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Delicate Whiskers -->
+        <line x1="27" y1="56" x2="36" y2="57" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="27" y1="61" x2="36" y2="60" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="84" y1="57" x2="93" y2="56" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="84" y1="60" x2="93" y2="61" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+        ${cheeksSvg}
         ${eyesSvg}
         <g class="p-beak">
-          <polygon points="56,56 64,56 60,60" fill="#EA580C"/>
-          <path d="M54,62 Q57,65 60,61 Q63,65 66,62" fill="none" stroke="#78350F" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M55.5,60 Q57.8,63 60,59.5 Q62.2,63 64.5,60" fill="none" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/>
         </g>
         ${accSvg}
       </svg>`;
   }
 
-  // 4. OWL (Cú mèo Ollie)
+  // 4. OWL (Cú mèo Ollie — Hand-Inked Cocoa Storybook Owl)
   if (petType === "owl") {
     return `
       <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
-        <!-- Ear Tufts -->
-        <polygon points="30,36 25,18 43,27" fill="#785A46"/>
-        <polygon points="90,36 95,18 77,27" fill="#785A46"/>
-        <!-- Feet & Wings -->
-        <ellipse cx="46" cy="107" rx="10" ry="5" fill="#F59E0B"/>
-        <ellipse cx="74" cy="107" rx="10" ry="5" fill="#F59E0B"/>
-        <ellipse class="p-wing-l" cx="22" cy="69" rx="9" ry="19" transform="rotate(16 22 69)" fill="#654938"/>
-        <ellipse class="p-wing-r" cx="98" cy="69" rx="9" ry="19" transform="rotate(-16 98 69)" fill="#654938"/>
-        <!-- Round Owl Body -->
-        <ellipse cx="60" cy="66" rx="36" ry="41" fill="#8B6B55"/>
-        <ellipse cx="60" cy="80" rx="23" ry="23" fill="#F5EFEA"/>
-        <!-- Feather Scallops on Belly -->
-        <path d="M48,78 Q52,82 56,78 M64,78 Q68,82 72,78 M56,87 Q60,91 64,87" fill="none" stroke="#C5B4A5" stroke-width="2" stroke-linecap="round"/>
-        <!-- Large Owl Eye Discs -->
-        <circle cx="44" cy="51" r="14" fill="#FAF6F2"/>
-        <circle cx="76" cy="51" r="14" fill="#FAF6F2"/>
+        <!-- Cute Little Ear Tufts -->
+        <polygon points="36,42 33,24 49,33" fill="#8C7461" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+        <polygon points="84,42 87,24 71,33" fill="#8C7461" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>
+        ${cozyOutfitSvg}
+        <!-- Round Owl Head -->
+        <ellipse cx="60" cy="54" rx="26.5" ry="22" fill="#9A826F" stroke="${INK}" stroke-width="2.5"/>
+        <!-- Cream Owl Facial Discs -->
+        <circle cx="48" cy="55" r="11.5" fill="${CREAM}"/>
+        <circle cx="72" cy="55" r="11.5" fill="${CREAM}"/>
+        <ellipse cx="60" cy="60" rx="14" ry="10" fill="${CREAM}"/>
+        ${cheeksSvg}
         ${eyesSvg}
         <g class="p-beak">
-          <polygon points="55,56 65,56 60,64" fill="#F59E0B"/>
+          <polygon points="56.5,58 63.5,58 60,64" fill="#E2A45B" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
         </g>
         ${accSvg}
       </svg>`;
   }
 
-  // 5. DEFAULT: PENGUIN (Cánh cụt Pingo)
+  // 5. PENGUIN (Cánh cụt Pingo — Hand-Inked Slate-Sage Storybook Penguin)
   return `
     <svg viewBox="0 0 120 120" width="100%" height="100%" class="mood-${mood}">
-      <ellipse cx="45" cy="107" rx="11" ry="5" fill="#F59E0B"/>
-      <ellipse cx="75" cy="107" rx="11" ry="5" fill="#F59E0B"/>
-      <ellipse class="p-wing-l" cx="22" cy="68" rx="8.5" ry="18" transform="rotate(20 22 68)" fill="#3B5978"/>
-      <ellipse class="p-wing-r" cx="98" cy="68" rx="8.5" ry="18" transform="rotate(-20 98 68)" fill="#3B5978"/>
-      <ellipse cx="60" cy="64" rx="36" ry="43" fill="#3B5978"/>
-      <path d="M30,55 C30,38 47,36 60,46 C73,36 90,38 90,55 C90,84 81,103 60,103 C39,103 30,84 30,55 Z" fill="#FFFFFF"/>
-      <ellipse cx="35" cy="59" rx="5.5" ry="3.2" fill="#FCA5A5" opacity="0.7"/>
-      <ellipse cx="85" cy="59" rx="5.5" ry="3.2" fill="#FCA5A5" opacity="0.7"/>
+      ${cozyOutfitSvg}
+      <!-- Rounded Slate-Blue Head -->
+      <ellipse cx="60" cy="54" rx="26.5" ry="22.5" fill="#526D7A" stroke="${INK}" stroke-width="2.5"/>
+      <!-- Soft Cream Penguin Face Mask -->
+      <path d="M38,56 C38,44 50,42 60,49 C70,42 82,44 82,56 C82,69 73,75.5 60,75.5 C47,75.5 38,69 38,56 Z" fill="${CREAM}"/>
+      ${cheeksSvg}
       ${eyesSvg}
       <g class="p-beak">
-        <ellipse cx="60" cy="58" rx="7.5" ry="4.8" fill="#F59E0B"/>
+        <ellipse cx="60" cy="60" rx="5.5" ry="3.6" fill="#E2A45B" stroke="${INK}" stroke-width="1.9"/>
       </g>
       ${accSvg}
     </svg>
@@ -309,7 +316,7 @@ function kwBuildPetSvg(petType, hatId, mood) {
 
 // Keep backward-compatible alias
 function kwBuildChibiPingoSvg(hatId, mood) {
-  return kwBuildPetSvg(kwStats.petType || "penguin", hatId, mood);
+  return kwBuildPetSvg(kwStats.petType || "rabbit", hatId, mood);
 }
 
 const KW_ICONS = {
@@ -323,7 +330,7 @@ const KW_ICONS = {
 };
 
 function kwRefreshSprites() {
-  const svg = kwBuildPetSvg(kwStats.petType || "penguin", kwStats.hat, kwMood);
+  const svg = kwBuildPetSvg(kwStats.petType || "rabbit", kwStats.hat, kwMood);
   document.querySelectorAll(".js-pingo-sprite").forEach(el => { el.innerHTML = svg; });
   const sb = document.getElementById("kwTopCurrencies");
   if (sb) {

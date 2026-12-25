@@ -1,4 +1,4 @@
-const CACHE_NAME = "pingo-english-clean-v5";
+const CACHE_NAME = "pingo-english-clean-v6";
 const ASSETS = [
   "./",
   "./index.html",
