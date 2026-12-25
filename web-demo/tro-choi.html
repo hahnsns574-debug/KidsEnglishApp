@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#22C55E" />
+  <meta name="theme-color" content="#6C8C82" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -33,23 +33,29 @@
 <body class="theme-games">
   <main class="page-container" id="gamesRoot"></main>
 
+  <script src="./vocab-bank.js"></script>
   <script src="./app-core.js"></script>
   <script>
     kwMountShell("GAMES", true);
 
     const DIFFS = {
-      EASY: { label: "Mức Dễ", short: "Dễ", desc: "Từ 3–4 chữ cái, có gợi ý ký tự đầu, không tính giờ", limit: null },
-      MEDIUM: { label: "Mức Trung bình", short: "Trung bình", desc: "Từ 5–6 chữ cái, số lượng thẻ và đáp án nhiều hơn", limit: null },
-      HARD: { label: "Mức Khó", short: "Khó", desc: "Từ dài & cặp âm dễ nhầm (minimal pairs), giới hạn 60 giây", limit: 60 }
+      EASY: { label: "Mức Dễ", short: "Dễ", desc: "Từ ngắn 3–4 chữ cái, có gợi ý ký tự đầu, không tính giờ", limit: null },
+      MEDIUM: { label: "Mức Trung bình", short: "Trung bình", desc: "Từ 5–7 chữ cái, số lượng thẻ và đáp án nhiều hơn", limit: null },
+      HARD: { label: "Mức Khó", short: "Khó", desc: "Từ dài, cụm từ & cặp âm dễ nhầm (minimal pairs), giới hạn 60 giây", limit: 60 }
     };
-    const TOPICS = [
-      { id: "ALL", label: "Tất cả chủ đề" }, { id: "ANIMALS", label: "Động vật" }, { id: "FRUITS", label: "Hoa quả" },
-      { id: "COLORS", label: "Màu sắc" }, { id: "OBJECTS", label: "Đồ vật" }, { id: "FAMILY", label: "Gia đình" },
-      { id: "NUMBERS", label: "Số đếm" }, { id: "BODY", label: "Cơ thể" }
-    ];
+    const TOPICS = (typeof KW_TOPICS !== "undefined" ? KW_TOPICS : [
+      { id: "ALL", label: "Tất cả chủ đề" }
+    ]).filter(t => t.id === "ALL" || KW_WORDS.some(w => w.topic === t.id));
 
     let gState = { diff: "EASY", topic: "ALL" };
     let timerId = null;
+
+    function topicCount(tid) {
+      return tid === "ALL" ? KW_WORDS.length : KW_WORDS.filter(w => w.topic === tid).length;
+    }
+    function safeJsStr(s) {
+      return String(s || "").replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "");
+    }
 
     function shuffle(a) { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
     function getPool() {
@@ -112,19 +118,25 @@
           </div>
           <div style="font-size:12.5px;color:var(--muted);margin-top:8px">${DIFFS[gState.diff].desc}</div>
 
-          <div style="font-weight:800;font-size:15px;margin:16px 0 8px">2. Chủ đề</div>
-          <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:4px">
-            ${TOPICS.map(t => `<button class="filter-pill ${gState.topic === t.id ? "active" : ""}" onclick="setTopic('${t.id}')">${t.label}</button>`).join("")}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px">
+            <span style="font-weight:800;font-size:15px">2. Chủ đề (${TOPICS.length - 1} chủ đề • ${KW_WORDS.length} từ vựng)</span>
+            <span style="font-size:12px;font-weight:700;color:var(--blue-dark)">Đang chọn: ${topicCount(gState.topic)} từ</span>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;max-height:132px;overflow-y:auto;padding-bottom:4px">
+            ${TOPICS.map(t => `<button class="filter-pill ${gState.topic === t.id ? "active" : ""}" style="padding:5px 11px;font-size:12.5px" onclick="setTopic('${t.id}')">${t.label} (${topicCount(t.id)})</button>`).join("")}
           </div>
         </section>
 
-        <!-- Flashcards -->
+        <!-- Flashcards & Thematic Dictionary -->
         <section class="card-panel" style="background:#F0F9FF;border-color:#BAE6FD;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
-          <div>
-            <div style="font-size:16.5px;font-weight:800;color:var(--blue-dark)">Học từ qua thẻ (Flashcards)</div>
-            <div style="font-size:13px;color:#475569;margin-top:3px">Xem hình minh họa, phiên âm IPA, câu ví dụ song ngữ và nghe đọc mẫu trước khi chơi.</div>
+          <div style="flex:1;min-width:230px">
+            <div style="font-size:16.5px;font-weight:800;color:var(--blue-dark)">Học từ qua thẻ & Bảng từ vựng chủ đề</div>
+            <div style="font-size:13px;color:#475569;margin-top:3px">Lật thẻ Flashcards hoặc tra cứu nhanh toàn bộ ${topicCount(gState.topic)} từ có phiên âm IPA và phát âm mẫu.</div>
           </div>
-          <button class="btn btn-blue" onclick="startFlashcards()">Xem thẻ từ</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="startVocabList()">Bảng từ vựng (${topicCount(gState.topic)})</button>
+            <button class="btn btn-blue" onclick="startFlashcards()">Xem thẻ từ</button>
+          </div>
         </section>
 
         <!-- 4 Mini-Games -->
@@ -185,6 +197,49 @@
       `;
     }
 
+    // 0A. THEMATIC VOCABULARY TABLE BROWSER
+    window.startVocabList = () => {
+      const topicObj = TOPICS.find(t => t.id === gState.topic) || TOPICS[0];
+      const baseList = gState.topic === "ALL" ? KW_WORDS : KW_WORDS.filter(w => w.topic === gState.topic);
+      let query = "";
+
+      function drawList() {
+        const q = query.trim().toLowerCase();
+        const filtered = q
+          ? baseList.filter(w => w.en.toLowerCase().includes(q) || w.vi.toLowerCase().includes(q) || w.ipa.toLowerCase().includes(q))
+          : baseList;
+
+        document.getElementById("gamesRoot").innerHTML = `
+          ${gameHeader(`Bảng từ vựng: ${topicObj.label}`, `Hiển thị ${filtered.length} / ${baseList.length} từ — Chạm vào từng từ để nghe phát âm`, null)}
+          <section class="card-panel" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="vocabSearchInp" value="${query.replace(/"/g, "&quot;")}" oninput="window._vlSearch(this.value)" placeholder="Tìm nhanh theo từ tiếng Anh hoặc nghĩa tiếng Việt..." style="flex:1;min-width:200px;border:2px solid var(--border);border-radius:12px;padding:9px 13px;font-size:13.5px;outline:none" />
+              <button class="btn btn-blue" onclick="startFlashcards()">Học thẻ Flashcards</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px;max-height:540px;overflow-y:auto;padding-right:4px">
+              ${filtered.slice(0, 200).map(w => `
+                <button onclick="kwSpeak('${safeJsStr(w.en)}', 0.86)" style="text-align:left;background:#F8FAFC;border:1.5px solid var(--border);border-radius:13px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;color:var(--blue-dark)">${w.en}</div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:1px">${w.ipa}</div>
+                    <div style="font-size:13px;font-weight:700;color:var(--text);margin-top:3px">${w.vi}</div>
+                  </div>
+                  <span style="font-size:12px;font-weight:700;color:var(--blue-dark);background:var(--blue-soft);padding:4px 8px;border-radius:8px;flex-shrink:0">🔊 Nghe</span>
+                </button>
+              `).join("")}
+              ${filtered.length > 200 ? `<div style="grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--muted);padding:8px">Đang hiển thị 200 từ đầu tiên. Hãy chọn 1 chủ đề cụ thể hoặc gõ từ khóa vào ô tìm kiếm để lọc nhanh.</div>` : ""}
+              ${filtered.length === 0 ? `<div style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);padding:16px">Không tìm thấy từ phù hợp với "${query}".</div>` : ""}
+            </div>
+          </section>
+        `;
+        const inp = document.getElementById("vocabSearchInp");
+        if (inp && query) { inp.focus(); inp.setSelectionRange(query.length, query.length); }
+      }
+
+      window._vlSearch = val => { query = val; drawList(); };
+      drawList();
+    };
+
     // 0. FLASHCARDS
     window.startFlashcards = () => {
       const cs = getPool(); let idx = 0, flip = false;
@@ -229,7 +284,12 @@
     // 1. WORD SCRAMBLE
     window.startScramble = () => {
       if (timerId) clearInterval(timerId);
-      const qs = selectAdaptive(getPool(), 5);
+      const rawPool = getPool();
+      const cleanSingle = rawPool.filter(w => /^[A-Z]{2,11}$/.test(w.en));
+      const scramblePool = cleanSingle.length >= 4
+        ? cleanSingle
+        : KW_WORDS.filter(w => /^[A-Z]{2,11}$/.test(w.en));
+      const qs = selectAdaptive(scramblePool, 5);
       let idx = 0, ok = 0, sec = DIFFS[gState.diff].limit, fb = null, fin = false, tiles = [], slots = [];
       window.kwHintFn = () => {
         if (fb !== null) return;

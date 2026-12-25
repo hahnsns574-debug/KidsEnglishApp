@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="theme-color" content="#6C8C82" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>Pingo English — Học tiếng Anh cho trẻ em</title>
+  <title>Pingo English — Góc học tiếng Anh mỗi ngày</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-home">
@@ -15,119 +15,220 @@
 
   <div class="modal-bg" id="nameModal" style="display:none">
     <div class="modal-card">
-      <div style="width:96px;height:100px;margin:0 auto 10px" class="js-pingo-sprite pingo-wrap"></div>
+      <div style="width:92px;height:96px;margin:0 auto 10px" class="js-pingo-sprite pingo-wrap"></div>
       <div style="font-size:18px;font-weight:800;margin-bottom:6px">Đổi tên người học</div>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 14px">Nhập tên của bé để lưu tiến độ và bảng xếp hạng:</p>
-      <input id="kidNameInp" maxlength="20" placeholder="Ví dụ: Minh Khôi" style="width:100%;border:2px solid var(--border);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;text-align:center;outline:none" />
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px">Nhập tên của bé để lưu lịch học và bảng xếp hạng:</p>
+      <input id="kidNameInp" maxlength="20" placeholder="Ví dụ: Minh Khôi" style="width:100%;border:1.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;text-align:center;outline:none;background:#FCFBF7" />
       <div style="display:flex;gap:8px;margin-top:16px">
         <button class="btn btn-outline" style="flex:1" onclick="document.getElementById('nameModal').style.display='none'">Hủy</button>
-        <button class="btn btn-blue" style="flex:1" onclick="saveKidName()">Lưu lại</button>
+        <button class="btn btn-green" style="flex:1" onclick="saveKidName()">Lưu lại</button>
       </div>
     </div>
   </div>
 
+  <script src="./vocab-bank.js"></script>
   <script src="./app-core.js"></script>
   <script>
     kwMountShell("HOME", true);
 
     const wordOfDay = KW_WORDS[new Date().getDate() % KW_WORDS.length];
+    let homeQuickReply = null;
+
+    function getGreetingVi() {
+      const h = new Date().getHours();
+      if (h < 12) return "Chào buổi sáng";
+      if (h < 18) return "Chào buổi chiều";
+      return "Chào buổi tối";
+    }
+
+    function buildMonthCalendarHtml() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+      const monthNames = ["Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6","Tháng 7","Tháng 8","Tháng 9","Tháng 10","Tháng 11","Tháng 12"];
+      const firstDay = new Date(y, m, 1).getDay(); // 0=Sun
+      const offset = (firstDay + 6) % 7; // Mon=0
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      let cells = ["T2","T3","T4","T5","T6","T7","CN"].map(d => `<div class="cal-head">${d}</div>`).join("");
+      for (let i = 0; i < offset; i++) cells += `<div class="cal-cell muted"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today;
+        const isRecentDone = d < today && d >= Math.max(1, today - Math.min(4, kwStats.streak || 2));
+        const cls = isToday ? "today" : isRecentDone ? "done" : "";
+        cells += `<div class="cal-cell ${cls}">${d}</div>`;
+      }
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 class="section-heading" style="margin:0">Lịch học tập</h2>
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">${monthNames[m]} ${y}</span>
+        </div>
+        <div class="cal-grid">${cells}</div>
+      `;
+    }
 
     function renderHomePage() {
       const vals = Object.values(kwStats.progress);
       const mastered = vals.filter(p => p.ok >= 2 && p.ok >= p.wrong).length;
+      const scannedCount = (kwStats.scannedWords || []).length;
       const dailyPct = Math.min(100, Math.round((kwStats.dailyCorrect / 5) * 100));
+      const pet = kwGetCurrentPet();
+      const topicTotal = typeof KW_TOPICS !== "undefined" ? KW_TOPICS.length - 1 : 28;
+
+      const todos = [
+        { ok: kwStats.dailyCorrect >= 5, txt: `Trả lời đúng 5 câu từ vựng (${Math.min(5, kwStats.dailyCorrect)}/5)`, href: "./tro-choi.html" },
+        { ok: scannedCount >= 1, txt: `Quét ít nhất 1 đồ vật quanh bé qua ảnh (${scannedCount})`, href: "./quet-anh.html" },
+        { ok: kwStats.games >= 1, txt: `Hoàn thành 1 lượt trò chơi theo chủ đề`, href: "./tro-choi.html" },
+        { ok: kwStats.petLv >= 2 || kwStats.petXp >= 50, txt: `Trò chuyện & chăm sóc ${pet.name}`, href: "./linh-thu.html" }
+      ];
 
       document.getElementById("homeMain").innerHTML = `
-        <!-- Clean Solid Soft-Sky Welcome Card -->
-        <section class="card-panel" style="background:#F0F9FF;border-color:#BAE6FD;display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:24px">
-          <a href="./linh-thu.html" style="width:116px;height:120px;flex-shrink:0;text-decoration:none" class="js-pingo-sprite pingo-wrap" title="Góc của Pingo"></a>
-          <div style="flex:1;min-width:240px">
-            <div style="font-size:12.5px;font-weight:700;color:var(--blue-dark);margin-bottom:4px">${kwGetPetStage(kwStats.petLv)}</div>
-            <h1 style="margin:0 0 6px;font-size:24px;font-weight:800;color:var(--text)">Chào ${kwStats.kidName}, hôm nay mình học tiếp nhé!</h1>
-            <p style="margin:0 0 16px;font-size:14px;color:#475569;line-height:1.5">
-              Luyện từ vựng, quét hình ảnh đồ vật xung quanh để học từ mới và đồng hành cùng ${kwGetCurrentPet().name}.
+        <!-- Illustrated Peaceful Pine Lakeside Banner (Storybook Header) -->
+        <section class="cozy-banner">
+          <svg class="cozy-banner-art" viewBox="0 0 900 180" preserveAspectRatio="xMidYMax slice">
+            <!-- Soft Clouds -->
+            <ellipse cx="140" cy="40" rx="52" ry="16" fill="#FCFBF7" opacity="0.72"/>
+            <ellipse cx="176" cy="44" rx="34" ry="12" fill="#FCFBF7" opacity="0.72"/>
+            <ellipse cx="640" cy="34" rx="64" ry="17" fill="#FCFBF7" opacity="0.68"/>
+            <ellipse cx="688" cy="39" rx="38" ry="12" fill="#FCFBF7" opacity="0.68"/>
+            <!-- Calm Misty Hills & Lake Shoreline -->
+            <path d="M0,132 Q210,104 450,126 T900,122 L900,180 L0,180 Z" fill="#CADCD4" opacity="0.65"/>
+            <rect x="0" y="142" width="900" height="38" fill="#C4D8D2" opacity="0.55"/>
+            <line x1="180" y1="156" x2="290" y2="156" stroke="#FCFBF7" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <line x1="520" y1="164" x2="660" y2="164" stroke="#FCFBF7" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+            <!-- Right-Side Illustrated Pine Trees -->
+            <polygon points="755,44 728,116 782,116" fill="#7D9E93"/>
+            <polygon points="755,72 722,140 788,140" fill="#688A7F"/>
+            <rect x="752" y="138" width="6" height="16" fill="#6A584C"/>
+            <polygon points="818,30 788,112 848,112" fill="#6F9186"/>
+            <polygon points="818,62 782,142 854,142" fill="#5A7C71"/>
+            <rect x="815" y="140" width="7" height="18" fill="#6A584C"/>
+            <polygon points="866,64 844,126 888,126" fill="#789A8E"/>
+            <polygon points="866,86 840,144 892,144" fill="#638479"/>
+          </svg>
+
+          <div class="cozy-banner-content">
+            <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:4px">
+              ${kwGetPetStage(kwStats.petLv)} • ${topicTotal} chủ đề (${KW_WORDS.length} từ vựng)
+            </div>
+            <h1 style="margin:0 0 6px;font-size:23px;font-weight:800;color:var(--text)">
+              ${getGreetingVi()}, ${kwStats.kidName}.
+            </h1>
+            <p style="margin:0 0 14px;font-size:13.5px;color:#4C645C;max-width:520px;line-height:1.5">
+              Học vài từ mới mỗi ngày, quét đồ vật xung quanh và trò chuyện cùng ${pet.name} nhé.
             </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px">
-              <a href="./tro-choi.html" class="btn btn-green">Bắt đầu bài học</a>
-              <a href="./quet-anh.html" class="btn btn-blue">Quét hình ảnh</a>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <a href="./tro-choi.html" class="btn btn-green">Tiếp tục học</a>
+              <a href="./quet-anh.html" class="btn btn-amber">Quét hình ảnh</a>
               <a href="./linh-thu.html" class="btn btn-outline">Đổi linh thú</a>
               <button class="btn btn-outline" onclick="openNameModal()">Đổi tên</button>
             </div>
           </div>
+
+          <a href="./linh-thu.html" class="cozy-banner-pet js-pingo-sprite pingo-wrap" title="Chạm để trò chuyện cùng linh thú"></a>
         </section>
 
-        <!-- Daily Goal & Word of the Day -->
+        <!-- Cozy Bento Row 1: Learning Calendar & Quick Ask Input (Matches Reference Layout) -->
         <div class="grid-2 resp">
           <section class="card-panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <h2 class="section-heading" style="margin:0">Mục tiêu hôm nay</h2>
-              <span style="font-size:13px;font-weight:700;color:var(--green-dark)">${Math.min(5, kwStats.dailyCorrect)} / 5 câu đúng</span>
-            </div>
-            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Trả lời đúng 5 từ trong phần Trò chơi để nhận thưởng cho Pingo.</p>
-            <div class="progress-track"><div class="progress-fill" style="width:${dailyPct}%"></div></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
-              <span style="font-size:12.5px;font-weight:600;color:var(--muted)">Phần thưởng: +3 sao, +2 cá thưởng</span>
-              ${kwStats.dailyCorrect >= 5 && !kwStats.questClaimed
-                ? `<button class="btn btn-amber" style="padding:7px 14px;font-size:12.5px" onclick="claimQuest()">Nhận thưởng</button>`
-                : `<a href="./tro-choi.html" style="font-size:13px;font-weight:700;color:var(--blue-dark);text-decoration:none">${kwStats.questClaimed ? "Đã hoàn thành" : "Vào luyện tập →"}</a>`}
+            ${buildMonthCalendarHtml()}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);font-weight:600">
+              <span>Đã thuộc: <b style="color:var(--text)">${mastered} từ</b></span>
+              <span>Chuỗi hiện tại: <b style="color:var(--green-dark)">${kwStats.streak} câu</b></span>
             </div>
           </section>
 
-          <section class="card-panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+          <section class="card-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
             <div>
-              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px">Từ vựng gợi ý hôm nay</div>
-              <div style="font-size:24px;font-weight:800;margin:6px 0 2px">${wordOfDay.emoji} ${wordOfDay.en} <span style="font-size:15px;font-weight:600;color:var(--muted)">${wordOfDay.ipa}</span></div>
-              <div style="font-size:15px;font-weight:700;color:var(--blue-dark)">${wordOfDay.vi}</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:4px">"${wordOfDay.exEn}"</div>
+              <h2 class="section-heading" style="margin-bottom:4px">Hỏi nhanh ${pet.name}</h2>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Gõ bất kỳ từ tiếng Anh, câu cần dịch, phép tính hay câu hỏi khoa học nào:</div>
+              <textarea id="homeQuickInp" rows="3" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askFromHome();}" placeholder="Ví dụ: Con voi tiếng Anh là gì? / Sao Hỏa là gì? / 125 + 375 bằng mấy?" style="width:100%;resize:none;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;background:#F7F8F4;color:var(--text);outline:none"></textarea>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
-              <button class="btn btn-blue" style="padding:8px 13px;font-size:13px" onclick="kwSpeak('${wordOfDay.en}', 0.88)">Nghe đọc</button>
-              <button class="btn btn-outline" style="padding:8px 13px;font-size:13px" onclick="kwSpeak('${wordOfDay.en}', 0.55)">Đọc chậm</button>
+            ${homeQuickReply ? `
+              <div style="background:#F3F7F4;border:1.5px solid var(--border);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;user-select:text">
+                ${kwFormatChatHtml(homeQuickReply.text, homeQuickReply.speakEn)}
+              </div>
+            ` : ""}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="filter-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickFillHome('Con voi tiếng Anh là gì?')">Tra từ</button>
+                <button class="filter-pill" style="padding:4px 9px;font-size:11.5px" onclick="quickFillHome('Đố vui tiếng Anh')">Đố vui</button>
+              </div>
+              <button class="btn btn-amber" style="padding:8px 16px;font-size:13px" id="homeQuickBtn" onclick="askFromHome()">Hỏi ngay</button>
             </div>
           </section>
         </div>
 
-        <!-- 4 Clean Sections Overview -->
-        <div>
-          <h2 class="section-heading">Các mục chính trong ứng dụng</h2>
-          <div class="grid-4 cards">
-            <a href="./quet-anh.html" class="card-panel" style="text-decoration:none;color:inherit">
-              <div style="width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.scan}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Quét hình ảnh</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Chụp ảnh qua camera hoặc tải ảnh đồ vật lên để nhận diện từ tiếng Anh và phiên âm.</div>
-            </a>
-            <a href="./linh-thu.html" class="card-panel" style="text-decoration:none;color:inherit">
-              <div style="width:38px;height:38px;border-radius:10px;background:var(--amber-soft);color:var(--amber-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.pet}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Đổi linh thú</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Chọn bạn đồng hành (Cánh cụt, Cáo, Thỏ, Mèo, Cú mèo), đổi phụ kiện và luyện phát âm.</div>
-            </a>
-            <a href="./tro-choi.html" class="card-panel" style="text-decoration:none;color:inherit">
-              <div style="width:38px;height:38px;border-radius:10px;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.games}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Bài học & Trò chơi</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Thẻ học từ (Flashcards) cùng 4 trò chơi ghép từ, ghép hình, phiên âm và chọn bóng.</div>
-            </a>
-            <a href="./thanh-tich.html" class="card-panel" style="text-decoration:none;color:inherit">
-              <div style="width:38px;height:38px;border-radius:10px;background:#F1F5F9;color:#334155;display:flex;align-items:center;justify-content:center;margin-bottom:10px">${KW_ICONS.awards}</div>
-              <div style="font-size:15px;font-weight:800;margin-bottom:4px">Tiến độ học tập</div>
-              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Đã thuộc ${mastered} từ • Xem sổ tay ôn tập, cột mốc đạt được và bảng xếp hạng.</div>
-            </a>
-          </div>
-        </div>
+        <!-- Cozy Bento Row 2: Lesson Preview / Word of the Day & Today's Checklist -->
+        <div class="grid-2 resp">
+          <section class="card-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 class="section-heading" style="margin:0">Từ gợi ý & Bài học hôm nay</h2>
+              <span style="font-size:12px;font-weight:700;color:var(--green-dark)">${dailyPct}% mục tiêu</span>
+            </div>
 
-        <!-- Clean Mobile Install & APK Download Bar -->
-        <section class="card-panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
-          <div style="flex:1;min-width:230px">
-            <div style="font-size:15px;font-weight:800">Cài đặt trên thiết bị di động</div>
-            <div style="font-size:13px;color:var(--muted);margin-top:3px">Quét mã QR để thêm ra màn hình chính iPhone / Android, hoặc tải tệp cài đặt APK cho máy Android.</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-blue" onclick="kwOpenShareModal()">Mã QR & Link chia sẻ</button>
-            <a class="btn btn-outline" href="https://github.com/hahnsns574-debug/KidsEnglishApp/releases" target="_blank" rel="noopener">Tải bản Android (.APK)</a>
-          </div>
-        </section>
+            <div style="display:flex;align-items:center;gap:14px;background:#F3F7F4;border:1.5px solid var(--border);border-radius:14px;padding:13px">
+              <div style="width:54px;height:54px;border-radius:13px;background:#E2EFEA;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0">${wordOfDay.emoji}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:18px;font-weight:800;color:var(--text)">${wordOfDay.en} <span style="font-size:13px;font-weight:600;color:var(--muted)">${wordOfDay.ipa}</span></div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--green-dark)">${wordOfDay.vi}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">"${wordOfDay.exEn}"</div>
+              </div>
+              <button class="btn btn-outline" style="padding:7px 10px;font-size:12px" onclick="kwSpeak('${wordOfDay.en}', 0.86)">🔊 Nghe</button>
+            </div>
+
+            <div>
+              <div class="progress-track"><div class="progress-fill" style="width:${dailyPct}%"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap">
+                <span style="font-size:12px;color:var(--muted);font-weight:600">Kho ${topicTotal} chủ đề • ${KW_WORDS.length} từ có phiên âm IPA</span>
+                ${kwStats.dailyCorrect >= 5 && !kwStats.questClaimed
+                  ? `<button class="btn btn-amber" style="padding:6px 13px;font-size:12.5px" onclick="claimQuest()">Nhận +3 sao</button>`
+                  : `<a href="./tro-choi.html" class="btn btn-green" style="padding:6px 14px;font-size:12.5px">Vào bài học →</a>`}
+              </div>
+            </div>
+          </section>
+
+          <section class="card-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <h2 class="section-heading" style="margin:0">Danh sách việc học hôm nay</h2>
+                <span style="font-size:12px;font-weight:700;color:var(--muted)">${todos.filter(t => t.ok).length}/${todos.length} xong</span>
+              </div>
+              <div class="todo-list">
+                ${todos.map(t => `
+                  <a href="${t.href}" class="todo-row ${t.ok ? "checked" : ""}">
+                    <span class="todo-box">${t.ok ? "✓" : ""}</span>
+                    <span class="todo-txt">${t.txt}</span>
+                  </a>
+                `).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)">
+              <button class="btn btn-outline" style="flex:1;padding:7px 10px;font-size:12.5px" onclick="kwOpenShareModal()">Mã QR cài điện thoại</button>
+              <a class="btn btn-outline" style="flex:1;padding:7px 10px;font-size:12.5px" href="https://github.com/hahnsns574-debug/KidsEnglishApp/releases" target="_blank" rel="noopener">Tải Android (.APK)</a>
+            </div>
+          </section>
+        </div>
       `;
       kwRefreshSprites();
     }
+
+    window.quickFillHome = txt => {
+      const el = document.getElementById("homeQuickInp");
+      if (el) { el.value = txt; askFromHome(); }
+    };
+
+    window.askFromHome = async () => {
+      const inp = document.getElementById("homeQuickInp");
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      const btn = document.getElementById("homeQuickBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Đang tìm..."; }
+      homeQuickReply = await kwAskCompanion(val, []);
+      if (homeQuickReply.speakEn) kwSpeak(homeQuickReply.speakEn, 0.86);
+      renderHomePage();
+    };
 
     window.openNameModal = () => {
       document.getElementById("kidNameInp").value = kwStats.kidName;
@@ -148,7 +249,7 @@
         kwSaveStats(kwStats);
         kwPlayWin();
         renderHomePage();
-        kwShowBubble("Đã nhận +3 sao và +2 cá thưởng cho Pingo.");
+        kwShowBubble("Đã nhận +3 sao và +2 phần thức ăn thưởng!");
       }
     };
 

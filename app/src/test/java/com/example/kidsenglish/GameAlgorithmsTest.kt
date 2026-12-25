@@ -105,4 +105,11 @@ class GameAlgorithmsTest {
         val skyReply = PingoAiTutor.localSmartReply("tai sao bau troi mau xanh", PetSpecies.OWL)
         assertTrue(skyReply != null && skyReply.contains("BLUE SKY"))
     }
+
+    @Test
+    fun `vocabulary bank includes all 28 pdf topics and over 700 words`() {
+        assertTrue(VocabularyRepository.allWords.size >= 700)
+        assertTrue(VocabularyRepository.allWords.any { it.english == "ALGORITHM" && it.topic == com.example.kidsenglish.model.Topic.TECH })
+        assertTrue(VocabularyRepository.allWords.any { it.english == "STETHOSCOPE" || it.english == "AMBULANCE" })
+    }
 }

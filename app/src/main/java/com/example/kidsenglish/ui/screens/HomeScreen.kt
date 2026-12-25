@@ -75,7 +75,7 @@ fun HomeScreen(
     var showPetSwitcher by remember { mutableStateOf(false) }
     var petExcited by remember { mutableStateOf(false) }
 
-    Scaffold(containerColor = Color(0xFFF6F9FC)) { innerPadding ->
+    Scaffold(containerColor = Color(0xFFE9EFEA)) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -95,25 +95,25 @@ fun HomeScreen(
                         text = "Pingo English",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1E293B)
+                        color = Color(0xFF2B3F39)
                     )
                     Text(
                         text = "Đồng hành cùng ${stats.selectedPet.labelVi}",
                         fontSize = 12.5.sp,
-                        color = Color(0xFF64748B)
+                        color = Color(0xFF627A72)
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PillBadge("${stats.streak} chuỗi", Color.White)
-                    PillBadge("${stats.totalStars} sao", Color(0xFFFEF3C7))
+                    PillBadge("${stats.streak} chuỗi", Color(0xFFFCFBF7))
+                    PillBadge("${stats.totalStars} sao", Color(0xFFF9EAE1))
                 }
             }
 
             // Clean Storybook Companion Card (with Pet Switcher)
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.5.dp, Color(0xFFE2E8F0)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFCFBF7)),
+                border = BorderStroke(1.5.dp, Color(0xFFD2DFD7)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -144,13 +144,13 @@ fun HomeScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFFE0F2FE)
+                                color = Color(0xFFE3EEE9)
                             ) {
                                 Text(
                                     text = stats.petTitleVi,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0284C7),
+                                    color = Color(0xFF3E685C),
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                 )
                             }
@@ -159,13 +159,13 @@ fun HomeScreen(
                                 text = stats.selectedPet.descVi,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp,
-                                color = Color(0xFF334155)
+                                color = Color(0xFF2B3F39)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             LinearProgressIndicator(
                                 progress = { stats.petXp / 100f },
-                                color = Color(0xFF22C55E),
-                                trackColor = Color(0xFFE2E8F0),
+                                color = Color(0xFF5C8B7D),
+                                trackColor = Color(0xFFE2EBE6),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
@@ -204,8 +204,8 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .clickable(onClick = onOpenScanner),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F9FF)),
-                border = BorderStroke(1.5.dp, Color(0xFFBAE6FD))
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFCFBF7)),
+                border = BorderStroke(1.5.dp, Color(0xFFD2DFD7))
             ) {
                 Row(
                     modifier = Modifier
@@ -215,7 +215,7 @@ fun HomeScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0EA5E9),
+                        color = Color(0xFF5C8B7D),
                         modifier = Modifier.size(44.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -227,16 +227,16 @@ fun HomeScreen(
                         Text(
                             text = "Quét hình ảnh học từ vựng",
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF0284C7),
+                            color = Color(0xFF2B3F39),
                             fontSize = 15.5.sp
                         )
                         Text(
                             text = "Chụp đồ vật qua Camera hoặc chọn ảnh để xem từ tiếng Anh & IPA",
                             fontSize = 12.sp,
-                            color = Color(0xFF475569)
+                            color = Color(0xFF627A72)
                         )
                     }
-                    Text("→", color = Color(0xFF0284C7), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("→", color = Color(0xFF5C8B7D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
 

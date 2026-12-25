@@ -6,7 +6,7 @@ import com.example.kidsenglish.model.WordItem
 
 object VocabularyRepository {
 
-    val allWords: List<WordItem> = listOf(
+    private val coreWords: List<WordItem> = listOf(
         // EASY (short 3-4 letter words)
         WordItem("cat", "CAT", "Con mèo", "/kæt/", "🐱", Topic.ANIMALS, DifficultyLevel.EASY, listOf("hat")),
         WordItem("dog", "DOG", "Con chó", "/dɔːɡ/", "🐶", Topic.ANIMALS, DifficultyLevel.EASY),
@@ -62,6 +62,10 @@ object VocabularyRepository {
         WordItem("eight", "EIGHT", "Số tám", "/eɪt/", "8️⃣", Topic.NUMBERS, DifficultyLevel.HARD),
         WordItem("mouth", "MOUTH", "Cái miệng", "/maʊθ/", "👄", Topic.BODY, DifficultyLevel.HARD)
     )
+
+    val allWords: List<WordItem> by lazy {
+        PdfVocabularyBank.buildMergedWords(coreWords)
+    }
 
     fun getWords(topic: Topic, difficulty: DifficultyLevel): List<WordItem> {
         val byTopic = if (topic == Topic.ALL) allWords else allWords.filter { it.topic == topic }

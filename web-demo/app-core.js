@@ -40,6 +40,7 @@ const KW_WORDS = [
   { id: "eight", en: "EIGHT", vi: "Số tám", ipa: "/eɪt/", emoji: "8️⃣", topic: "NUMBERS", diff: "HARD", pairs: [], exEn: "School starts at eight o'clock.", exVi: "Lớp học bắt đầu lúc tám giờ." },
   { id: "mouth", en: "MOUTH", vi: "Cái miệng", ipa: "/maʊθ/", emoji: "👄", topic: "BODY", diff: "HARD", pairs: [], exEn: "Cover your mouth when you yawn.", exVi: "Nhớ che miệng khi ngáp nhé." }
 ];
+if (typeof kwMergePdfVocabInto === "function") kwMergePdfVocabInto(KW_WORDS);
 
 // 5 Selectable Storybook Companion Pets ("Đổi linh thú")
 const KW_PETS = [
@@ -327,8 +328,15 @@ function kwRefreshSprites() {
   const sb = document.getElementById("kwTopCurrencies");
   if (sb) {
     sb.innerHTML = `
-      <span class="stat-chip" title="Thức ăn thưởng cho linh thú">${KW_ICONS.fish} ${kwStats.treats}</span>
+      <span class="stat-chip" title="Thức ăn thưởng">${KW_ICONS.fish} ${kwStats.treats}</span>
       <span class="stat-chip" title="Sao tích lũy">${KW_ICONS.star} ${kwStats.stars}</span>
+    `;
+  }
+  const sideStats = document.getElementById("kwSideCurrencies");
+  if (sideStats) {
+    sideStats.innerHTML = `
+      <span class="sidebar-stat-pill" title="Thức ăn thưởng">${KW_ICONS.fish} ${kwStats.treats}</span>
+      <span class="sidebar-stat-pill" title="Sao tích lũy">${KW_ICONS.star} ${kwStats.stars}</span>
     `;
   }
 }
@@ -391,21 +399,59 @@ function kwMountShell(activePage, showFloatMascot = true) {
     { id: "AWARDS", href: "./thanh-tich.html", ic: KW_ICONS.awards, label: "Tiến độ", short: "Tiến độ" }
   ];
 
-  const header = document.createElement("header");
-  header.className = "site-header";
-  header.innerHTML = `
-    <div class="header-inner">
-      <a class="brand-link" href="./index.html">
-        <span class="brand-mark">P</span>
-        <span class="brand-title">Pingo English</span>
-      </a>
-      <nav class="desktop-nav">
-        ${pages.map(p => `<a href="${p.href}" class="top-nav-link ${p.id === activePage ? "active" : ""}">${p.ic} <span>${p.label}</span></a>`).join("")}
-      </nav>
-      <div class="currency-strip" id="kwTopCurrencies"></div>
+  // Desktop Cozy Sage Left Sidebar (Quiet Place Storybook Style)
+  const sidebar = document.createElement("aside");
+  sidebar.className = "sage-sidebar";
+  sidebar.innerHTML = `
+    <a class="sidebar-brand" href="./index.html">
+      <span class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L5 13h4l-3 6h12l-3-6h4L12 3z"/><path d="M12 19v3"/></svg>
+      </span>
+      <span class="brand-title">Pingo English</span>
+    </a>
+    <nav class="sidebar-nav">
+      ${pages.map(p => `<a href="${p.href}" class="side-nav-link ${p.id === activePage ? "active" : ""}">${p.ic} <span>${p.label}</span></a>`).join("")}
+    </nav>
+    <div class="sidebar-stats" id="kwSideCurrencies"></div>
+    <div class="sidebar-forest">
+      <a href="./linh-thu.html" class="sidebar-forest-pet js-pingo-sprite" title="Đổi linh thú & trò chuyện"></a>
+      <svg viewBox="0 0 224 158" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <!-- Soft Distant Pine Trees -->
+        <polygon points="154,32 126,96 182,96" fill="#5B7B71"/>
+        <polygon points="154,54 120,118 188,118" fill="#4E6D63"/>
+        <rect x="150" y="116" width="8" height="22" fill="#5D4C42"/>
+        <polygon points="196,54 176,104 216,104" fill="#527268"/>
+        <polygon points="196,72 172,122 220,122" fill="#47665C"/>
+        <rect x="193" y="120" width="6" height="18" fill="#5D4C42"/>
+        <!-- Soft Grassy Meadow Mound -->
+        <ellipse cx="112" cy="156" rx="135" ry="34" fill="#89A99B"/>
+        <ellipse cx="64" cy="158" rx="88" ry="24" fill="#9BB8AA"/>
+        <!-- Cute Little Storybook Mushrooms -->
+        <rect x="115" y="131" width="5" height="9" rx="2" fill="#F8F3EA"/>
+        <path d="M109,132 C109,123 126,123 126,132 Z" fill="#D97757"/>
+        <circle cx="115" cy="128" r="1.4" fill="#FCFBF7"/>
+        <circle cx="121" cy="129" r="1.2" fill="#FCFBF7"/>
+        <rect x="132" y="135" width="4" height="7" rx="2" fill="#F8F3EA"/>
+        <path d="M128,136 C128,129 140,129 140,136 Z" fill="#DF8365"/>
+        <!-- Tiny Wildflowers -->
+        <circle cx="96" cy="140" r="2.2" fill="#FCFBF7"/>
+        <circle cx="164" cy="138" r="2.4" fill="#FCFBF7"/>
+      </svg>
     </div>
   `;
-  document.body.prepend(header);
+  document.body.prepend(sidebar);
+
+  // Mobile Compact Header Bar
+  const mobTop = document.createElement("header");
+  mobTop.className = "mobile-top-bar";
+  mobTop.innerHTML = `
+    <a style="text-decoration:none;display:flex;align-items:center;gap:8px;color:#FCFBF7" href="./index.html">
+      <span class="brand-mark" style="width:28px;height:28px;font-size:14px">P</span>
+      <span class="brand-title" style="font-size:15.5px">Pingo English</span>
+    </a>
+    <div class="currency-strip" id="kwTopCurrencies"></div>
+  `;
+  document.body.prepend(mobTop);
 
   const mobNav = document.createElement("nav");
   mobNav.className = "mobile-bottom-nav";

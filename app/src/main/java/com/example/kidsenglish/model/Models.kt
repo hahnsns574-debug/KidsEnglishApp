@@ -23,14 +23,38 @@ enum class DifficultyLevel(
 }
 
 enum class Topic(val labelVi: String, val emoji: String) {
-    ALL("Tất cả", "🌈"),
-    ANIMALS("Thú cưng", "🐾"),
-    FRUITS("Trái cây", "🍓"),
-    COLORS("Sắc màu", "🎨"),
-    OBJECTS("Đồ vật", "🎒"),
+    ALL("Tất cả", "📚"),
+    BODY("Cơ thể", "🖐️"),
+    APPEARANCE("Ngoại hình", "🧑"),
+    PERSONALITY("Tính cách", "🌟"),
+    EMOTIONS("Cảm xúc", "😊"),
     FAMILY("Gia đình", "👨‍👩‍👧"),
-    NUMBERS("Số đếm", "🔢"),
-    BODY("Cơ thể", "🖐️")
+    HOBBIES("Sở thích", "🎨"),
+    FASHION("Thời trang", "👕"),
+    SHOPPING("Mua sắm", "🛍️"),
+    TRAVEL("Du lịch", "✈️"),
+    TIME("Thời gian", "⏰"),
+    SCHOOL("Trường học", "🏫"),
+    FRIENDS("Bạn bè", "🤝"),
+    WEATHER("Thời tiết", "🌤️"),
+    ENVIRONMENT("Môi trường", "🌍"),
+    ANIMALS("Động vật", "🐾"),
+    FOOD("Đồ ăn", "🍽️"),
+    DRINKS("Đồ uống", "🥤"),
+    COLORS("Màu sắc", "🌈"),
+    JOBS("Nghề nghiệp", "💼"),
+    TRAFFIC("Giao thông", "🚗"),
+    NATURE("Thiên nhiên", "🌿"),
+    BUSINESS("Kinh doanh", "📊"),
+    GREETINGS("Chào hỏi", "👋"),
+    ART("Nghệ thuật", "🎭"),
+    TECH("Công nghệ TT", "💻"),
+    HEALTH("Sức khỏe & Y tế", "🩺"),
+    PHONE_MAIL("Điện thoại & Thư", "📱"),
+    MEDIA("Truyền hình & Báo", "📰"),
+    FRUITS("Trái cây", "🍓"),
+    OBJECTS("Đồ vật", "🎒"),
+    NUMBERS("Số đếm", "🔢")
 }
 
 enum class GameType(val titleVi: String, val subtitleVi: String, val emoji: String) {

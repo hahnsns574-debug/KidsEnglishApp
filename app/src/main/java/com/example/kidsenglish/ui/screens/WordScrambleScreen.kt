@@ -68,7 +68,9 @@ fun WordScrambleScreen(
 ) {
     var sessionSeed by remember { mutableIntStateOf(0) }
     val questions = remember(difficulty, topic, sessionSeed) {
-        val pool = VocabularyRepository.getWords(topic, difficulty)
+        val rawPool = VocabularyRepository.getWords(topic, difficulty)
+        val singleWords = rawPool.filter { it.english.matches(Regex("^[A-Z]{2,11}$")) }
+        val pool = if (singleWords.size >= 4) singleWords else VocabularyRepository.allWords.filter { it.english.matches(Regex("^[A-Z]{2,11}$")) }
         GameAlgorithms.selectAdaptiveWords(pool, wordProgress, 5)
     }
 
