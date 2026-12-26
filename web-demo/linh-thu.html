@@ -138,6 +138,10 @@
         `;
       }).join("");
       kwRefreshSprites();
+      const stage = document.getElementById("bigPetStage");
+      if (stage && (kwStats.petType || "rabbit") === "rabbit" && kwStats.hat === "none") {
+        stage.innerHTML = `<img src="./pet-mochi.jpg" alt="Thỏ trắng Mochi" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply" />`;
+      }
     }
 
     window.interactPet = type => {

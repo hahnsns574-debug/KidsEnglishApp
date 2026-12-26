@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6C8C82" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Từ điển 31 chủ đề — Pingo English</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-home">
+  <main class="page-container" id="dictRoot"></main>
+
+  <script src="./vocab-bank.js"></script>
+  <script src="./app-core.js"></script>
+  <script>
+    kwMountShell("DICT", true);
+
+    let dTopic = "ALL";
+    let dDiff = "ALL";
+    let dQuery = "";
+
+    function safeJs(s) {
+      return String(s || "").replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "");
+    }
+
+    function renderDictPage() {
+      const topics = (typeof KW_TOPICS !== "undefined" ? KW_TOPICS : [{ id: "ALL", label: "Tất cả" }])
+        .filter(t => t.id === "ALL" || KW_WORDS.some(w => w.topic === t.id));
+      const favSet = new Set(kwStats.favWords || []);
+
+      const q = dQuery.trim().toLowerCase();
+      const filtered = KW_WORDS.filter(w => {
+        if (dTopic !== "ALL" && w.topic !== dTopic) return false;
+        if (dDiff !== "ALL" && w.diff !== dDiff) return false;
+        if (q && !(w.en.toLowerCase().includes(q) || w.vi.toLowerCase().includes(q) || w.ipa.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById("dictRoot").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <h1 class="page-title">Từ điển tiếng Anh theo chủ đề</h1>
+            <p class="page-sub">Trọn bộ ${topics.length - 1} chủ đề với ${KW_WORDS.length} từ vựng có phiên âm IPA, đọc chuẩn/chậm và lưu yêu thích</p>
+          </div>
+          <a href="./ghi-chu.html" class="btn btn-outline">Từ đã lưu (${favSet.size}) →</a>
+        </div>
+
+        <section class="card-panel" style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="dictSearch" value="${dQuery.replace(/"/g, "&quot;")}" oninput="setDictQuery(this.value)" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt hoặc phiên âm IPA..." style="flex:1;min-width:220px;border:1.5px solid var(--border-strong);border-radius:12px;padding:9px 13px;font-size:13.5px;background:#F7F8F4;outline:none" />
+            <div style="display:flex;gap:5px">
+              ${[["ALL","Mọi mức"],["EASY","Dễ"],["MEDIUM","Vừa"],["HARD","Khó"]].map(([k, lbl]) => `
+                <button class="filter-pill ${dDiff === k ? "active" : ""}" onclick="setDictDiff('${k}')">${lbl}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;max-height:118px;overflow-y:auto;padding-bottom:2px">
+            ${topics.map(t => {
+              const cnt = t.id === "ALL" ? KW_WORDS.length : KW_WORDS.filter(w => w.topic === t.id).length;
+              return `<button class="filter-pill ${dTopic === t.id ? "active" : ""}" style="padding:5px 10px;font-size:12px" onclick="setDictTopic('${t.id}')">${t.label} (${cnt})</button>`;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="card-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span style="font-size:14px;font-weight:800">Kết quả: ${filtered.length} từ vựng</span>
+            <a href="./tro-choi.html" style="font-size:12.5px;font-weight:700;color:var(--green-dark);text-decoration:none">Luyện tập bằng trò chơi →</a>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px">
+            ${filtered.slice(0, 180).map(w => {
+              const isFav = favSet.has(w.id);
+              return `
+                <div style="background:#F7F8F4;border:1.5px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                    <div>
+                      <div style="font-weight:800;font-size:15px;color:var(--text)">${w.en}</div>
+                      <div style="font-size:12px;color:var(--muted)">${w.ipa}</div>
+                      <div style="font-size:13.5px;font-weight:700;color:var(--green-dark);margin-top:3px">${w.vi}</div>
+                    </div>
+                    <button onclick="toggleFavWord('${w.id}')" title="Lưu vào sổ từ yêu thích" style="border:1.5px solid ${isFav ? "var(--amber)" : "var(--border)"};background:${isFav ? "var(--amber-soft)" : "#FCFBF7"};color:${isFav ? "var(--amber-dark)" : "var(--muted)"};border-radius:9px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer">
+                      ${isFav ? "★ Đã lưu" : "☆ Lưu"}
+                    </button>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-green" style="flex:1;padding:5px 8px;font-size:12px" onclick="kwSpeak('${safeJs(w.en)}', 0.86)">Nghe chuẩn</button>
+                    <button class="btn btn-outline" style="flex:1;padding:5px 8px;font-size:12px" onclick="kwSpeak('${safeJs(w.en)}', 0.55)">Đọc chậm</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+            ${filtered.length > 180 ? `<div style="grid-column:1/-1;text-align:center;font-size:12.5px;color:var(--muted);padding:10px">Đang hiển thị 180 từ đầu tiên. Chọn một chủ đề cụ thể hoặc gõ từ khóa để xem nhanh hơn.</div>` : ""}
+            ${filtered.length === 0 ? `<div style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);padding:20px">Không tìm thấy từ vựng phù hợp.</div>` : ""}
+          </div>
+        </section>
+      `;
+      const inp = document.getElementById("dictSearch");
+      if (inp && dQuery) { inp.focus(); inp.setSelectionRange(dQuery.length, dQuery.length); }
+    }
+
+    window.setDictTopic = t => { dTopic = t; renderDictPage(); };
+    window.setDictDiff = d => { dDiff = d; renderDictPage(); };
+    window.setDictQuery = q => { dQuery = q; renderDictPage(); };
+    window.toggleFavWord = id => {
+      const arr = kwStats.favWords || [];
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1); else { arr.unshift(id); kwPlayChirp(); }
+      kwStats.favWords = arr;
+      kwSaveStats(kwStats);
+      renderDictPage();
+    };
+
+    renderDictPage();
+  </script>
+</body>
+</html>

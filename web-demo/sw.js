@@ -1,14 +1,21 @@
-const CACHE_NAME = "pingo-english-clean-v6";
+const CACHE_NAME = "pingo-english-clean-v8";
 const ASSETS = [
   "./",
   "./index.html",
+  "./tu-dien.html",
+  "./tro-choi.html",
+  "./luyen-noi.html",
   "./quet-anh.html",
   "./linh-thu.html",
-  "./tro-choi.html",
+  "./ghi-chu.html",
   "./thanh-tich.html",
   "./styles.css",
   "./vocab-bank.js",
   "./app-core.js",
+  "./art-banner.jpg",
+  "./art-study.jpg",
+  "./art-cabin.jpg",
+  "./pet-mochi.jpg",
   "./manifest.json",
   "./icon.svg"
 ];

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6C8C82" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Luyện nghe & Nói — Pingo English</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-pet">
+  <main class="page-container" id="speakRoot"></main>
+
+  <script src="./vocab-bank.js"></script>
+  <script src="./app-core.js"></script>
+  <script>
+    kwMountShell("SPEAK", true);
+
+    const DIALOGUES = [
+      { title: "Chào hỏi làm quen", en: "Hello! My name is Minh. Nice to meet you!", vi: "Xin chào! Tên mình là Minh. Rất vui được gặp bạn!" },
+      { title: "Hỏi thăm sức khỏe", en: "How are you today? I am happy and energetic!", vi: "Hôm nay bạn thế nào? Mình rất vui và tràn đầy năng lượng!" },
+      { title: "Giới thiệu sở thích", en: "I like reading books and drawing pictures.", vi: "Mình thích đọc sách và vẽ tranh." },
+      { title: "Nói về thời tiết", en: "Today is sunny and warm. Let's go to the park!", vi: "Hôm nay trời nắng và ấm áp. Chúng mình ra công viên nhé!" },
+      { title: "Đi học ở trường", en: "My favorite subject at school is English.", vi: "Môn học yêu thích nhất của mình ở trường là tiếng Anh." },
+      { title: "Cảm ơn & Lịch sự", en: "Thank you very much! You are very kind.", vi: "Cảm ơn bạn rất nhiều! Bạn thật tốt bụng." },
+      { title: "Giới thiệu gia đình", en: "There are four people in my family.", vi: "Gia đình mình có bốn người." },
+      { title: "Nói về ước mơ", en: "I want to be a scientist or a teacher in the future.", vi: "Trong tương lai mình muốn làm nhà khoa học hoặc giáo viên." }
+    ];
+
+    let listenWord = pickSingleWord();
+    let listenFeedback = "";
+    let micFeedback = "Bấm nút 'Bắt đầu đọc' rồi đọc to câu tiếng Anh mẫu vào micro.";
+    let activeDlg = 0;
+
+    function pickSingleWord() {
+      const singles = KW_WORDS.filter(w => /^[A-Z]{3,8}$/.test(w.en));
+      return singles[Math.floor(Math.random() * singles.length)] || KW_WORDS[0];
+    }
+
+    function safeJs(s) {
+      return String(s || "").replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "");
+    }
+
+    function renderSpeakPage() {
+      const dlg = DIALOGUES[activeDlg];
+      document.getElementById("speakRoot").innerHTML = `
+        <div>
+          <h1 class="page-title">Luyện nghe & Nói tiếng Anh</h1>
+          <p class="page-sub">Nghe chép chính tả từ vựng và luyện phát âm các mẫu câu giao tiếp hàng ngày</p>
+        </div>
+
+        <div class="grid-2 resp" style="align-items:start">
+          <!-- Left: Listening Dictation -->
+          <section class="card-panel" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 class="section-heading" style="margin:0">1. Nghe & Gõ lại từ (Dictation)</h2>
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="nextListenWord()">Đổi từ khác</button>
+            </div>
+            <div style="background:#F3F7F4;border:1.5px solid var(--border);border-radius:14px;padding:16px;text-align:center">
+              <div style="font-size:12.5px;color:var(--muted);font-weight:700">Gợi ý nghĩa tiếng Việt</div>
+              <div style="font-size:21px;font-weight:800;color:var(--green-dark);margin:4px 0">${listenWord.vi}</div>
+              <div style="font-size:13px;color:var(--muted)">Phiên âm: ${listenWord.ipa} • Gồm ${listenWord.en.length} chữ cái</div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                <button class="btn btn-green" onclick="kwSpeak('${safeJs(listenWord.en)}', 0.85)">Nghe chuẩn</button>
+                <button class="btn btn-outline" onclick="kwSpeak('${safeJs(listenWord.en)}', 0.52)">Nghe chậm</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="dictationInp" onkeydown="if(event.key==='Enter')checkDictation()" placeholder="Gõ lại từ tiếng Anh bạn nghe được..." style="flex:1;border:1.5px solid var(--border-strong);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;text-transform:uppercase;background:#F7F8F4;outline:none" />
+              <button class="btn btn-amber" onclick="checkDictation()">Kiểm tra</button>
+            </div>
+            ${listenFeedback ? `<div style="font-size:13px;font-weight:700;padding:10px 12px;border-radius:12px;background:#F3F7F4;border:1px solid var(--border)">${listenFeedback}</div>` : ""}
+          </section>
+
+          <!-- Right: Shadowing Speaking with Mic -->
+          <section class="card-panel" style="display:flex;flex-direction:column;gap:12px">
+            <h2 class="section-heading" style="margin:0">2. Luyện nói mẫu câu giao tiếp</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${DIALOGUES.map((d, i) => `
+                <button class="filter-pill ${i === activeDlg ? "active" : ""}" style="padding:5px 10px;font-size:12px" onclick="selectDialogue(${i})">${d.title}</button>
+              `).join("")}
+            </div>
+            <div style="background:#F3F7F4;border:1.5px solid var(--border);border-radius:14px;padding:16px">
+              <div style="font-size:17px;font-weight:800;color:var(--text);line-height:1.45">"${dlg.en}"</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:6px">${dlg.vi}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+                <button class="btn btn-green" onclick="kwSpeak('${safeJs(dlg.en)}', 0.85)">Nghe mẫu</button>
+                <button class="btn btn-outline" onclick="kwSpeak('${safeJs(dlg.en)}', 0.58)">Nghe chậm</button>
+                <button class="btn btn-amber" onclick="practiceDialogueMic()">Bắt đầu đọc (Micro)</button>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--text);padding:10px 12px;border-radius:12px;background:#F7F8F4;border:1px solid var(--border)">
+              ${micFeedback}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    window.nextListenWord = () => {
+      listenWord = pickSingleWord();
+      listenFeedback = "";
+      kwSpeak(listenWord.en, 0.85);
+      renderSpeakPage();
+    };
+
+    window.checkDictation = () => {
+      const inp = document.getElementById("dictationInp");
+      const val = (inp ? inp.value : "").trim().toUpperCase();
+      if (!val) return;
+      if (val === listenWord.en) {
+        kwPlayWin();
+        kwStats.stars += 1;
+        kwStats.dailyCorrect += 1;
+        kwSaveStats(kwStats);
+        kwRefreshSprites();
+        listenFeedback = `Chính xác! "${listenWord.en}" (${listenWord.ipa}) — ${listenWord.vi}. Bạn nhận +1 sao!`;
+      } else {
+        kwPlayBad();
+        kwSpeak(listenWord.en, 0.6);
+        listenFeedback = `Chưa khớp (bạn gõ "${val}"). Đáp án đúng là "${listenWord.en}". Hãy nghe lại và thử từ tiếp theo nhé!`;
+      }
+      renderSpeakPage();
+    };
+
+    window.selectDialogue = i => {
+      activeDlg = i;
+      micFeedback = "Bấm 'Nghe mẫu' rồi bấm 'Bắt đầu đọc (Micro)' để kiểm tra độ chuẩn.";
+      kwSpeak(DIALOGUES[i].en, 0.85);
+      renderSpeakPage();
+    };
+
+    window.practiceDialogueMic = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        micFeedback = "Trình duyệt hiện tại không hỗ trợ nhận diện micro. Bạn hãy dùng Chrome hoặc Edge nhé.";
+        renderSpeakPage();
+        return;
+      }
+      const dlg = DIALOGUES[activeDlg];
+      const rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      micFeedback = "Đang lắng nghe... Bạn hãy đọc to câu mẫu bằng tiếng Anh nhé!";
+      renderSpeakPage();
+      rec.onresult = e => {
+        const spoken = (e.results[0][0].transcript || "").trim();
+        const targetWords = dlg.en.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
+        const spokenLow = spoken.toLowerCase();
+        const hits = targetWords.filter(w => spokenLow.includes(w)).length;
+        const pct = Math.round((hits / Math.max(1, targetWords.length)) * 100);
+        if (pct >= 60) {
+          kwPlayWin();
+          kwStats.stars += 1;
+          kwSaveStats(kwStats);
+          kwRefreshSprites();
+          micFeedback = `Rất tốt (${pct}% khớp)! Hệ thống nghe được: "${spoken}". Bạn nhận +1 sao!`;
+        } else {
+          kwPlayBad();
+          micFeedback = `Hệ thống nghe được: "${spoken}" (${pct}% khớp). Hãy nghe mẫu chậm rồi thử đọc lại nhé!`;
+        }
+        renderSpeakPage();
+      };
+      rec.onerror = () => {
+        micFeedback = "Chưa thu được giọng nói. Kiểm tra quyền micro của trình duyệt rồi thử lại nhé.";
+        renderSpeakPage();
+      };
+      rec.start();
+    };
+
+    renderSpeakPage();
+  </script>
+</body>
+</html>

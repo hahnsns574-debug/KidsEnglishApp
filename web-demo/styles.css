@@ -106,19 +106,19 @@ body.theme-awards { background: #ECEFE9; }
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
 }
 
 .side-nav-link {
   text-decoration: none;
-  padding: 10px 13px;
-  border-radius: 12px;
-  font-size: 13.5px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 13px;
   font-weight: 700;
-  color: rgba(252, 251, 247, 0.88);
+  color: rgba(252, 251, 247, 0.9);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   transition: background 0.15s, color 0.15s;
 }
 
@@ -162,16 +162,16 @@ body.theme-awards { background: #ECEFE9; }
   margin-left: -14px;
   margin-right: -14px;
   position: relative;
-  height: 158px;
+  height: 132px;
   pointer-events: none;
 }
 
 .sidebar-forest-pet {
   position: absolute;
   left: 20px;
-  bottom: 16px;
-  width: 66px;
-  height: 68px;
+  bottom: 12px;
+  width: 62px;
+  height: 64px;
   z-index: 2;
   pointer-events: auto;
   cursor: pointer;
@@ -275,11 +275,80 @@ body.theme-awards { background: #ECEFE9; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
 
 @media (max-width: 720px) {
   .grid-2.resp, .grid-4.resp { grid-template-columns: 1fr; }
   .grid-4.cards { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Watercolor Panoramic Header Banner (Real Hand-Painted Lakeside Art) */
+.watercolor-banner {
+  position: relative;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  overflow: hidden;
+  min-height: 204px;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px 22px;
+  background-color: #DDEAE6;
+  background-image: linear-gradient(90deg, rgba(252, 251, 247, 0.88) 0%, rgba(252, 251, 247, 0.72) 48%, rgba(252, 251, 247, 0.08) 100%), url('./art-banner.jpg');
+  background-size: cover;
+  background-position: center 62%;
+  box-shadow: 0 6px 18px rgba(43, 63, 57, 0.07);
+}
+@media (max-width: 720px) {
+  .watercolor-banner {
+    background-image: linear-gradient(180deg, rgba(252, 251, 247, 0.86) 0%, rgba(252, 251, 247, 0.62) 60%, rgba(252, 251, 247, 0.25) 100%), url('./art-banner.jpg');
+    min-height: 190px;
+  }
+}
+
+.grid-3-bento {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 1fr;
+  gap: 15px;
+}
+.grid-3-bento > * { min-width: 0; }
+@media (max-width: 960px) {
+  .grid-3-bento { grid-template-columns: 1fr; }
+}
+
+.lesson-thumb {
+  width: 82px;
+  height: 82px;
+  border-radius: 13px;
+  object-fit: cover;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.study-nook-img {
+  width: 150px;
+  height: 195px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .study-nook-img { width: 100%; height: 175px; }
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.hm-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #E8EFEA;
+}
+.hm-cell.l1 { background: #C2DBD0; }
+.hm-cell.l2 { background: #8CB8A8; }
+.hm-cell.l3 { background: #5B8C7D; }
 
 /* Soft Storybook Illustrated Banner (Home Header) */
 .cozy-banner {

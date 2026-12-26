@@ -69,6 +69,8 @@ function kwLoadStats() {
     stars: 4, games: 0, streak: 0, treats: 3, dailyCorrect: 0, questClaimed: false,
     petXp: 25, petLv: 1, hat: "none", ownedHats: ["none", "scarf"],
     scannedWords: [],
+    favWords: [],
+    notes: [],
     unlockMedium: false, unlockHard: false, progress: {},
     communityBoard: [
       { name: "Minh Khôi", stars: 26, words: 18 },
@@ -320,11 +322,14 @@ function kwBuildChibiPingoSvg(hatId, mood) {
 }
 
 const KW_ICONS = {
-  home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
-  scan: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
-  pet: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><path d="M10 15c1.2 1 2.8 1 4 0"/></svg>`,
-  games: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>`,
-  awards: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5L17 21l-1.5-7"/></svg>`,
+  home: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
+  book: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  games: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>`,
+  mic: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+  scan: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  pet: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><path d="M10 15c1.2 1 2.8 1 4 0"/></svg>`,
+  note: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+  awards: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5L17 21l-1.5-7"/></svg>`,
   star: `<svg width="15" height="15" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`,
   fish: `<svg width="15" height="15" viewBox="0 0 24 24" fill="#0EA5E9"><path d="M12 6c4.5 0 8 3 9.5 6-1.5 3-5 6-9.5 6-2.8 0-5.3-1.2-7.2-3L2 17V7l2.8 2C6.7 7.2 9.2 6 12 6z"/></svg>`
 };
@@ -399,11 +404,14 @@ function kwShowBubble(msg, ms = 3400) {
 
 function kwMountShell(activePage, showFloatMascot = true) {
   const pages = [
-    { id: "HOME", href: "./index.html", ic: KW_ICONS.home, label: "Trang chủ", short: "Trang chủ" },
-    { id: "SCAN", href: "./quet-anh.html", ic: KW_ICONS.scan, label: "Quét ảnh", short: "Quét ảnh" },
-    { id: "PET", href: "./linh-thu.html", ic: KW_ICONS.pet, label: "Đổi linh thú", short: "Linh thú" },
-    { id: "GAMES", href: "./tro-choi.html", ic: KW_ICONS.games, label: "Trò chơi", short: "Trò chơi" },
-    { id: "AWARDS", href: "./thanh-tich.html", ic: KW_ICONS.awards, label: "Tiến độ", short: "Tiến độ" }
+    { id: "HOME", href: "./index.html", ic: KW_ICONS.home, label: "Trang chủ", short: "Trang chủ", mob: true },
+    { id: "DICT", href: "./tu-dien.html", ic: KW_ICONS.book, label: "Từ điển 766 từ", short: "Từ điển", mob: true },
+    { id: "GAMES", href: "./tro-choi.html", ic: KW_ICONS.games, label: "Trò chơi & Thẻ từ", short: "Trò chơi", mob: true },
+    { id: "SPEAK", href: "./luyen-noi.html", ic: KW_ICONS.mic, label: "Luyện nghe & Nói", short: "Nghe nói", mob: false },
+    { id: "SCAN", href: "./quet-anh.html", ic: KW_ICONS.scan, label: "Quét hình ảnh", short: "Quét ảnh", mob: true },
+    { id: "PET", href: "./linh-thu.html", ic: KW_ICONS.pet, label: "Đổi linh thú", short: "Linh thú", mob: true },
+    { id: "NOTES", href: "./ghi-chu.html", ic: KW_ICONS.note, label: "Sổ ghi chú", short: "Ghi chú", mob: false },
+    { id: "AWARDS", href: "./thanh-tich.html", ic: KW_ICONS.awards, label: "Tiến độ & Cài đặt", short: "Tiến độ", mob: false }
   ];
 
   // Desktop Cozy Sage Left Sidebar (Quiet Place Storybook Style)
@@ -462,7 +470,7 @@ function kwMountShell(activePage, showFloatMascot = true) {
 
   const mobNav = document.createElement("nav");
   mobNav.className = "mobile-bottom-nav";
-  mobNav.innerHTML = pages.map(p => `
+  mobNav.innerHTML = pages.filter(p => p.mob).map(p => `
     <a href="${p.href}" class="mob-nav-link ${p.id === activePage ? "active" : ""}">
       ${p.ic}<span>${p.short}</span>
     </a>
