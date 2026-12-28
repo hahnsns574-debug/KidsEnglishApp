@@ -26,8 +26,84 @@
     .mem-card { aspect-ratio: 1; border-radius: 16px; border: 2px solid #BAE6FD; background: var(--blue-soft); color: var(--blue-dark); font-weight: 800; cursor: pointer; border-bottom-width: 3px; display: flex; align-items: center; justify-content: center; padding: 6px; }
     .mem-card.flipped { background: #fff; border-color: var(--blue); }
     .mem-card.matched { background: var(--green-soft); color: var(--green-dark); border-color: var(--green); }
-    .bubble-arena { position: relative; height: 350px; max-width: 540px; margin: 0 auto; background: #F0F9FF; border-radius: 20px; border: 2px solid #BAE6FD; overflow: hidden; }
-    .word-bubble { position: absolute; width: 104px; height: 104px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; background: #fff; border: 2.5px solid #7DD3FC; box-shadow: 0 6px 14px rgba(14,165,233,0.12); transition: transform 0.15s, opacity 0.2s; }
+    .bubble-arena { position: relative; height: 350px; max-width: 540px; margin: 0 auto; background: #EAF2EE; border-radius: 20px; border: 2px solid var(--border-strong); overflow: hidden; }
+    .word-bubble { position: absolute; width: 104px; height: 104px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; background: #FCFBF7; border: 2px solid var(--green); box-shadow: 0 6px 14px rgba(43,63,57,0.1); transition: transform 0.15s, opacity 0.2s; }
+
+    /* Watercolor Games Hero Banner */
+    .games-hero {
+      position: relative;
+      border-radius: 20px;
+      border: 1.5px solid var(--border-strong);
+      overflow: hidden;
+      min-height: 192px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: flex-end;
+      background-color: #E2ECE7;
+      background-image: linear-gradient(90deg, rgba(252,251,247,0.92) 0%, rgba(252,251,247,0.78) 46%, rgba(252,251,247,0.06) 100%), url('./art-games.jpg');
+      background-size: cover;
+      background-position: center 45%;
+      box-shadow: 0 6px 18px rgba(43,63,57,0.07);
+    }
+    @media (max-width: 720px) {
+      .games-hero {
+        background-image: linear-gradient(180deg, rgba(252,251,247,0.88) 0%, rgba(252,251,247,0.68) 65%, rgba(252,251,247,0.2) 100%), url('./art-games.jpg');
+      }
+    }
+
+    /* Cozy Illustrated Game Cards */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .game-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .game-grid { grid-template-columns: 1fr; } }
+
+    .game-tile {
+      background: #FCFBF7;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      box-shadow: 0 3px 10px rgba(43,63,57,0.04);
+    }
+    .game-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--green);
+      box-shadow: 0 10px 22px rgba(43,63,57,0.09);
+    }
+    .game-tile.featured {
+      background: linear-gradient(180deg, #FCFBF7 0%, #FBF3EC 100%);
+      border-color: #E8B5A2;
+    }
+    .game-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .game-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .arcade-pad {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+    }
   </style>
 </head>
 <body class="theme-games">
@@ -100,76 +176,134 @@
       if (timerId) { clearInterval(timerId); timerId = null; }
       window.kwHintFn = null;
       document.getElementById("gamesRoot").innerHTML = `
-        <div>
-          <h1 class="page-title">Bài học & Trò chơi</h1>
-          <p class="page-sub">Chọn mức độ và chủ đề từ vựng để bắt đầu luyện tập</p>
-        </div>
+        <!-- Watercolor Aviator Hero Banner -->
+        <section class="games-hero">
+          <div style="max-width:500px">
+            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(252,251,247,0.92);border:1px solid var(--border-strong);border-radius:99px;padding:3px 11px;font-size:11.5px;font-weight:700;color:var(--green-dark);margin-bottom:7px">
+              6 Trò chơi tương tác • ${TOPICS.length - 1} chủ đề (${KW_WORDS.length} từ IPA)
+            </div>
+            <h1 style="margin:0 0 6px;font-size:23px;font-weight:800;color:var(--text)">Khu vườn Bài học & Trò chơi</h1>
+            <p style="margin:0 0 13px;font-size:13px;color:#3E554D;line-height:1.5;font-weight:500">
+              Lái phi cơ bắn máy bay học từ, đấu nối từ tiếng Anh với linh thú hoặc ôn thẻ Flashcards theo cấp độ từ dễ đến khó.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-amber" onclick="startPlaneShooter()">Chơi Bắn máy bay</button>
+              <button class="btn btn-green" onclick="startWordChain()">Đấu Nối từ</button>
+              <button class="btn btn-outline" onclick="startFlashcards()">Thẻ Flashcards</button>
+            </div>
+          </div>
+        </section>
 
+        <!-- Clean Config Panel -->
         <section class="card-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <span style="font-weight:800;font-size:15px">1. Mức độ</span>
-            ${(!kwStats.unlockMedium || !kwStats.unlockHard) ? `<button class="btn btn-outline" style="padding:5px 12px;font-size:12px" onclick="unlockAll()">Mở khóa tất cả</button>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <span style="font-weight:800;font-size:14.5px">1. Chọn mức độ luyện tập</span>
+            ${(!kwStats.unlockMedium || !kwStats.unlockHard) ? `<button class="btn btn-outline" style="padding:5px 11px;font-size:12px" onclick="unlockAll()">Mở khóa tất cả mức</button>` : ""}
           </div>
           <div class="grid-3">
             ${Object.entries(DIFFS).map(([k, v]) => {
               const ok = isUnlocked(k), act = gState.diff === k;
-              return `<button ${ok ? "" : "disabled"} onclick="setDiff('${k}')" class="btn ${act ? "btn-green" : "btn-outline"}" style="padding:10px">${ok ? v.label : "Khóa: " + v.short}</button>`;
+              return `<button ${ok ? "" : "disabled"} onclick="setDiff('${k}')" class="btn ${act ? "btn-green" : "btn-outline"}" style="padding:9px">${ok ? v.label : "Khóa: " + v.short}</button>`;
             }).join("")}
           </div>
           <div style="font-size:12.5px;color:var(--muted);margin-top:8px">${DIFFS[gState.diff].desc}</div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px">
-            <span style="font-weight:800;font-size:15px">2. Chủ đề (${TOPICS.length - 1} chủ đề • ${KW_WORDS.length} từ vựng)</span>
-            <span style="font-size:12px;font-weight:700;color:var(--blue-dark)">Đang chọn: ${topicCount(gState.topic)} từ</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px;flex-wrap:wrap;gap:6px">
+            <span style="font-weight:800;font-size:14.5px">2. Chủ đề từ vựng (${TOPICS.length - 1} chủ đề)</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:12px;font-weight:700;color:var(--green-dark)">Đang chọn: ${topicCount(gState.topic)} từ</span>
+              <button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick="startVocabList()">Xem bảng từ</button>
+            </div>
           </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;max-height:132px;overflow-y:auto;padding-bottom:4px">
-            ${TOPICS.map(t => `<button class="filter-pill ${gState.topic === t.id ? "active" : ""}" style="padding:5px 11px;font-size:12.5px" onclick="setTopic('${t.id}')">${t.label} (${topicCount(t.id)})</button>`).join("")}
-          </div>
-        </section>
-
-        <!-- Flashcards & Thematic Dictionary -->
-        <section class="card-panel" style="background:#F0F9FF;border-color:#BAE6FD;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
-          <div style="flex:1;min-width:230px">
-            <div style="font-size:16.5px;font-weight:800;color:var(--blue-dark)">Học từ qua thẻ & Bảng từ vựng chủ đề</div>
-            <div style="font-size:13px;color:#475569;margin-top:3px">Lật thẻ Flashcards hoặc tra cứu nhanh toàn bộ ${topicCount(gState.topic)} từ có phiên âm IPA và phát âm mẫu.</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-outline" onclick="startVocabList()">Bảng từ vựng (${topicCount(gState.topic)})</button>
-            <button class="btn btn-blue" onclick="startFlashcards()">Xem thẻ từ</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;max-height:112px;overflow-y:auto;padding-bottom:2px">
+            ${TOPICS.map(t => `<button class="filter-pill ${gState.topic === t.id ? "active" : ""}" style="padding:5px 10px;font-size:12px" onclick="setTopic('${t.id}')">${t.label} (${topicCount(t.id)})</button>`).join("")}
           </div>
         </section>
 
-        <!-- 6 Mini-Games -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">
-          <button class="card-panel" style="cursor:pointer;text-align:left;background:#FBF4EE;border-color:var(--amber)" onclick="startPlaneShooter()">
-            <div style="font-size:11.5px;font-weight:800;color:var(--amber-dark);margin-bottom:4px">HOT • Trò chơi 6</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Bắn máy bay học từ</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Kiểu máy điện tử Arcade: lái phi cơ bắn hạ đúng máy bay mang từ tiếng Anh khớp nghĩa!</div>
+        <!-- 6 Beautiful Storybook Game Cards -->
+        <div class="game-grid">
+          <button class="game-tile featured" onclick="startPlaneShooter()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#FAEDE6;color:#C2694C">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              </div>
+              <span class="game-tag" style="background:#FAEDE6;color:#C2694C">Arcade 60 FPS</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Bắn máy bay học từ</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Lái phi cơ cổ điển qua bầu trời mây, bắn hạ đúng máy bay mang từ tiếng Anh khớp nghĩa!</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:#C2694C">Bay ngay →</div>
           </button>
-          <button class="card-panel" style="cursor:pointer;text-align:left;background:#F5F8F4;border-color:var(--green)" onclick="startWordChain()">
-            <div style="font-size:11.5px;font-weight:800;color:var(--green-dark);margin-bottom:4px">MỚI • Trò chơi 5</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Nối từ tiếng Anh</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Đấu nối chữ cái cuối cùng với linh thú (APPLE → ELEPHANT → TIGER...), hỗ trợ gõ & nói micro.</div>
+
+          <button class="game-tile" style="border-color:#B9D3C8" onclick="startWordChain()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#E1EEE9;color:#456F62">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <span class="game-tag" style="background:#E1EEE9;color:#456F62">Đấu linh thú</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Nối từ tiếng Anh</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Đấu nối chữ cái cuối cùng (APPLE → ELEPHANT → TIGER...), hỗ trợ gõ chữ và nói micro.</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--green-dark)">Chơi ngay →</div>
           </button>
-          <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startScramble()">
-            <div style="font-size:12px;font-weight:700;color:var(--blue-dark);margin-bottom:4px">Trò chơi 1</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Ghép từ tiếng Anh</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Sắp xếp các chữ cái xáo trộn thành từ vựng đúng theo hình gợi ý.</div>
+
+          <button class="game-tile" onclick="startScramble()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#EDF3EF;color:#456F62">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              </div>
+              <span class="game-tag" style="background:#EDF3EF;color:#456F62">Ghép chữ</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Ghép từ tiếng Anh</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Sắp xếp các mảnh chữ cái xáo trộn thành từ tiếng Anh chính xác theo gợi ý nghĩa.</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--green-dark)">Chơi ngay →</div>
           </button>
-          <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startMatching()">
-            <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:4px">Trò chơi 2</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Lật thẻ ghép hình</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Ghi nhớ vị trí và lật mở từng cặp thẻ hình ảnh – từ tiếng Anh tương ứng.</div>
+
+          <button class="game-tile" onclick="startMatching()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#EDF3EF;color:#456F62">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="16" rx="2.5"/><path d="M16 8h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10"/></svg>
+              </div>
+              <span class="game-tag" style="background:#EDF3EF;color:#456F62">Trí nhớ</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Lật thẻ ghép hình</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Ghi nhớ vị trí và lật mở từng cặp thẻ biểu tượng – từ tiếng Anh tương ứng.</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--green-dark)">Chơi ngay →</div>
           </button>
-          <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startPhonetics()">
-            <div style="font-size:12px;font-weight:700;color:var(--amber-dark);margin-bottom:4px">Trò chơi 3</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Xác định phiên âm</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe phát âm và đọc phiên âm quốc tế IPA để chọn đáp án đúng.</div>
+
+          <button class="game-tile" onclick="startPhonetics()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#FBF1E3;color:#B97E38">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </div>
+              <span class="game-tag" style="background:#FBF1E3;color:#B97E38">Nghe & IPA</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Xác định phiên âm</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe phát âm chuẩn/chậm kết hợp đọc ký hiệu IPA để chọn từ chính xác.</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:#B97E38">Chơi ngay →</div>
           </button>
-          <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startBubblePop()">
-            <div style="font-size:12px;font-weight:700;color:#6366F1;margin-bottom:4px">Trò chơi 4</div>
-            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Chọn bóng từ vựng</div>
-            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe từ được đọc và chạm nhanh vào quả bóng mang từ khớp nghĩa.</div>
+
+          <button class="game-tile" onclick="startBubblePop()">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div class="game-icon-box" style="background:#EDF3EF;color:#456F62">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="5"/><circle cx="17" cy="14" r="4"/><circle cx="14" cy="6" r="2.5"/></svg>
+              </div>
+              <span class="game-tag" style="background:#EDF3EF;color:#456F62">Phản xạ</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Chọn bóng từ vựng</div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe từ được đọc và chạm thật nhanh vào quả bóng mang từ khớp nghĩa tiếng Việt.</div>
+            </div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--green-dark)">Chơi ngay →</div>
           </button>
         </div>
       `;
@@ -766,25 +900,40 @@
       const totalWaves = 8;
       const pool = selectAdaptive(getPool().filter(w => w.en.length <= 12), totalWaves);
       const allDistractors = KW_WORDS.filter(w => w.en.length <= 12);
-      let waveIdx = 0, score = 0, hits = 0, lives = 3, fin = false;
-      let feedbackTxt = "Di chuyển bằng Chuột / Phím ← → hoặc chạm kéo trên màn hình. Tự động bắn hoặc bấm Space!";
+      let waveIdx = 0, score = 0, hits = 0, combo = 0, lives = 3, fin = false;
+      let feedbackTxt = "Di chuyển phi cơ bằng Chuột, phím ← → hoặc nút bên dưới. Tự động bắn hoặc bấm Space!";
 
-      const W = 560, H = 400;
-      const plane = { x: W / 2, y: H - 46, vx: 0, fireCd: 0 };
+      const W = 560, H = 410;
+      const plane = { x: W / 2, y: H - 52, prevX: W / 2, tilt: 0, fireCd: 0, propPhase: 0, hitFlash: 0 };
       const keys = { left: false, right: false, space: false };
       let bullets = [];
       let enemies = [];
       let particles = [];
-      let clouds = Array.from({ length: 7 }, (_, i) => ({
+      let shockwaves = [];
+      let popups = [];
+      let shakeFrames = 0;
+      let frameTick = 0;
+      let clouds = Array.from({ length: 9 }, (_, i) => ({
         x: Math.random() * W,
-        y: (i * 65) % H,
-        r: 18 + Math.random() * 20,
-        sp: 0.4 + Math.random() * 0.5
+        y: (i * 52) % H,
+        r: 22 + Math.random() * 24,
+        sp: 0.35 + Math.random() * 0.55,
+        alpha: 0.14 + Math.random() * 0.16
+      }));
+      let balloons = [
+        { x: 90, y: 120, sp: 0.18, c1: "#DF8365", c2: "#FCFBF7", s: 12 },
+        { x: 465, y: 240, sp: 0.14, c1: "#8CB8A8", c2: "#FBF1E3", s: 9 }
+      ];
+      let starsBg = Array.from({ length: 24 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * (H * 0.52),
+        r: 0.8 + Math.random() * 1.4,
+        ph: Math.random() * 6
       }));
       let waveDelay = 0;
 
-      function playLaser() { kwBeep(860, 0.045, "square"); }
-      function playBoom() { kwBeep(150, 0.14, "sawtooth"); kwBeep(95, 0.18, "triangle", 0.05); }
+      function playLaser() { kwBeep(880, 0.04, "square"); }
+      function playBoom() { kwBeep(160, 0.14, "sawtooth"); kwBeep(92, 0.18, "triangle", 0.05); }
 
       function spawnWave() {
         if (waveIdx >= pool.length || lives <= 0) {
@@ -796,7 +945,7 @@
         }
         const target = pool[waveIdx];
         const count = gState.diff === "EASY" ? 3 : 4;
-        const speed = gState.diff === "HARD" ? 1.15 : gState.diff === "MEDIUM" ? 0.85 : 0.62;
+        const speed = gState.diff === "HARD" ? 1.1 : gState.diff === "MEDIUM" ? 0.82 : 0.6;
         const opts = shuffle([
           target,
           ...shuffle(allDistractors.filter(w => w.id !== target.id && w.en !== target.en)).slice(0, count - 1)
@@ -806,10 +955,10 @@
           word: w,
           isTarget: w.id === target.id,
           x: colW * i + colW / 2,
-          y: -36 - i * 18,
-          vy: speed + (Math.random() * 0.15),
-          hp: 1,
-          wobble: Math.random() * Math.PI * 2
+          y: -40 - i * 20,
+          vy: speed + (Math.random() * 0.14),
+          wobble: Math.random() * Math.PI * 2,
+          bodyColor: ["#DF8365", "#6C8C82", "#D99B52", "#7E9CB2"][i % 4]
         }));
         bullets = [];
         updateHud();
@@ -817,10 +966,11 @@
       }
 
       function spawnExplosion(x, y, color) {
-        for (let i = 0; i < 16; i++) {
-          const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
-          const sp = 1.6 + Math.random() * 3.2;
-          particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 26, color });
+        shockwaves.push({ x, y, r: 6, maxR: 52, color });
+        for (let i = 0; i < 22; i++) {
+          const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.25;
+          const sp = 1.8 + Math.random() * 3.8;
+          particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 28 + Math.floor(Math.random() * 10), maxLife: 38, r: 2.5 + Math.random() * 3, color });
         }
       }
 
@@ -831,13 +981,16 @@
         const lEl = document.getElementById("shLives");
         const fEl = document.getElementById("shFeedback");
         if (tEl && target) tEl.innerHTML = `<span style="color:var(--green-dark)">${target.vi}</span> <span style="font-size:13px;color:var(--muted);font-weight:600">${target.ipa}</span>`;
-        if (sEl) sEl.textContent = `Đợt ${Math.min(waveIdx + 1, totalWaves)}/${totalWaves} • Điểm: ${score}`;
+        if (sEl) sEl.textContent = `Đợt ${Math.min(waveIdx + 1, totalWaves)}/${totalWaves} • Điểm: ${score}${combo >= 2 ? ` • Combo ×${combo}` : ""}`;
         if (lEl) lEl.textContent = "❤️".repeat(Math.max(0, lives)) + "🤍".repeat(Math.max(0, 3 - lives));
         if (fEl) fEl.textContent = feedbackTxt;
       }
 
-      window._shSpeakTarget = () => {
-        if (pool[waveIdx]) kwSpeak(pool[waveIdx].en, 0.86);
+      window._shSpeakTarget = () => { if (pool[waveIdx]) kwSpeak(pool[waveIdx].en, 0.86); };
+      window._shHold = (dir, down) => {
+        if (dir === "left") keys.left = down;
+        if (dir === "right") keys.right = down;
+        if (dir === "fire") { keys.space = down; if (down) fireBullet(); }
       };
 
       function renderShooterShell() {
@@ -851,15 +1004,13 @@
                 <div id="shScore" style="font-size:12px;color:var(--muted)">Đợt ${Math.min(waveIdx + 1, totalWaves)}/${totalWaves} • Điểm: ${score}</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <span id="shLives" style="font-size:15px;letter-spacing:2px">${"❤️".repeat(Math.max(0, lives))}${"🤍".repeat(Math.max(0, 3 - lives))}</span>
-            </div>
+            <span id="shLives" style="font-size:15px;letter-spacing:2px">${"❤️".repeat(Math.max(0, lives))}${"🤍".repeat(Math.max(0, 3 - lives))}</span>
           </div>
 
           <section class="card-panel" style="max-width:610px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F3F7F4;border:1.5px solid var(--border);border-radius:13px;padding:10px 14px;flex-wrap:wrap">
               <div>
-                <div style="font-size:11.5px;font-weight:700;color:var(--muted)">Bắn hạ máy bay mang từ tiếng Anh có nghĩa:</div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--muted)">Bắn hạ phi cơ mang từ tiếng Anh có nghĩa:</div>
                 <div id="shTargetVi" style="font-size:20px;font-weight:800;margin-top:2px">
                   <span style="color:var(--green-dark)">${target.vi}</span> <span style="font-size:13px;color:var(--muted);font-weight:600">${target.ipa}</span>
                 </div>
@@ -867,8 +1018,15 @@
               <button class="btn btn-green" style="padding:7px 12px;font-size:12.5px" onclick="_shSpeakTarget()">🔊 Nghe từ</button>
             </div>
 
-            <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--border-strong);background:#172A3A">
+            <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--border-strong);background:#1F3A4B;box-shadow:0 8px 22px rgba(31,58,75,0.18)">
               <canvas id="shooterCanvas" width="${W}" height="${H}" style="width:100%;height:auto;display:block;touch-action:none;cursor:crosshair"></canvas>
+            </div>
+
+            <!-- Tactile Arcade Pad for Easy Mobile & Mouse Play -->
+            <div class="arcade-pad">
+              <button class="btn btn-outline" onpointerdown="_shHold('left',true)" onpointerup="_shHold('left',false)" onpointerleave="_shHold('left',false)">◀ Lái trái</button>
+              <button class="btn btn-amber" onpointerdown="_shHold('fire',true)" onpointerup="_shHold('fire',false)" onpointerleave="_shHold('fire',false)">Bắn nhanh (Space)</button>
+              <button class="btn btn-outline" onpointerdown="_shHold('right',true)" onpointerup="_shHold('right',false)" onpointerleave="_shHold('right',false)">Lái phải ▶</button>
             </div>
 
             <div id="shFeedback" style="font-size:12.5px;font-weight:600;color:var(--muted);text-align:center">${feedbackTxt}</div>
@@ -897,7 +1055,7 @@
       function movePointer(clientX) {
         const rect = cv.getBoundingClientRect();
         const relX = ((clientX - rect.left) / rect.width) * W;
-        plane.x = Math.max(28, Math.min(W - 28, relX));
+        plane.x = Math.max(32, Math.min(W - 32, relX));
       }
       function onPointerMove(e) { movePointer(e.clientX); }
       function onPointerDown(e) { movePointer(e.clientX); fireBullet(); }
@@ -916,114 +1074,240 @@
 
       function fireBullet() {
         if (plane.fireCd > 0 || waveDelay > 0 || fin) return;
-        bullets.push({ x: plane.x, y: plane.y - 22, vy: -8.5 });
-        plane.fireCd = 16;
+        bullets.push({ x: plane.x - 9, y: plane.y - 18, vy: -9.2 });
+        bullets.push({ x: plane.x + 9, y: plane.y - 18, vy: -9.2 });
+        plane.fireCd = 15;
         playLaser();
       }
 
-      function drawPlayerPlane(x, y) {
+      function drawHotAirBalloon(bl) {
+        ctx.save();
+        ctx.translate(bl.x, bl.y);
+        ctx.fillStyle = bl.c1;
+        ctx.beginPath();
+        ctx.arc(0, 0, bl.s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = bl.c2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bl.s * 0.45, bl.s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#8C6B4F";
+        ctx.fillRect(-bl.s * 0.25, bl.s + 3, bl.s * 0.5, bl.s * 0.35);
+        ctx.restore();
+      }
+
+      function drawPlayerPlane(x, y, tilt) {
         ctx.save();
         ctx.translate(x, y);
-        // Thruster flame
-        ctx.fillStyle = Math.random() > 0.5 ? "#F59E0B" : "#EF4444";
+        ctx.rotate(tilt);
+        if (plane.hitFlash > 0 && Math.floor(plane.hitFlash / 3) % 2 === 0) ctx.globalAlpha = 0.45;
+
+        // Soft drop shadow
+        ctx.fillStyle = "rgba(15,28,38,0.22)";
         ctx.beginPath();
-        ctx.moveTo(-6, 16); ctx.lineTo(0, 26 + Math.random() * 5); ctx.lineTo(6, 16);
+        ctx.ellipse(0, 26, 20, 6, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Wings
+
+        // Warm Golden Engine Flame
+        const fl = 9 + Math.sin(frameTick * 0.8) * 3;
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath();
+        ctx.moveTo(-5, 19); ctx.lineTo(0, 19 + fl); ctx.lineTo(5, 19); ctx.fill();
+        ctx.fillStyle = "#FEF3C7";
+        ctx.beginPath();
+        ctx.moveTo(-2.5, 19); ctx.lineTo(0, 19 + fl * 0.65); ctx.lineTo(2.5, 19); ctx.fill();
+
+        // Rear Tail Stabilizer
+        ctx.fillStyle = "#C8955A";
+        ctx.strokeStyle = "#423E3A";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-13, 11, 26, 6, 3);
+        ctx.fill(); ctx.stroke();
+
+        // Main Vintage Biplane Wings (Warm Wooden Gold + Sage Stripes)
+        ctx.fillStyle = "#E3B878";
+        ctx.beginPath();
+        ctx.roundRect(-32, -7, 64, 13, 6);
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#5B8C7D";
-        ctx.beginPath();
-        ctx.moveTo(0, -10); ctx.lineTo(-26, 12); ctx.lineTo(-22, 17); ctx.lineTo(0, 8);
-        ctx.lineTo(22, 17); ctx.lineTo(26, 12); ctx.closePath();
-        ctx.fill();
+        ctx.fillRect(-26, -6, 6, 11);
+        ctx.fillRect(20, -6, 6, 11);
+
         // Fuselage
         ctx.fillStyle = "#FCFBF7";
         ctx.beginPath();
-        ctx.moveTo(0, -24); ctx.lineTo(-8, 14); ctx.lineTo(8, 14); ctx.closePath();
-        ctx.fill();
-        // Cockpit
+        ctx.moveTo(0, -26);
+        ctx.quadraticCurveTo(9, -12, 8, 17);
+        ctx.lineTo(-8, 17);
+        ctx.quadraticCurveTo(-9, -12, 0, -26);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Cute Little Bunny Pilot Ears & Terracotta Scarf inside Cockpit
         ctx.fillStyle = "#DF8365";
         ctx.beginPath();
-        ctx.ellipse(0, -4, 4.5, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 1, 6, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FCFBF7";
+        ctx.beginPath();
+        ctx.arc(0, -1, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-3.5, -8, 2.5, 5);
+        ctx.fillRect(1, -8, 2.5, 5);
+
+        // Spinning Nose Propeller Blur
+        const propW = 14 + Math.sin(plane.propPhase) * 9;
+        ctx.strokeStyle = "rgba(252,251,247,0.85)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-propW, -27); ctx.lineTo(propW, -27);
+        ctx.stroke();
+        ctx.fillStyle = "#DF8365";
+        ctx.beginPath();
+        ctx.arc(0, -26, 3.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      function drawEnemyPlane(en) {
+      function drawEnemyPlane(en, isAligned) {
         ctx.save();
         ctx.translate(en.x, en.y);
-        // Retro Enemy Jet pointing down
-        ctx.fillStyle = "#DF8365";
+
+        // Lock-on Reticle when player aims directly underneath!
+        if (isAligned) {
+          ctx.strokeStyle = "rgba(253,230,138,0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(0, 4, 29, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Vintage Enemy Biplane pointing down
+        ctx.strokeStyle = "#2B3F39";
+        ctx.lineWidth = 1.8;
+        ctx.fillStyle = en.bodyColor;
         ctx.beginPath();
-        ctx.moveTo(0, 14); ctx.lineTo(-22, -6); ctx.lineTo(-18, -12); ctx.lineTo(0, -3);
-        ctx.lineTo(18, -12); ctx.lineTo(22, -6); ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#3B5266";
+        ctx.roundRect(-25, -8, 50, 11, 5);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#334E5E";
         ctx.beginPath();
-        ctx.moveTo(0, 18); ctx.lineTo(-7, -14); ctx.lineTo(7, -14); ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(0, 18);
+        ctx.quadraticCurveTo(7, 6, 6, -15);
+        ctx.lineTo(-6, -15);
+        ctx.quadraticCurveTo(-7, 6, 0, 18);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Cockpit & Spinning Propeller
         ctx.fillStyle = "#FDE68A";
         ctx.beginPath();
-        ctx.arc(0, 2, 3.5, 0, Math.PI * 2);
+        ctx.arc(0, 1, 3.6, 0, Math.PI * 2);
         ctx.fill();
-
-        // Crisp Word Banner Pill
-        ctx.font = "800 13px 'Be Vietnam Pro', sans-serif";
-        const tw = Math.max(66, ctx.measureText(en.word.en).width + 18);
-        ctx.fillStyle = "#FCFBF7";
-        ctx.strokeStyle = "#423E3A";
+        const pw = 9 + Math.sin(frameTick * 0.9) * 5;
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(-tw / 2, 20, tw, 24, 8);
+        ctx.moveTo(-pw, 19); ctx.lineTo(pw, 19);
+        ctx.stroke();
+
+        // Crisp Storybook Word Banner
+        ctx.font = "800 13px 'Be Vietnam Pro', sans-serif";
+        const tw = Math.max(70, ctx.measureText(en.word.en).width + 20);
+        ctx.fillStyle = isAligned ? "#FEF9E7" : "#FCFBF7";
+        ctx.strokeStyle = isAligned ? "#DF8365" : "#423E3A";
+        ctx.lineWidth = isAligned ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2, 23, tw, 25, 9);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#1E293B";
+        ctx.fillStyle = "#2B3F39";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(en.word.en, 0, 32.5);
+        ctx.fillText(en.word.en, 0, 36);
         ctx.restore();
       }
 
       function loop() {
         if (fin) return;
-        // Update player movement
-        if (keys.left) plane.x = Math.max(28, plane.x - 5.5);
-        if (keys.right) plane.x = Math.min(W - 28, plane.x + 5.5);
+        frameTick++;
+        plane.propPhase += 0.7;
+        if (plane.hitFlash > 0) plane.hitFlash--;
+
+        // Smooth Steering & Banking Tilt
+        if (keys.left) plane.x = Math.max(32, plane.x - 5.8);
+        if (keys.right) plane.x = Math.min(W - 32, plane.x + 5.8);
+        const dx = plane.x - plane.prevX;
+        plane.prevX = plane.x;
+        plane.tilt = plane.tilt * 0.8 + Math.max(-0.24, Math.min(0.24, dx * 0.045)) * 0.2;
+
         if (plane.fireCd > 0) plane.fireCd--;
-        // Auto-fire steady arcade rhythm (or faster with Space)
         if (plane.fireCd === 0 && waveDelay === 0 && enemies.length > 0) {
           fireBullet();
-          if (!keys.space) plane.fireCd = 22;
+          if (!keys.space) plane.fireCd = 23;
         }
 
-        // Background Sky Gradient
+        ctx.save();
+        if (shakeFrames > 0) {
+          shakeFrames--;
+          ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+        }
+
+        // Golden-Hour Twilight Sky Gradient
         const grad = ctx.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, "#1C3545");
-        grad.addColorStop(1, "#3B6270");
+        grad.addColorStop(0, "#1E3A4C");
+        grad.addColorStop(0.55, "#46707D");
+        grad.addColorStop(0.88, "#A9C1B8");
+        grad.addColorStop(1, "#E8D7B9");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        // Moving Clouds / Stars
-        ctx.fillStyle = "rgba(252,251,247,0.12)";
-        for (const c of clouds) {
-          c.y += c.sp;
-          if (c.y - c.r > H) { c.y = -c.r; c.x = Math.random() * W; }
+        // Twinkling Stars in Upper Sky
+        for (const st of starsBg) {
+          ctx.fillStyle = `rgba(252,251,247,${0.3 + 0.45 * Math.abs(Math.sin(frameTick * 0.03 + st.ph))})`;
           ctx.beginPath();
-          ctx.ellipse(c.x, c.y, c.r * 1.4, c.r * 0.7, 0, 0, Math.PI * 2);
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Update & Draw Bullets
-        ctx.fillStyle = "#FDE68A";
+        // Distant Pastel Hot-Air Balloons
+        for (const bl of balloons) {
+          bl.y += bl.sp;
+          if (bl.y - 30 > H) { bl.y = -30; bl.x = 60 + Math.random() * (W - 120); }
+          drawHotAirBalloon(bl);
+        }
+
+        // Fluffy Sunlit Parallax Cloud Banks
+        for (const c of clouds) {
+          c.y += c.sp;
+          if (c.y - c.r > H) { c.y = -c.r * 1.5; c.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(252,251,247,${c.alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y, c.r * 1.55, c.r * 0.65, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x - c.r * 0.7, c.y + 4, c.r * 0.9, c.r * 0.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(c.x + c.r * 0.7, c.y + 5, c.r * 0.85, c.r * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Twin Glowing Golden Star-Bolts
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           b.y += b.vy;
-          if (b.y < -12) { bullets.splice(i, 1); continue; }
+          if (b.y < -14) { bullets.splice(i, 1); continue; }
+          ctx.fillStyle = "rgba(253,224,71,0.35)";
           ctx.beginPath();
-          ctx.roundRect(b.x - 2.5, b.y - 8, 5, 14, 3);
+          ctx.roundRect(b.x - 4, b.y - 6, 8, 18, 4);
+          ctx.fill();
+          ctx.fillStyle = "#FEF9C3";
+          ctx.beginPath();
+          ctx.roundRect(b.x - 2, b.y - 8, 4, 14, 2);
           ctx.fill();
         }
 
-        // Update Enemies & Collision
+        // Update Enemies & Collisions
         if (waveDelay > 0) {
           waveDelay--;
           if (waveDelay === 0) spawnWave();
@@ -1032,9 +1316,8 @@
             const en = enemies[ei];
             en.y += en.vy;
             en.wobble += 0.04;
-            en.x = Math.max(46, Math.min(W - 46, en.x + Math.sin(en.wobble) * 0.35));
+            en.x = Math.max(48, Math.min(W - 48, en.x + Math.sin(en.wobble) * 0.35));
 
-            // Check Bullet Hit
             let hit = false;
             for (let bi = bullets.length - 1; bi >= 0; bi--) {
               const b = bullets[bi];
@@ -1049,11 +1332,15 @@
               enemies.splice(ei, 1);
               if (en.isTarget) {
                 playBoom();
-                spawnExplosion(en.x, en.y, "#4ADE80");
-                score += 100;
+                shakeFrames = 7;
+                combo++;
+                const pts = 100 * Math.min(3, combo);
+                score += pts;
                 hits++;
+                spawnExplosion(en.x, en.y, "#6EE7B7");
+                popups.push({ x: en.x, y: en.y, txt: `+${pts}${combo >= 2 ? ` ×${combo}!` : ""}`, color: "#FEF08A", life: 36 });
                 recordWord(en.word.id, true, en.word);
-                feedbackTxt = `Chính xác! Bắn hạ "${en.word.en}" (${en.word.vi}) +100 điểm!`;
+                feedbackTxt = `Tuyệt vời! Bắn hạ "${en.word.en}" (${en.word.vi}) +${pts} điểm!`;
                 enemies = [];
                 waveIdx++;
                 waveDelay = 34;
@@ -1061,28 +1348,34 @@
                 break;
               } else {
                 playBoom();
-                spawnExplosion(en.x, en.y, "#F87171");
+                shakeFrames = 10;
+                plane.hitFlash = 24;
+                combo = 0;
                 lives--;
+                spawnExplosion(en.x, en.y, "#FCA5A5");
+                popups.push({ x: en.x, y: en.y, txt: "NHẦM TỪ!", color: "#FCA5A5", life: 34 });
                 const tgt = pool[waveIdx];
                 recordWord(tgt.id, false, tgt);
-                feedbackTxt = `Nhầm mục tiêu! "${en.word.en}" nghĩa là "${en.word.vi}". Hãy tìm "${tgt.vi}"!`;
+                feedbackTxt = `Nhầm mục tiêu! "${en.word.en}" là "${en.word.vi}". Hãy tìm "${tgt.vi}"!`;
                 updateHud();
                 if (lives <= 0) {
                   fin = true;
                   stopShooterLoop();
                   finishGame(calcStars(hits, totalWaves));
                   renderShooterShell();
+                  ctx.restore();
                   return;
                 }
               }
               continue;
             }
 
-            // Escaped past bottom
-            if (en.y > H - 20) {
+            if (en.y > H - 18) {
               enemies.splice(ei, 1);
               if (en.isTarget) {
+                combo = 0;
                 lives--;
+                shakeFrames = 8;
                 kwPlayBad();
                 recordWord(en.word.id, false, en.word);
                 feedbackTxt = `Mục tiêu "${en.word.en}" (${en.word.vi}) đã bay thoát! -1 tim.`;
@@ -1095,30 +1388,61 @@
                   stopShooterLoop();
                   finishGame(calcStars(hits, totalWaves));
                   renderShooterShell();
+                  ctx.restore();
                   return;
                 }
                 break;
               }
             } else {
-              drawEnemyPlane(en);
+              drawEnemyPlane(en, Math.abs(plane.x - en.x) < 28);
             }
           }
         }
 
-        // Particles
+        // Expanding Shockwave Rings
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += 2.6;
+          if (sw.r >= sw.maxR) { shockwaves.splice(i, 1); continue; }
+          ctx.globalAlpha = 1 - sw.r / sw.maxR;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Spark Particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.x += p.vx; p.y += p.vy; p.life--;
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life--;
           if (p.life <= 0) { particles.splice(i, 1); continue; }
-          ctx.globalAlpha = p.life / 26;
+          ctx.globalAlpha = p.life / p.maxLife;
           ctx.fillStyle = p.color;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 3.8, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
           ctx.globalAlpha = 1;
         }
 
-        drawPlayerPlane(plane.x, plane.y);
+        // Floating Score Popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pp = popups[i];
+          pp.y -= 1.1; pp.life--;
+          if (pp.life <= 0) { popups.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.min(1, pp.life / 14);
+          ctx.font = "800 16px 'Be Vietnam Pro', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#1E293B";
+          ctx.fillText(pp.txt, pp.x + 1, pp.y + 1);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.txt, pp.x, pp.y);
+          ctx.globalAlpha = 1;
+        }
+
+        drawPlayerPlane(plane.x, plane.y, plane.tilt);
+        ctx.restore();
         shooterRaf = requestAnimationFrame(loop);
       }
 
