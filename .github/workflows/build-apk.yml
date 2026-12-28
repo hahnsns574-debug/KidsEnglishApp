@@ -41,9 +41,9 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v6.1
-          name: "Pingo English v6.1 (Android APK — Linh thú tranh truyện mới, Giao diện Xanh Sage & 766 Từ vựng)"
-          body: "Bản cài đặt Android v6.1 vẽ lại toàn bộ **5 linh thú phong cách tranh truyện nét mực mảnh** (đặc biệt là bé Thỏ trắng Mochi mặc áo cam đất), giao diện xanh sage – kem ấm, kho **31 chủ đề (766 từ vựng IPA)**, **Hỏi gì đáp nấy** và **Quét hình ảnh**. Tải tệp **KidsWonderland-Android.apk** bên dưới về điện thoại Android để cài đặt."
+          tag_name: v6.2
+          name: "Pingo English v6.2 (Android APK — Thêm Trò chơi Nối từ tiếng Anh, 766 Từ vựng & Giao diện Màu nước)"
+          body: "Bản cài đặt Android v6.2 bổ sung trò chơi **Nối từ tiếng Anh (Word Chain)** đấu trực tiếp với linh thú, kèm kho **31 chủ đề (766 từ vựng IPA)**, **Hỏi gì đáp nấy**, **Quét hình ảnh** và **5 linh thú tranh truyện**. Tải tệp **KidsWonderland-Android.apk** bên dưới về điện thoại Android để cài đặt."
           files: KidsWonderland-Android.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

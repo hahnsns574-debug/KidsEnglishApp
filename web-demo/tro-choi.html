@@ -139,26 +139,31 @@
           </div>
         </section>
 
-        <!-- 4 Mini-Games -->
-        <div class="grid-4 cards">
+        <!-- 5 Mini-Games -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px">
+          <button class="card-panel" style="cursor:pointer;text-align:left;background:#F5F8F4;border-color:var(--green)" onclick="startWordChain()">
+            <div style="font-size:11.5px;font-weight:800;color:var(--amber-dark);margin-bottom:4px">MỚI • Trò chơi 5</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Nối từ tiếng Anh</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Đấu nối chữ cái cuối cùng với linh thú (APPLE → ELEPHANT → TIGER...), hỗ trợ gõ & nói micro.</div>
+          </button>
           <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startScramble()">
             <div style="font-size:12px;font-weight:700;color:var(--blue-dark);margin-bottom:4px">Trò chơi 1</div>
-            <div style="font-size:16.5px;font-weight:800;margin-bottom:6px">Ghép từ tiếng Anh</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Ghép từ tiếng Anh</div>
             <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Sắp xếp các chữ cái xáo trộn thành từ vựng đúng theo hình gợi ý.</div>
           </button>
           <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startMatching()">
             <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:4px">Trò chơi 2</div>
-            <div style="font-size:16.5px;font-weight:800;margin-bottom:6px">Lật thẻ ghép hình</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Lật thẻ ghép hình</div>
             <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Ghi nhớ vị trí và lật mở từng cặp thẻ hình ảnh – từ tiếng Anh tương ứng.</div>
           </button>
           <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startPhonetics()">
             <div style="font-size:12px;font-weight:700;color:var(--amber-dark);margin-bottom:4px">Trò chơi 3</div>
-            <div style="font-size:16.5px;font-weight:800;margin-bottom:6px">Xác định phiên âm</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Xác định phiên âm</div>
             <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe phát âm và đọc phiên âm quốc tế IPA để chọn đáp án đúng.</div>
           </button>
           <button class="card-panel" style="cursor:pointer;text-align:left" onclick="startBubblePop()">
             <div style="font-size:12px;font-weight:700;color:#6366F1;margin-bottom:4px">Trò chơi 4</div>
-            <div style="font-size:16.5px;font-weight:800;margin-bottom:6px">Chọn bóng từ vựng</div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:6px">Chọn bóng từ vựng</div>
             <div style="font-size:12.5px;color:var(--muted);line-height:1.45">Nghe từ được đọc và chạm nhanh vào quả bóng mang từ khớp nghĩa.</div>
           </button>
         </div>
@@ -485,7 +490,260 @@
       build();
     };
 
-    renderHub();
+    // 5. WORD CHAIN (NỐI TỪ TIẾNG ANH)
+    window.startWordChain = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      const pet = kwGetCurrentPet();
+      const singleBank = KW_WORDS.filter(w => /^[A-Z]{2,14}$/.test(w.en));
+      const turnLimit = gState.diff === "HARD" ? 15 : gState.diff === "MEDIUM" ? 25 : null;
+
+      const starterPool = singleBank.filter(w => w.diff === "EASY" || w.en.length <= 5);
+      const firstWord = starterPool[Math.floor(Math.random() * starterPool.length)] || singleBank[0];
+
+      let chain = [{ who: "bot", en: firstWord.en, ipa: firstWord.ipa, vi: firstWord.vi }];
+      let used = new Set([firstWord.en]);
+      let score = 0;
+      let sec = turnLimit;
+      let statusMsg = `${pet.name} ra từ đầu tiên: "${firstWord.en}" (${firstWord.vi}). Đến lượt bạn nối từ bắt đầu bằng chữ "${firstWord.en.slice(-1)}"!`;
+      let busy = false;
+      let fin = false;
+      let endReason = "";
+
+      function needLetter() {
+        return chain[chain.length - 1].en.slice(-1);
+      }
+
+      function getSuggestions(letter) {
+        return shuffle(singleBank.filter(w => w.en.startsWith(letter) && !used.has(w.en))).slice(0, 3);
+      }
+
+      function startTurnTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        if (turnLimit === null || fin) return;
+        sec = turnLimit;
+        timerId = setInterval(() => {
+          sec--;
+          const el = document.getElementById("wcTimerBadge");
+          if (el) el.textContent = sec + " giây";
+          if (sec <= 0) {
+            clearInterval(timerId); timerId = null;
+            fin = true;
+            endReason = `Hết giờ lượt này! Bạn đã nối thành công ${score} từ tiếng Anh liên tiếp.`;
+            finishGame(score >= 6 ? 3 : score >= 3 ? 2 : score >= 1 ? 1 : 0);
+            drawChain();
+          }
+        }, 1000);
+      }
+
+      window.kwHintFn = () => {
+        const ch = needLetter();
+        const cand = singleBank.find(w => w.en.startsWith(ch) && !used.has(w.en));
+        if (cand) {
+          kwShowBubble(`Gợi ý chữ "${ch}": thử từ ${cand.en} (${cand.vi}) nhé!`);
+          kwSpeak(cand.en);
+        }
+      };
+
+      window._wcFinishNow = () => {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        fin = true;
+        const st = score >= 6 ? 3 : score >= 3 ? 2 : score >= 1 ? 1 : 0;
+        endReason = `Bạn đã nối được chuỗi ${score} từ cùng ${pet.name}!`;
+        if (score > 0) finishGame(st);
+        drawChain();
+      };
+
+      window._wcPick = word => {
+        const inp = document.getElementById("wcInput");
+        if (inp) inp.value = word;
+        window._wcSubmit();
+      };
+
+      window._wcMic = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          statusMsg = "Trình duyệt chưa hỗ trợ micro. Bạn hãy gõ từ tiếng Anh vào ô bên dưới nhé!";
+          drawChain(); return;
+        }
+        const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+        statusMsg = `Đang nghe... Hãy đọc một từ tiếng Anh bắt đầu bằng chữ "${needLetter()}"!`;
+        drawChain();
+        rec.onresult = e => {
+          const spoken = (e.results[0][0].transcript || "").trim().split(/\s+/)[0].replace(/[^a-zA-Z]/g, "").toUpperCase();
+          if (spoken) {
+            const inp = document.getElementById("wcInput");
+            if (inp) inp.value = spoken;
+            window._wcSubmit();
+          }
+        };
+        rec.onerror = () => { statusMsg = "Chưa nghe rõ giọng nói, bạn thử bấm lại hoặc gõ chữ nhé!"; drawChain(); };
+        rec.start();
+      };
+
+      window._wcSubmit = async () => {
+        if (busy || fin) return;
+        const inp = document.getElementById("wcInput");
+        const raw = (inp ? inp.value : "").trim().toUpperCase().replace(/[^A-Z]/g, "");
+        if (!raw) return;
+
+        const req = needLetter();
+        if (raw.length < 2) {
+          kwPlayBad(); statusMsg = "Từ tiếng Anh phải có ít nhất 2 chữ cái nhé!"; drawChain(); return;
+        }
+        if (!raw.startsWith(req)) {
+          kwPlayBad(); statusMsg = `Chưa đúng chữ cái nối! Từ của bạn phải bắt đầu bằng chữ "${req}" (chữ cuối của "${chain[chain.length - 1].en}").`; drawChain(); return;
+        }
+        if (used.has(raw)) {
+          kwPlayBad(); statusMsg = `Từ "${raw}" đã dùng trong ván này rồi! Hãy chọn một từ khác bắt đầu bằng chữ "${req}".`; drawChain(); return;
+        }
+
+        busy = true;
+        if (inp) inp.value = "";
+
+        // Validate against built-in 766-word bank first, then live dictionary API
+        let matched = singleBank.find(w => w.en === raw);
+        let playerEntry = matched ? { who: "kid", en: matched.en, ipa: matched.ipa, vi: matched.vi } : null;
+
+        if (!playerEntry) {
+          statusMsg = `Đang kiểm tra từ "${raw}" trong từ điển...`;
+          drawChain();
+          try {
+            const dict = typeof kwFetchDictEntry === "function" ? await kwFetchDictEntry(raw) : null;
+            if (dict) {
+              const viTr = typeof kwTranslateGtx === "function" ? await kwTranslateGtx(raw, "en", "vi") : null;
+              playerEntry = { who: "kid", en: raw, ipa: dict.ipa || `/${raw.toLowerCase()}/`, vi: viTr?.text || "Từ tiếng Anh hợp lệ" };
+            }
+          } catch {}
+        }
+
+        if (!playerEntry) {
+          busy = false;
+          kwPlayBad();
+          statusMsg = `Không tìm thấy từ tiếng Anh "${raw}" trong từ điển. Bạn kiểm tra chính tả rồi thử lại nhé!`;
+          drawChain();
+          return;
+        }
+
+        // Valid player word!
+        used.add(raw);
+        chain.push(playerEntry);
+        score++;
+        kwStats.streak++;
+        kwStats.treats++;
+        kwStats.dailyCorrect++;
+        kwSaveStats(kwStats);
+        kwPlayOk();
+        kwSetMood("excited", 1500);
+        kwRefreshSprites();
+
+        // Bot's turn: pick a word starting with the last letter of player's word
+        const botReq = raw.slice(-1);
+        const botCandidates = shuffle(singleBank.filter(w => w.en.startsWith(botReq) && !used.has(w.en)));
+        if (!botCandidates.length) {
+          busy = false;
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          fin = true;
+          endReason = `Xuất sắc! ${pet.name} đã bí từ bắt đầu bằng chữ "${botReq}". Bạn chiến thắng với ${score} từ nối liên tiếp!`;
+          finishGame(3);
+          drawChain();
+          return;
+        }
+
+        const botPick = botCandidates[0];
+        used.add(botPick.en);
+        chain.push({ who: "bot", en: botPick.en, ipa: botPick.ipa, vi: botPick.vi });
+        statusMsg = `Tuyệt lắm! Bạn nối "${raw}" (+1 điểm). ${pet.name} đáp lại "${botPick.en}" (${botPick.vi}) → Đến lượt bạn nối chữ "${botPick.en.slice(-1)}"!`;
+        kwSpeak(botPick.en, 0.86);
+        busy = false;
+        startTurnTimer();
+        drawChain();
+      };
+
+      function drawChain() {
+        const last = chain[chain.length - 1];
+        const req = last.en.slice(-1);
+        const easyPicks = gState.diff === "EASY" ? getSuggestions(req) : [];
+        const starsNow = score >= 6 ? 3 : score >= 3 ? 2 : score >= 1 ? 1 : 0;
+
+        document.getElementById("gamesRoot").innerHTML = `
+          <div class="card-panel" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn btn-outline" style="padding:6px 12px;font-size:13px" onclick="renderHub()">← Quay lại</button>
+              <div>
+                <div style="font-weight:800;font-size:16px">Nối từ tiếng Anh (${DIFFS[gState.diff].short})</div>
+                <div style="font-size:12.5px;color:var(--muted)">Đấu cùng ${pet.name} • Đã nối: ${score} từ</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${turnLimit !== null ? `<span class="stat-chip" id="wcTimerBadge">${sec} giây</span>` : ""}
+              <button class="btn btn-outline" style="padding:6px 11px;font-size:12px" onclick="_wcFinishNow()">Kết thúc & Nhận sao</button>
+            </div>
+          </div>
+
+          <section class="card-panel" style="max-width:640px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px">
+            <!-- Current Word to Chain From -->
+            <div style="background:#F3F7F4;border:1.5px solid var(--border);border-radius:16px;padding:18px;text-align:center">
+              <div style="font-size:12px;font-weight:700;color:var(--muted)">${pet.name} vừa ra từ:</div>
+              <div style="font-size:32px;font-weight:800;letter-spacing:1.5px;margin:6px 0;color:var(--text)">
+                ${last.en.slice(0, -1)}<span style="color:#FCFBF7;background:var(--amber);padding:2px 9px;border-radius:10px;margin-left:2px">${req}</span>
+              </div>
+              <div style="font-size:13.5px;color:var(--muted)">${last.ipa} • <b style="color:var(--green-dark)">${last.vi}</b></div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+                <button class="btn btn-outline" style="padding:6px 12px;font-size:12.5px" onclick="kwSpeak('${safeJsStr(last.en)}', 0.86)">🔊 Nghe phát âm</button>
+                <button class="btn btn-outline" style="padding:6px 12px;font-size:12.5px" onclick="kwHintFn()">Gợi ý từ chữ "${req}"</button>
+              </div>
+            </div>
+
+            <div style="font-size:13px;font-weight:600;color:var(--text);padding:9px 12px;border-radius:12px;background:#F7F8F4;border:1px solid var(--border)">
+              ${statusMsg}
+            </div>
+
+            <!-- Input + Mic -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="wcInput" onkeydown="if(event.key==='Enter')_wcSubmit()" placeholder="Nhập từ bắt đầu bằng chữ ${req}..." style="flex:1;min-width:180px;border:2px solid var(--border-strong);border-radius:12px;padding:10px 13px;font-size:15px;font-weight:800;text-transform:uppercase;background:#FCFBF7;outline:none" />
+              <button class="btn btn-outline" style="padding:10px 13px" onclick="_wcMic()" title="Nói từ bằng micro">🎤 Nói</button>
+              <button class="btn btn-green" style="padding:10px 18px" onclick="_wcSubmit()">Nối từ</button>
+            </div>
+
+            ${easyPicks.length ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Gợi ý chọn nhanh (Mức Dễ — bắt đầu bằng "${req}"):</div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap">
+                  ${easyPicks.map(p => `<button class="filter-pill" onclick="_wcPick('${p.en}')"><b>${p.en}</b> (${p.vi})</button>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <!-- Visual Chain Trail -->
+            <div style="border-top:1px solid var(--border);padding-top:12px">
+              <div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:8px">Chuỗi nối từ hiện tại (${chain.length} từ):</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+                ${chain.map((item, i) => `
+                  ${i > 0 ? `<span style="color:var(--muted);font-weight:800">→</span>` : ""}
+                  <button onclick="kwSpeak('${safeJsStr(item.en)}', 0.86)" style="border:1.5px solid ${item.who === "kid" ? "var(--green)" : "var(--border-strong)"};background:${item.who === "kid" ? "var(--green-soft)" : "#F7F8F4"};border-radius:10px;padding:4px 9px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--text)" title="${item.ipa} — ${item.vi}">
+                    ${item.en}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          ${fin ? resultModal(starsNow, endReason, "startWordChain") : ""}
+        `;
+        const inp = document.getElementById("wcInput");
+        if (inp && !fin && !busy) inp.focus();
+      }
+
+      kwSpeak(firstWord.en, 0.86);
+      startTurnTimer();
+      drawChain();
+    };
+
+    if (new URLSearchParams(window.location.search).get("game") === "chain") {
+      startWordChain();
+    } else {
+      renderHub();
+    }
   </script>
 </body>
 </html>

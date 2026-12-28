@@ -75,8 +75,13 @@ enum class GameType(val titleVi: String, val subtitleVi: String, val emoji: Stri
     ),
     BUBBLE_POP(
         titleVi = "Đập Bong Bóng",
-        subtitleVi = "Nghe Pingo đọc & chạm nổ bóng bay!",
+        subtitleVi = "Nghe đọc & chạm nổ bóng bay!",
         emoji = "🎈"
+    ),
+    WORD_CHAIN(
+        titleVi = "Nối Từ Tiếng Anh",
+        subtitleVi = "Đấu nối chữ cái cuối với linh thú",
+        emoji = "🔗"
     )
 }
 

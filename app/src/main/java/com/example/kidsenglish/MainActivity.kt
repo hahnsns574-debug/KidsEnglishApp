@@ -28,6 +28,7 @@ import com.example.kidsenglish.ui.screens.HomeScreen
 import com.example.kidsenglish.ui.screens.ImageScannerScreen
 import com.example.kidsenglish.ui.screens.PhoneticsQuizScreen
 import com.example.kidsenglish.ui.screens.PictureMatchingScreen
+import com.example.kidsenglish.ui.screens.WordChainScreen
 import com.example.kidsenglish.ui.screens.WordScrambleScreen
 import com.example.kidsenglish.ui.theme.KidsEnglishTheme
 
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
                     "picture_matching" -> "Gợi ý: Lật 2 thẻ có hình ảnh và từ khớp nhau."
                     "phonetics_quiz" -> "Gợi ý: Nghe phát âm và đối chiếu ký hiệu IPA."
                     "bubble_pop" -> "Gợi ý: Nghe đọc từ và chọn nhanh quả bóng tương ứng."
+                    "word_chain" -> "Gợi ý: Nối từ tiếng Anh bắt đầu bằng chữ cái cuối của từ trước đó."
                     "flashcards" -> "Gợi ý: Chạm vào thẻ để lật xem nghĩa tiếng Việt."
                     "image_scanner" -> "Gợi ý: Hướng camera vào đồ vật để xem từ tiếng Anh."
                     else -> "Chạm vào ${userStats.selectedPet.labelVi} để hỏi từ vựng hoặc luyện phát âm."
@@ -111,6 +113,7 @@ class MainActivity : ComponentActivity() {
                                         GameType.PICTURE_MATCHING -> "picture_matching"
                                         GameType.PHONETICS_QUIZ -> "phonetics_quiz"
                                         GameType.BUBBLE_POP -> "bubble_pop"
+                                        GameType.WORD_CHAIN -> "word_chain"
                                     }
                                     navController.navigate(route)
                                 }
@@ -180,6 +183,17 @@ class MainActivity : ComponentActivity() {
                                 difficulty = selectedDifficulty,
                                 topic = selectedTopic,
                                 wordProgress = userStats.wordProgress,
+                                onSpeak = { ttsManager.speak(it) },
+                                onWordResult = recordWord,
+                                onFinishStars = finishGame,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable("word_chain") {
+                            WordChainScreen(
+                                difficulty = selectedDifficulty,
+                                selectedPet = userStats.selectedPet,
                                 onSpeak = { ttsManager.speak(it) },
                                 onWordResult = recordWord,
                                 onFinishStars = finishGame,

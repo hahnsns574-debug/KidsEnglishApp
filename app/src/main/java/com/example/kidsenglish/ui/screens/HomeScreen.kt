@@ -369,13 +369,16 @@ fun HomeScreen(
                 }
             }
 
-            // 4 Mini-Games (2x2 Grid)
+            // 5 Mini-Games
             Text(
-                "3. Trò chơi thực hành (4 trò chơi)",
+                "3. Trò chơi thực hành (5 trò chơi)",
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 15.5.sp,
-                color = Color(0xFF1E293B)
+                color = Color(0xFF2B3F39)
             )
+            MiniGameTile(GameType.WORD_CHAIN, Color(0xFF5B8C7D), Modifier.fillMaxWidth()) {
+                onStartGame(GameType.WORD_CHAIN)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 MiniGameTile(GameType.WORD_SCRAMBLE, SkyBlue, Modifier.weight(1f)) {
                     onStartGame(GameType.WORD_SCRAMBLE)
